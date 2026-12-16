@@ -25,7 +25,9 @@ For implementation choices, including ambiguity, dependent values, and testing n
 
 Freeze a baseline. Change one relevant fact so the expected argument must move. Change one irrelevant fact so the same argument must stay put. Define the acceptable complete outputs before evaluating either version. Add a missing or ambiguous resource and ensure the resolver cannot silently invent a unique answer.
 
-Before dropping a field, merging two stages, or moving a decision earlier, look for distinct legal outputs that the surviving fields can no longer distinguish. Use the finite check in [reduction analysis](references/replay.md#before-removing-a-field). Include absent inputs, rejected actions, and legal data that coincides with a failure marker. Retain the field when the remaining evidence is insufficient.
+Before dropping a field, merging two stages, or moving a decision earlier, look for incompatible outcomes that the surviving fields can no longer distinguish. Preserve required facts and consider reading them only in branches where they change the decision. Use the finite check in [reduction analysis](references/replay.md#before-removing-a-field). Include absent inputs, rejected actions, and legal data that coincides with a failure marker. Retain the field when the remaining evidence is insufficient.
+
+When several changes can coincide, review their joint coverage. Use the [declared matrix](references/replay.md#declared-matrix) only for a justified finite product of inputs. Retain every known violation even if adjacent labels are missing. Never infer deployment readiness from a passing sample.
 
 For deterministic comparisons use [the paired replay format](references/replay.md) and run the bundled, dependency-free checker with Node.js 24. Supply an explicit local JSON file. It neither calls a model nor executes any command from the input.
 

@@ -53,6 +53,12 @@ node --test tests/*.test.mjs
 node skills/parameter-binding/scripts/check-reduction.mjs examples/reduction.json
 ```
 
+遇到多项变更同时上线时，先看[变更指南的组合试验](engineering/changes.md)。示例里 16 行数据可以覆盖所有两两搭配，却只包含 15 种完整输入。函数需要保留的字段可以按分支迟读。用下面的命令检查故意保留的错件和删字段冲突，预期返回状态 1。
+
+```sh
+node skills/parameter-binding/scripts/check-reduction.mjs examples/change-matrix.json
+```
+
 ## 给开发助手使用
 
 将 [skills/parameter-binding](skills/parameter-binding) 整个目录安装到客户端的技能目录，保留其中的 references 和 scripts。支持技能的客户端可以从下面这项任务开始。

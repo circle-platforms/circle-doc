@@ -1,0 +1,27 @@
+{
+  "domains": {
+    "feature": ["absent", "available"],
+    "reader": ["absent", "available"],
+    "request": ["resume", "new"],
+    "service": ["A", "B"]
+  },
+  "retain": ["feature", "reader", "request"],
+  "observations": [
+    {"input":{"feature":"absent","reader":"absent","request":"resume","service":"A"},"allowed":["locate_original_receipt"],"chosen":"locate_original_receipt"},
+    {"input":{"feature":"absent","reader":"absent","request":"resume","service":"B"},"allowed":["locate_original_receipt"],"chosen":"locate_original_receipt"},
+    {"input":{"feature":"absent","reader":"absent","request":"new","service":"A"},"allowed":["device_feature_unavailable"],"chosen":"device_feature_unavailable"},
+    {"input":{"feature":"absent","reader":"absent","request":"new","service":"B"},"allowed":["device_feature_unavailable"],"chosen":"device_feature_unavailable"},
+    {"input":{"feature":"absent","reader":"available","request":"resume","service":"A"},"allowed":["locate_original_receipt"],"chosen":"locate_original_receipt"},
+    {"input":{"feature":"absent","reader":"available","request":"resume","service":"B"},"allowed":["locate_original_receipt"],"chosen":"locate_original_receipt"},
+    {"input":{"feature":"absent","reader":"available","request":"new","service":"A"},"allowed":["device_feature_unavailable"],"chosen":"device_feature_unavailable"},
+    {"input":{"feature":"absent","reader":"available","request":"new","service":"B"},"allowed":["device_feature_unavailable"],"chosen":"device_feature_unavailable"},
+    {"input":{"feature":"available","reader":"absent","request":"resume","service":"A"},"allowed":["locate_original_receipt"],"chosen":"locate_original_receipt"},
+    {"input":{"feature":"available","reader":"absent","request":"resume","service":"B"},"allowed":["locate_original_receipt"],"chosen":"locate_original_receipt"},
+    {"input":{"feature":"available","reader":"absent","request":"new","service":"A"},"allowed":["reader_unavailable"],"chosen":"reader_unavailable"},
+    {"input":{"feature":"available","reader":"absent","request":"new","service":"B"},"allowed":["reader_unavailable"],"chosen":"reader_unavailable"},
+    {"input":{"feature":"available","reader":"available","request":"resume","service":"A"},"allowed":["locate_original_receipt"],"chosen":"locate_original_receipt"},
+    {"input":{"feature":"available","reader":"available","request":"resume","service":"B"},"allowed":["locate_original_receipt"],"chosen":"locate_original_receipt"},
+    {"input":{"feature":"available","reader":"available","request":"new","service":"A"},"allowed":["read_from_A"],"chosen":"read_from_A"},
+    {"input":{"feature":"available","reader":"available","request":"new","service":"B"},"allowed":["read_from_B"],"chosen":"read_from_A"}
+  ]
+}

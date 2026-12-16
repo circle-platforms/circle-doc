@@ -44,6 +44,29 @@ The checker intersects all known output sets in each group. An empty intersectio
 
 Exit 0 means all groups were compatible on this sample, 1 identifies a conflict or insufficient evidence, and 2 signals bad input. Only indices, counts and classifications are printed. No credential or raw data is needed.
 
+## Declared matrix
+
+The array form groups the given rows. It cannot distinguish a repeated input from a new combination and cannot detect entirely absent groups. For a known finite product of independent input axes, pass an object to the same command instead.
+
+```json
+{
+  "domains": {"build":["new"],"target":["A","B"]},
+  "retain": ["build"],
+  "observations": [
+    {"input":{"build":"new","target":"A"},"allowed":["read-A"],"chosen":"read-A"},
+    {"input":{"build":"new","target":"B"},"allowed":["read-B"],"chosen":"read-A"}
+  ]
+}
+```
+
+The input of each observation must name every axis exactly once, within the declared domain. Retain a strict subset of field names. An empty retained subset asks whether a constant choice suffices. Do not supply a separate key. The checker derives it from the retained inputs and counts distinct full inputs, repeated observations and missing combinations. Two trials of the same full input are still one input. It uses the product of the declared cardinalities and counts distinct observed tuples without enumerating the entire table. For an incomplete design, `firstMissingIndices` gives one missing tuple as zero-based positions within the axis values. The axes follow `Object.keys(domains)` order, with the last axis changing fastest. Keep named axes in a consistent order when comparing files.
+
+Use this mode only if every combination is meaningful. For dependent axes use separately justified strata or explicitly review the allowed tuples. Absence of a source is not evidence of a negative fact. Do not create a missing record's chosen output to fill a gap.
+
+Read the diagnostics independently. The group status summarizes one issue. Zero-based indices in `violations` identify choices outside their own known allowed sets. `missing` identifies absent labels, `unchecked` identifies unmeasured choices and `empty` lists known empty domains. A disagreement about the group need not imply an error on every row. The CLI returns status 1 for incomplete declared coverage even when all observed groups agree.
+
+A complete matrix verifies only the supplied input and output relation. It does not prove that a version, world, identity, approval or future effect was included in the design. In particular, when both sides make different correct choices the reduced key may still be insufficient.
+
 ## Reader independence
 
 An encoder and decoder that share an incorrect assumption can agree with each other. Where possible compare the proposed values with the consuming implementation's bound arguments after decoding the actual artifact. Test an intact artifact before mutating it. If a derived argument is missing at review time, derive it from the locked inputs, never from the file being judged. Keep failure state outside the domain of legal data. Check whether an unrelated operation still runs after a dependent value fails.

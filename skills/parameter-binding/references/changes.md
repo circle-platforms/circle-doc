@@ -34,6 +34,12 @@ For Circle Hub, inspect the pack manifest, source generator, embedded skill decl
 
 Separate missing material, unclear tool choice, unclear responsibility and an execution gap. Vary exactly one of retrieved evidence, brief wording, model, reasoning setting or decoding controls in each comparison. Use independent labels and frozen inputs. Track first-attempt correctness, critical false acceptance, unnecessary refusal, unanswered tasks, cost and elapsed time. Compare repeated baseline calls. Switch models only if the gain persists on representative held-out families and respects the user's constraints. Consider training only with permission to use the data, stable labels, a withheld evaluation and a rollback plan.
 
+## Interactions between changes
+
+Write the decision to be made and its independent expected outputs before minimizing the inputs. Cross the factors that can change the decision. For a small closed set, enumerate the legal combinations. Each field and even each pair of fields can occur while a decisive combination is missing. Account for repeated observations and jointly unreachable states. Inspect disagreement within each key, missing groups, unknown evidence and unmeasured choices separately.
+
+When evaluating removal, compare it to a branch that reads the field only when necessary. For a request already accepted before a restart, first recover the original receipt. For a fresh operation, verify feature applicability and executor capability before selecting a service endpoint. This ordering assumes those requirements hold for the task. It does not itself establish that a lookup may be skipped, nor does it authorize a call. Avoid introducing a second service or another model turn to reconstruct facts the program already has.
+
 ## Rollout and rollback review
 
 For a reviewed design, identify the old revision and the in-flight work to protect. Make the consumer capable of interpreting the new representation before a producer can select it. Then plan how to enable the capability for a small authorized scope, inspect a new binding, and resume an existing request. Do not expose a new method to the model while a required reader still ignores it. A rollback must account for actions already taken. Do not overwrite immutable releases or replay external operations to undo a deployment.
