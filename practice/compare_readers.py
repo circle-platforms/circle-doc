@@ -45,6 +45,9 @@ def judge(read, cell, value):
 def review(read, records):
     by_form = {k: Counter() for k in ("named", "positional")}
     decisions = Counter()
+    proposals = Counter()
+    restricted = Counter()
+    bounded = Counter()
     encoded = []
     for record in records:
         results = []
@@ -54,8 +57,33 @@ def review(read, records):
             results.append(result)
         decisions["named" if results[0] == "same" else
                   "positional" if results[1] == "same" else "unresolved"] += 1
+        if "double" in record and "single" in record:
+            v = record["value"]
+            spellings = [*results, judge(read, record["double"], v), judge(read, record["single"], v)]
+            if len(record["forms"]) != 13:
+                raise ValueError("备选表示数量不符。")
+            matches = [judge(read, f, v) == "same" for f in record["forms"]]
+            if any(matches):
+                bounded["already" if "same" in spellings else "additional"] += 1
+            else:
+                if "same" in spellings:
+                    raise ValueError("扩大表示范围后丢失了一项已知解。")
+                bounded["trimmed" if v.strip() != v else "equals" if "=" in v else
+                        "mixed_quotes" if "'" in v and '"' in v else "other"] += 1
+            if "same" in spellings:
+                proposals[("named", "positional", "double", "single")[spellings.index("same")]] += 1
+            else:
+                proposals["trimmed" if v.strip() != v else "unresolved"] += 1
+            if v and v.strip() == v and not any(t in v for t in ["=", "'", "\\", "\n", "\r"]):
+                restricted["n"] += 1
+                restricted["same"] += int(spellings[3] == "same")
         encoded.append(results)
-    return {"counts": by_form, "decisions": decisions, "outcomes": encoded}
+    result = {"counts": by_form, "decisions": decisions, "outcomes": encoded}
+    if proposals:
+        result["proposed_spellings"] = proposals
+        result["restricted"] = restricted
+        result["bounded"] = bounded
+    return result
 
 
 if __name__ == "__main__":

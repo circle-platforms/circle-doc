@@ -56,6 +56,23 @@ for (const [batch, expected] of Object.entries({
   assert.equal(unsafe, batch === 'codec' ? 74 : 2);
   console.log({ batch, initial: counts[0], recovered, unresolved, unsafe });
 }
+const proposed = input.proposedSpellings;
+assert.equal(
+  Object.values(proposed).reduce((n, x) => n + x, 0),
+  819,
+);
+assert.equal(proposed.named + proposed.positional, 403);
+assert.equal(proposed.double + proposed.single, 91);
+assert.equal(proposed.trimmed + proposed.unresolved, 325);
+assert.deepEqual(input.restricted, { n: 180, same: 180 });
+const bounded = input.bounded;
+assert.equal(bounded.already, proposed.named + proposed.positional + proposed.double + proposed.single);
+assert.equal(bounded.already + bounded.additional, 506);
+assert.equal(bounded.trimmed + bounded.equals + bounded.mixed_quotes, 313);
+assert.equal(
+  Object.values(bounded).reduce((n, x) => n + x, 0),
+  819,
+);
 assert.equal(Object.keys(input.signatures).length, 8);
 for (const [original, edited, invalid] of Object.values(input.signatures)) {
   assert.ok(original === 'ok' && edited === 'rejected' && ['slots', 'generate'].includes(invalid));

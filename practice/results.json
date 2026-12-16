@@ -304,5 +304,24 @@
     "candidate": {
       "rejected": 2
     }
+  },
+  "proposedSpellings": {
+    "named": 215,
+    "positional": 188,
+    "double": 46,
+    "single": 45,
+    "trimmed": 171,
+    "unresolved": 154
+  },
+  "restricted": {
+    "n": 180,
+    "same": 180
+  },
+  "bounded": {
+    "already": 494,
+    "additional": 12,
+    "trimmed": 171,
+    "equals": 112,
+    "mixed_quotes": 30
   }
 }

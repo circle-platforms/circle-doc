@@ -219,10 +219,55 @@ function surfaces() {
       return { stage: 'format' };
     }
   }
+  // Hypothetical positional spelling only. This bypasses the writer, never the reader.
+  function quoteProbe(value, mark) {
+    const g = 'demo show,' + mark + value + mark;
+    try {
+      const parsed = decodeG(g);
+      if (
+        parsed.args.length === 2 &&
+        parsed.args[0] === 'demo show' &&
+        parsed.args[1] === value &&
+        Object.keys(parsed.keywords).length === 0
+      ) {
+        return { stage: 'ok', g };
+      }
+    } catch (error) {
+      if (error.constructor.name !== 'GSyntaxError') throw error;
+    }
+    return { stage: 'read' };
+  }
+  // The complete, explicitly bounded spelling family in practice/limits.md.
+  function formMask(value) {
+    const forms = [value];
+    for (const mark of ["'", '"'])
+      for (const left of ['', ' '])
+        for (const right of ['', ' ']) {
+          forms.push(mark + left + value + right + mark);
+        }
+    for (const key of ['prompt=', 'prompt =', 'prompt= ', 'prompt = ']) forms.push(key + value);
+    return forms.map((fragment) => {
+      const g = 'demo show,' + fragment;
+      try {
+        const { args, keywords } = decodeG(g);
+        if (args[0] !== 'demo show') return { stage: 'read' };
+        const positional = args.length === 2 && args[1] === value && !Object.keys(keywords).length;
+        const named =
+          args.length === 1 && keywords.prompt === value && Object.keys(keywords).length === 1;
+        if (positional || named) return { stage: 'ok', g };
+      } catch (error) {
+        if (error.constructor.name !== 'GSyntaxError') throw error;
+      }
+      return { stage: 'read' };
+    });
+  }
   const bundle = (value, full) => ({
     value,
     named: emit(value, false, full),
     positional: emit(value, true, full),
+    ...(!full
+      ? { forms: formMask(value), double: quoteProbe(value, '"'), single: quoteProbe(value, "'") }
+      : {}),
   });
   return {
     workbook: samples.map(([label, v]) => ({ label, ...bundle(v, true) })),
