@@ -24,6 +24,7 @@ The `Check` workflow runs the same on Ubuntu, and also runs the two Hub probes o
 - A changed count changes the text, the JSON it comes from and the script that recomputes it in the same pull request.
 - Keep facts, model interpretations and engineering proposals apart, and report what did not run as not run.
 - Documentation is written in natural Chinese. The skill's instructions to models, identifiers and code comments are in clear English; member-facing examples in the skill stay Chinese.
+- The paper, the two `practice/` pages and the skill's Markdown have a parallel Chinese–English edition in [bilingual/](bilingual/README.md). Its pages are generated: a change to one of those sources changes the same block of the translation next to the page and reruns `node bilingual/build.mjs`. `npm test` refuses a stale page and a pair whose two sides differ in their blocks, numbers or links.
 - `skills/parameter-binding` must work once copied on its own: link only to files inside it (`tests/skill-install.test.mjs` and the docs checks enforce it).
 
 ## Commit messages
@@ -62,6 +63,6 @@ If you cannot agree to these terms, do not submit the contribution.
 
 ## License
 
-circle-doc's code, the skill and the engineering guide are released under the [Apache License 2.0](LICENSE). The study text in `paper/` and `practice/` is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [NOTICE](NOTICE) file names the copyright holder and reserves the Circle and Circle Hub names, logos and icons, which no license here covers. A contribution is released under the license of the part it changes, in addition to the terms above.
+circle-doc's code, the skill and the engineering guide are released under the [Apache License 2.0](LICENSE). The study text in `paper/` and `practice/` is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The parallel pages in `bilingual/` and their translations keep the license of the text they render. The [NOTICE](NOTICE) file names the copyright holder and reserves the Circle and Circle Hub names, logos and icons, which no license here covers. A contribution is released under the license of the part it changes, in addition to the terms above.
 
-**中文** · 先开 issue 说明错误或提议，以及什么观察能推翻它。只用 Node.js 24，运行 `npm test`。数据只用合成或脱敏样本，地址用 192.0.2.0/24，不提交会话、工作簿、业务原件、私有链接、口令或本机路径。改动计数时，正文、JSON 和复算脚本在同一个 PR 里一起改。文档用自然的中文，技能里给模型的说明、标识符和代码注释用英文。提交信息是一句首字母大写的英文祈使句，无前缀无句号，每个提交都要 `git commit -s` 签署。代码、技能和工程规范使用 Apache-2.0，`paper/` 与 `practice/` 的研究正文使用 CC BY 4.0。
+**中文** · 先开 issue 说明错误或提议，以及什么观察能推翻它。只用 Node.js 24，运行 `npm test`。数据只用合成或脱敏样本，地址用 192.0.2.0/24，不提交会话、工作簿、业务原件、私有链接、口令或本机路径。改动计数时，正文、JSON 和复算脚本在同一个 PR 里一起改。文档用自然的中文，技能里给模型的说明、标识符和代码注释用英文。论文、两页实验和技能正文在 `bilingual/` 里有中英对照版，改这些原文时同步改对应的译文，并运行 `node bilingual/build.mjs` 重新生成。提交信息是一句首字母大写的英文祈使句，无前缀无句号，每个提交都要 `git commit -s` 签署。代码、技能和工程规范使用 Apache-2.0，`paper/` 与 `practice/` 的研究正文使用 CC BY 4.0。

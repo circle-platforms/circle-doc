@@ -7,6 +7,7 @@
 |你要做什么|从这里开始|
 |---|---|
 |读论文|[为什么模型总是喜欢 copy 我的 IP？](paper/README.md)|
+|读中英对照版 · Read in English|[论文、编译实验和技能的中英对照页](bilingual/README.md)|
 |检查数据和推导|[公开数据、复算方法和证据限制](paper/data.md)|
 |设备加功能、Excel 加动作、环境或 Hub 更新时改哪里|[变更指南与评审表](engineering/changes.md)|
 |设计或评审一个流程|[从原始描述到交付的 20 个检查位置](engineering/README.md)|
