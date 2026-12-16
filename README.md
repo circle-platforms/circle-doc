@@ -8,6 +8,7 @@
 |---|---|
 |读论文|[为什么模型总是喜欢 copy 我的 IP？](paper/README.md)|
 |检查数据和推导|[公开数据、复算方法和证据限制](paper/data.md)|
+|设备加功能、Excel 加动作、环境或 Hub 更新时改哪里|[变更指南与评审表](engineering/changes.md)|
 |设计或评审一个流程|[从原始描述到交付的 20 个检查位置](engineering/README.md)|
 |设计参数、来源与判据|[字段、算法、缓存和失效](engineering/records.md)|
 |写工具说明、技能、回执和报错|[英文模板与中文用词](engineering/writing.md)|
@@ -57,6 +58,10 @@ node skills/parameter-binding/scripts/check-reduction.mjs examples/reduction.jso
 将 [skills/parameter-binding](skills/parameter-binding) 整个目录安装到客户端的技能目录，保留其中的 references 和 scripts。支持技能的客户端可以从下面这项任务开始。
 
 > 请用 $parameter-binding 审查这个表格函数。两个参数今天都等于 3，一个是第 3 行，另一个是任务编号。插入一行以后，哪一个应该改变？请用实际读回结果验证。
+
+需要评审变更时，也可以直接提出下面的要求。
+
+> 请用 $parameter-binding 评审文件服务迁移。先确认预订清单能否表达服务，再列出哪些层要改、哪些层保持不变、模型该知道什么、成员会看到什么。只出评审结论，不部署或重跑。
 
 ## 公开范围
 

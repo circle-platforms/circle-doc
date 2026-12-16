@@ -1,11 +1,15 @@
 ---
 name: parameter-binding
-description: Design, implement, or review how a fixed grammar, command, template, spreadsheet, or tool call gets its variable arguments from source text, a resource inventory, or prior outputs. Use for accidental literal reuse, ambiguous bindings, constraint checks, IDE feedback, and paired replay. Skip ordinary text substitution with no question about meaning or provenance.
+description: Design, implement, or review how a fixed grammar, command, template, spreadsheet, or tool call gets its variable arguments from source text, a resource inventory, or prior outputs. Use for ambiguous bindings, constraint checks, IDE feedback, and deciding whether a new feature or service change needs model, catalog, tool, runtime or component work. Skip ordinary text substitution with no question about meaning or provenance.
 ---
 
 # Parameter binding
 
 Start from the actual task, one original input, and the artifact the consumer reads. Follow the selected project's contracts and authority boundaries. A request to design or replay a pipeline grants no permission to execute it against external resources.
+
+## Review a change
+
+For a feature, object, method, environment change or redeployment, use [change review](references/changes.md). Start with the first fact the consumer cannot obtain or use. Separate a new instance from a new operation, and a changed implementation from a changed interface. State which layers can stay unchanged. In review-only work, report the rollout plan without carrying it out.
 
 ## Trace a decision
 

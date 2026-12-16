@@ -1,6 +1,6 @@
 # 英文指令与中文披露
 
-[流程总表](README.md) · [IDE](ide.md) · [技能入口](../skills/parameter-binding/SKILL.md)
+[流程总表](README.md) · [升级时怎样披露](changes.md) · [IDE](ide.md) · [技能入口](../skills/parameter-binding/SKILL.md)
 
 用户问「发到哪儿了」，屏幕却显示「计划校验通过」。这句话可以完全属实，仍然没回答问题。写文案前先找到接收记录。若只有计划，就告诉他计划里选的是谁、还缺哪份回执。
 

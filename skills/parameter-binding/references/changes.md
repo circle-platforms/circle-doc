@@ -1,0 +1,43 @@
+# Review a change to an existing capability
+
+Use this reference for new device features, callable methods, objects, deployments and environment changes. Work from one requested outcome and one example that would be wrong if the new behavior were missing. Respect any request to review only. A design, a passing test or a published document does not authorize deployment, booking, device operations or a workflow restart.
+
+## Identify the first missing fact
+
+Write the intended action, fields that must remain literal, acceptable observations and residual effects. Compare the applicable source, locked catalog, caller-visible evidence, candidate plan, decoded arguments, actual effect and accepted result. At the first difference, record what the producer supplied and what the consumer needed. Distinguish a missing fact from a fact hidden by access control. Do not reveal a protected resource through names, counts or remediation details.
+
+Ask what would happen with a known-correct plan. If it still fails, investigate the contract, consumer or environment first. If it succeeds, inspect the actual model input and its return. If even the original task permits two incompatible outcomes, identify the evidence needed to choose. Keep the original scope and avoid adding a global restriction for an ambiguous example.
+
+## Choose the owner
+
+|Observation|First change to consider|Keep unchanged unless another discrepancy warrants it|
+|---|---|---|
+|A released feature is missing from the applicable catalog|Check vendor definitions, build selection, imports, indexing, permissions and the product producer. Preserve applicability and version evidence.|Common execution method, model, protocol|
+|The catalog is correct but the agent did not see it|Verify the exact reference, retrieval, tool reply, truncation and task brief under the caller's identity.|Model weights and executable behavior|
+|Correct evidence reaches the model but it confuses roles|Improve the specific role instruction, contrastive example or field description. Test on held-out tasks.|Infrastructure and unrelated prompts|
+|A valid call fails in the consumer|Locate the first mismatch in the implementer, signature, defaults, workbook channel, binding, runtime dependency or authorization.|Model reasoning settings|
+|A current resource changed|Update its authoritative registration and verify the snapshot actually bound to a new request. If the writer drops the field, repair that producer first.|Permanent knowledge, prompt literals, all-purpose tool schema|
+|A caller needs a new observation or operation|Use an existing authorized API or component first. Extend its contract only if necessary. Account for permissions, idempotency and readback.|Unrelated clients, global workflow controls|
+|An operation has its own trust, lifecycle, state, contention or external effects|Evaluate a dedicated component with a narrow capability, audit records and recovery. A local deterministic transformation belongs in the existing library.|Global model instructions|
+|A restart disrupts an in-flight request|Recover its original identity, receipt and effect before considering a retry. Separate service readiness from outcome confirmation.|The original action and historical outcomes|
+
+## Apply the relevant branch
+
+- **New feature.** Distinguish a new command expressible by the existing executor from new syntax, a new output channel, or a new kind of effect. Test licensed and inapplicable builds, malformed input, the expected observation and cleanup. Never infer capability from a handbook alone.
+- **New object or method.** Separate an additional instance from a new type. Verify the factory, mapping, allowed roles, required and omitted parameters, optional values, return ownership and execution rights. In a workbook, verify E/F selection, G argument interpretation and any H/I register or count semantics. Test that intact files pass and precisely changed files fail for the intended reason.
+- **Moved service.** Distinguish a permitted interface from a required service endpoint. Trace the owner, protocol, port and address through the booking and actual argument. Keep payloads unchanged. Test no registration, multiple targets, duplicate rows, protocol swaps, role reversal and equivalent renaming.
+- **Redeployment.** Determine which of the endpoint, certificates, identities, tool semantics, package bytes, embedded copies, runtime implementation or knowledge scope changed. Check a new request and the recovery of an old one independently. A command to restart a service is not a request to issue another business action.
+
+For Circle Hub, inspect the pack manifest, source generator, embedded skill declarations and actual installed digest. The main MCP endpoint remains separate from hosted components. Do not introduce an application-specific tool there. The Hub verifies results. The client invokes the model. A published example can be ahead of the installed release. In particular, verify both the inventory producer and the plan schema before relying on a service selector.
+
+## When to change a model
+
+Separate missing material, unclear tool choice, unclear responsibility and an execution gap. Vary exactly one of retrieved evidence, brief wording, model, reasoning setting or decoding controls in each comparison. Use independent labels and frozen inputs. Track first-attempt correctness, critical false acceptance, unnecessary refusal, unanswered tasks, cost and elapsed time. Compare repeated baseline calls. Switch models only if the gain persists on representative held-out families and respects the user's constraints. Consider training only with permission to use the data, stable labels, a withheld evaluation and a rollback plan.
+
+## Rollout and rollback review
+
+For a reviewed design, identify the old revision and the in-flight work to protect. Make the consumer capable of interpreting the new representation before a producer can select it. Then plan how to enable the capability for a small authorized scope, inspect a new binding, and resume an existing request. Do not expose a new method to the model while a required reader still ignores it. A rollback must account for actions already taken. Do not overwrite immutable releases or replay external operations to undo a deployment.
+
+## Review output
+
+For each proposed change provide the concrete first mismatch, applicable revision, owner, files or contracts to inspect, what can stay unchanged and why, the smallest example, positive and negative checks, effect on old runs, rollout order, rollback condition and missing authorization. Use one row per affected decision. Include a row for a layer that looks relevant but should stay unchanged. Separate observed behavior from proposed behavior. Give an English instruction only if the model has a decision to make. Give a Chinese member-facing statement of the actual result and the remaining gap. Never report a deployment or successful action based only on a design.
