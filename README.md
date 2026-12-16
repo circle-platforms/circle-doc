@@ -16,6 +16,7 @@
 |看脑图编译实验|[改一个选址条件，文件请求会跟着服务走吗？](practice/README.md)|
 |决定能否删掉参数|[工作簿读写、恢复动作与取格反例](practice/limits.md)|
 |验证一项改动|[对照、验收与发布](engineering/evaluation.md)|
+|规划下一轮试验|[未见任务的方案草案与计分脚本](paper/next-study.md)|
 |让开发助手使用规范|[parameter-binding 技能](skills/parameter-binding/SKILL.md)|
 
 ## 先看一条用例
