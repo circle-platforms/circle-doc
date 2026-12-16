@@ -233,6 +233,12 @@ test('an unobserved group cannot hide behind otherwise passing groups in the CLI
   assert.equal(JSON.parse(control.stdout).coverage.distinct, 32);
 });
 
+function choose(input) {
+  if (input.request === 'resume') return 'locate_original_receipt';
+  if (input.feature === 'absent') return 'device_feature_unavailable';
+  if (input.reader === 'absent') return 'reader_unavailable';
+  return 'read_from_' + input.service;
+}
 test('the smallest global key needs every axis, but a conditional decision can defer the service lookup', () => {
   const sample = changeMatrix();
   const axes = Object.keys(sample.domains);
@@ -244,12 +250,6 @@ test('the smallest global key needs every axis, but a conditional decision can d
   }
   assert.equal(conflicting.length, 15);
   const reads = { request: 0, feature: 0, reader: 0, service: 0 };
-  function choose(input) {
-    if (input.request === 'resume') return 'locate_original_receipt';
-    if (input.feature === 'absent') return 'device_feature_unavailable';
-    if (input.reader === 'absent') return 'reader_unavailable';
-    return 'read_from_' + input.service;
-  }
   for (const row of sample.observations) {
     const tracked = new Proxy(row.input, {
       get(object, field) {
@@ -283,4 +283,84 @@ test('the first gap agrees with explicit enumeration even when axis sizes differ
     assert.equal(result.coverage.repeats, 1);
     assert.deepEqual(result.coverage.firstMissingIndices, missing.index);
   }
+});
+
+function requiredReads(rows, fields) {
+  // With every other fact held fixed, different required answers force the decision to inspect this fact.
+  return Object.fromEntries(
+    fields.map((field) => [
+      field,
+      rows.filter((a) =>
+        rows.some(
+          (b) =>
+            a.input[field] !== b.input[field] &&
+            fields.every((k) => k === field || a.input[k] === b.input[k]) &&
+            !a.allowed.some((value) => b.allowed.includes(value)),
+        ),
+      ).length,
+    ]),
+  );
+}
+
+function minimumReads(rows, fields) {
+  if (rows[0].allowed.some((value) => rows.every((row) => row.allowed.includes(value)))) return 0;
+  let best = Infinity;
+  for (const f of fields) {
+    const groups = Map.groupBy(rows, (row) => row.input[f]);
+    if (groups.size < 2) continue;
+    const remaining = fields.filter((k) => k !== f);
+    let cost = rows.length;
+    for (const subset of groups.values()) cost += minimumReads(subset, remaining);
+    best = Math.min(best, cost);
+  }
+  return best;
+}
+
+test('the minimum number of field reads depends on which answer the reader needs', () => {
+  const { domains, observations } = changeMatrix();
+  const axes = Object.keys(domains);
+  assert.equal(observations.length, 16);
+  assert.deepEqual(requiredReads(observations, axes), {
+    request: 16,
+    feature: 8,
+    reader: 4,
+    service: 2,
+  });
+  assert.equal(minimumReads(observations, axes), 30);
+  // The second specification reports both missing capabilities on a fresh request.
+  const reportBoth = observations.map((row) => {
+    const { request, feature, reader } = row.input;
+    if (request === 'new' && feature === 'absent' && reader === 'absent')
+      return { ...row, allowed: ['device_and_reader_unavailable'] };
+    return row;
+  });
+  assert.deepEqual(requiredReads(reportBoth, axes), { request: 16, feature: 8, reader: 8, service: 2 });
+  assert.equal(minimumReads(reportBoth, axes), 34);
+  assert.equal(reportBoth.filter((t) => !t.allowed.includes(choose(t.input))).length, 2);
+});
+
+test('a service read from another snapshot can name a result valid in neither snapshot', () => {
+  const fresh = changeMatrix().observations.filter((r) => r.input.request === 'new');
+  assert.equal(fresh.length, 8);
+  const tally = { both: 0, firstOnly: 0, lastOnly: 0, neither: 0 };
+  const examples = [];
+  for (const first of fresh)
+    for (const last of fresh) {
+      const actual = choose({ ...first.input, service: last.input.service });
+      const a = first.allowed.includes(actual);
+      const b = last.allowed.includes(actual);
+      tally[a ? (b ? 'both' : 'firstOnly') : b ? 'lastOnly' : 'neither']++;
+      if (!a && !b) examples.push({ first, last, actual });
+      assert.ok(first.allowed.includes(choose(first.input)));
+      assert.ok(last.allowed.includes(choose(last.input)));
+    }
+  assert.deepEqual(tally, { both: 22, firstOnly: 34, lastOnly: 2, neither: 6 });
+  assert.ok(
+    examples.some(
+      ({ first, last, actual }) =>
+        first.allowed[0] === 'read_from_A' &&
+        last.allowed[0] === 'device_feature_unavailable' &&
+        actual === 'read_from_B',
+    ),
+  );
 });

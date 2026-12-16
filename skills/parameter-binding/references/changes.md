@@ -40,6 +40,12 @@ Write the decision to be made and its independent expected outputs before minimi
 
 When evaluating removal, compare it to a branch that reads the field only when necessary. For a request already accepted before a restart, first recover the original receipt. For a fresh operation, verify feature applicability and executor capability before selecting a service endpoint. This ordering assumes those requirements hold for the task. It does not itself establish that a lookup may be skipped, nor does it authorize a call. Avoid introducing a second service or another model turn to reconstruct facts the program already has.
 
+### Before claiming a saving
+
+Name the exact decision. A caller asking for the next step can often stop at the first decisive failure. A caller asking for all missing prerequisites still needs evidence for the remaining checks. With a finite domain, compare states that differ in just one fact and require disjoint decisions. The fact must be inspected in both states if no other input distinguishes them. A count of field accesses says nothing about request count or time when a single read supplies several fields.
+
+Separate deferred use from deferred retrieval. Use one compatible set of revisions for each decision. If a later lookup only exposes current data, test a change that moves the service and removes a capability between reads. Compare the combined answer with both complete states. If revisions cannot be reconciled, refresh the affected facts together or report the missing evidence. A locked plan does not renew a lease, restore permission, or authorize resubmission.
+
 ## Rollout and rollback review
 
 For a reviewed design, identify the old revision and the in-flight work to protect. Make the consumer capable of interpreting the new representation before a producer can select it. Then plan how to enable the capability for a small authorized scope, inspect a new binding, and resume an existing request. Do not expose a new method to the model while a required reader still ignores it. A rollback must account for actions already taken. Do not overwrite immutable releases or replay external operations to undo a deployment.
