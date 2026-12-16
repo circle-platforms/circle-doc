@@ -13,6 +13,7 @@
 |写工具说明、技能、回执和报错|[英文模板与中文用词](engineering/writing.md)|
 |做 IDE 补全和修复|[从参数定位到误改对照](engineering/ide.md)|
 |看脑图编译实验|[改一个选址条件，文件请求会跟着服务走吗？](practice/README.md)|
+|决定能否删掉参数|[工作簿读写、恢复动作与取格反例](practice/limits.md)|
 |验证一项改动|[对照、验收与发布](engineering/evaluation.md)|
 |让开发助手使用规范|[parameter-binding 技能](skills/parameter-binding/SKILL.md)|
 
@@ -32,6 +33,8 @@
 
 把服务条件写对，174 对环境都能选对两边的地址。换成错误条件，另有服务可选的 116 对还是每次都跟着搬了家，只是每次都搬错了。[完整对照](practice/README.md)解释了为什么不能只检查「地址有没有变」。
 
+检查器自己的回答也要质疑。恢复动作的九份错件全部被拒，但有一份原件同样被拒。把原件带回试验，原来的满分变成了 8/9。[查看这次反例复核](practice/limits.md)。
+
 ## 在本地复算
 
 以下命令只用 Node.js 24 标准库。依次复算论文表格和有限穷举、重建选址对照、检查五个合成例子，最后运行包含故意改错的测试。
@@ -41,6 +44,12 @@ node paper/reproduce.mjs
 node practice/reproduce.mjs
 node skills/parameter-binding/scripts/check-pairs.mjs examples/service-move.json
 node --test tests/*.test.mjs
+```
+
+如果要判断是否能省掉一个字段，运行下列反例。它预期返回状态 1，因为第三种要求让前两种要求的共同答案失效。输入和判读见[字段简化条件](engineering/records.md)。
+
+```sh
+node skills/parameter-binding/scripts/check-reduction.mjs examples/reduction.json
 ```
 
 ## 给开发助手使用

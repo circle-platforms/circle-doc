@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { InputError, readCases } from './input.mjs';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
@@ -57,9 +57,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   let input;
   try {
     if (process.argv.length !== 3) throw new Error();
-    input = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-  } catch {
-    console.error('请指定一个可读取的 UTF-8 JSON 文件。');
+    input = readCases(process.argv[2]);
+  } catch (error) {
+    console.error(error instanceof InputError ? error.message : '请指定一个可读取的 UTF-8 JSON 文件。');
     process.exitCode = 2;
   }
   if (!process.exitCode) {

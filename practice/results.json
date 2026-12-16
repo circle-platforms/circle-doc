@@ -153,5 +153,156 @@
       "selectedRight": 0,
       "changedWrongPairs": 58
     }
+  },
+  "readerPairs": {
+    "workbook": [
+      {
+        "named": "different",
+        "positional": "same",
+        "weight": 4
+      },
+      {
+        "named": "not_generated",
+        "positional": "same",
+        "weight": 1
+      },
+      {
+        "named": "parser_or_binding_rejected",
+        "positional": "parser_or_binding_rejected",
+        "weight": 2
+      },
+      {
+        "named": "same",
+        "positional": "not_generated",
+        "weight": 2
+      },
+      {
+        "named": "same",
+        "positional": "same",
+        "weight": 4
+      }
+    ],
+    "codec": [
+      {
+        "named": "different",
+        "positional": "not_generated",
+        "weight": 48
+      },
+      {
+        "named": "different",
+        "positional": "same",
+        "weight": 143
+      },
+      {
+        "named": "not_generated",
+        "positional": "not_generated",
+        "weight": 194
+      },
+      {
+        "named": "not_generated",
+        "positional": "same",
+        "weight": 3
+      },
+      {
+        "named": "parser_or_binding_rejected",
+        "positional": "not_generated",
+        "weight": 100
+      },
+      {
+        "named": "parser_or_binding_rejected",
+        "positional": "parser_or_binding_rejected",
+        "weight": 74
+      },
+      {
+        "named": "parser_or_binding_rejected",
+        "positional": "same",
+        "weight": 42
+      },
+      {
+        "named": "same",
+        "positional": "not_generated",
+        "weight": 90
+      },
+      {
+        "named": "same",
+        "positional": "same",
+        "weight": 125
+      }
+    ]
+  },
+  "blockPairs": {
+    "public": {
+      "accepted": 8,
+      "editsRejected": 9,
+      "paired": 8
+    },
+    "candidate": {
+      "accepted": 9,
+      "editsRejected": 9,
+      "paired": 9
+    }
+  },
+  "signatures": {
+    "command": [
+      "ok",
+      "rejected",
+      "generate"
+    ],
+    "shell": [
+      "ok",
+      "rejected",
+      "generate"
+    ],
+    "checkpoint": [
+      "ok",
+      "rejected",
+      "slots"
+    ],
+    "wait": [
+      "ok",
+      "rejected",
+      "generate"
+    ],
+    "key": [
+      "ok",
+      "rejected",
+      "generate"
+    ],
+    "certificate": [
+      "ok",
+      "rejected",
+      "generate"
+    ],
+    "root": [
+      "ok",
+      "rejected",
+      "generate"
+    ],
+    "cell": [
+      "ok",
+      "rejected",
+      "slots"
+    ]
+  },
+  "cells": {
+    "valid": 6,
+    "invalid": 4,
+    "correctlyCalled": 4,
+    "correctlySkipped": 4,
+    "statusControl": 10
+  },
+  "rename": {
+    "public": {
+      "sameArguments": true,
+      "sameMapping": false,
+      "kept": [
+        1,
+        1
+      ],
+      "rejected": 0
+    },
+    "candidate": {
+      "rejected": 2
+    }
   }
 }

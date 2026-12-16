@@ -9,6 +9,8 @@ Inspect the existing representation before proposing a new field. A grammar supp
 |Fetch a document and echo its old host as data|Resolve the host from the current service registration. Preserve the payload.|Change only the registration. A global substitution corrupts the payload.|
 |Use any interface on the designated machine|Accept the interfaces allowed by the explicit constraints.|The service moved but the previously legal interface is still legal. Do not require a service for this task.|
 |Read back a file created by a previous action|Bind the producer step and result field, with its lifetime.|Two files have equal contents and different owners.|
+|Read one cell, then use it in a later call|Track the producing action and its result status before rendering the next argument.|A valid name contains the text also used for failed selection. A text comparison suppresses a valid action.|
+|Check a restore operation|Recompute its guard from the original configuration, approved inverse and locked snapshot.|A reader that omits the guard rejects both the correct workbook and a modified one.|
 |Exercise an invalid parameter|Preserve the deliberately invalid value if the authorized test channel can carry it.|A helper normalizes the invalid value and silently changes the test.|
 |Allocate two distinct identifiers|Choose a legal pair and retain the inequality.|Both scalar domain checks pass when the two values are identical.|
 

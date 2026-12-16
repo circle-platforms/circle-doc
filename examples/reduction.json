@@ -1,0 +1,8 @@
+[
+  {"key":{"device":"files"},"allowed":["A","B"]},
+  {"key":{"device":"files"},"allowed":["B","C"]},
+  {"key":{"device":"files"},"allowed":["A","C"]},
+  {"key":{"device":"cache","transport":"tcp"},"allowed":["D","E"],"chosen":"D"},
+  {"key":{"transport":"tcp","device":"cache"},"allowed":["D"],"chosen":"D"},
+  {"key":{"device":"standby"},"allowed":null}
+]
