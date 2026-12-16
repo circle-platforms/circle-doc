@@ -1,0 +1,176 @@
+[
+  {
+    "id": "move-service",
+    "relation": "change",
+    "left": {
+      "allowed": [
+        {
+          "host": "192.0.2.8",
+          "port": 80,
+          "body": "192.0.2.8"
+        }
+      ],
+      "observed": {
+        "state": "value",
+        "value": {
+          "host": "192.0.2.8",
+          "port": 80,
+          "body": "192.0.2.8"
+        }
+      }
+    },
+    "right": {
+      "allowed": [
+        {
+          "host": "192.0.2.40",
+          "port": 80,
+          "body": "192.0.2.8"
+        }
+      ],
+      "observed": {
+        "state": "value",
+        "value": {
+          "host": "192.0.2.40",
+          "port": 80,
+          "body": "192.0.2.8"
+        }
+      }
+    }
+  },
+  {
+    "id": "rename-variable",
+    "relation": "preserve",
+    "left": {
+      "allowed": [
+        {
+          "path": "/sample",
+          "query": "text=192.0.2.8"
+        }
+      ],
+      "observed": {
+        "state": "value",
+        "value": {
+          "path": "/sample",
+          "query": "text=192.0.2.8"
+        }
+      }
+    },
+    "right": {
+      "allowed": [
+        {
+          "path": "/sample",
+          "query": "text=192.0.2.8"
+        }
+      ],
+      "observed": {
+        "state": "value",
+        "value": {
+          "path": "/sample",
+          "query": "text=192.0.2.8"
+        }
+      }
+    }
+  },
+  {
+    "id": "change-interface-direction",
+    "relation": "change",
+    "left": {
+      "allowed": [
+        {
+          "ingress": "A",
+          "egress": "B"
+        }
+      ],
+      "observed": {
+        "state": "value",
+        "value": {
+          "ingress": "A",
+          "egress": "B"
+        }
+      }
+    },
+    "right": {
+      "allowed": [
+        {
+          "ingress": "B",
+          "egress": "A"
+        }
+      ],
+      "observed": {
+        "state": "value",
+        "value": {
+          "ingress": "B",
+          "egress": "A"
+        }
+      }
+    }
+  },
+  {
+    "id": "reuse-number-after-release",
+    "relation": "change",
+    "left": {
+      "allowed": [
+        {
+          "handle": 3,
+          "producer": "first"
+        }
+      ],
+      "observed": {
+        "state": "value",
+        "value": {
+          "handle": 3,
+          "producer": "first"
+        }
+      }
+    },
+    "right": {
+      "allowed": [
+        {
+          "handle": 3,
+          "producer": "second"
+        }
+      ],
+      "observed": {
+        "state": "value",
+        "value": {
+          "handle": 3,
+          "producer": "second"
+        }
+      }
+    }
+  },
+  {
+    "id": "keep-file-id-as-text",
+    "relation": "preserve",
+    "left": {
+      "allowed": [
+        {
+          "fileId": "0003",
+          "type": "text"
+        }
+      ],
+      "observed": {
+        "state": "value",
+        "value": {
+          "fileId": "0003",
+          "type": "text"
+        }
+      }
+    },
+    "right": {
+      "allowed": [
+        {
+          "fileId": "0003",
+          "type": "text"
+        }
+      ],
+      "observed": {
+        "state": "value",
+        "value": {
+          "fileId": "0003",
+          "type": "text"
+        }
+      }
+    }
+  }
+]

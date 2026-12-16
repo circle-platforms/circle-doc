@@ -1,0 +1,433 @@
+{
+  "cohorts": [
+    {
+      "group": "main",
+      "answers": 192,
+      "requests": 96,
+      "correct": 161
+    },
+    {
+      "group": "dual",
+      "answers": 64,
+      "requests": 64,
+      "correct": 56
+    },
+    {
+      "group": "mask",
+      "answers": 48,
+      "requests": 48,
+      "correct": 40
+    },
+    {
+      "group": "number",
+      "answers": 64,
+      "requests": 16,
+      "correct": 38
+    },
+    {
+      "group": "menu",
+      "answers": 64,
+      "requests": 32,
+      "correct": 62
+    },
+    {
+      "group": "order",
+      "answers": 128,
+      "requests": 64,
+      "correct": 98
+    }
+  ],
+  "distinctInputs": 304,
+  "order": [
+    {
+      "family": "A",
+      "n": 16,
+      "direct": 16,
+      "relative": 8
+    },
+    {
+      "family": "B",
+      "n": 16,
+      "direct": 16,
+      "relative": 7
+    },
+    {
+      "family": "C",
+      "n": 16,
+      "direct": 15,
+      "relative": 10
+    },
+    {
+      "family": "D",
+      "n": 16,
+      "direct": 16,
+      "relative": 10
+    }
+  ],
+  "transfer": {
+    "explicit": [
+      75,
+      0,
+      61
+    ],
+    "common": [
+      126,
+      0,
+      10
+    ],
+    "constant_possible": [
+      88,
+      0,
+      48
+    ],
+    "no_reference_trusted": [
+      27,
+      0,
+      109
+    ]
+  },
+  "trial": {
+    "baseline": {
+      "cases": 12,
+      "received": 14,
+      "planned": 14,
+      "passes": 10,
+      "unresolved": 12,
+      "fileMappings": 6,
+      "positions": 0
+    },
+    "candidate": {
+      "cases": 12,
+      "received": 11,
+      "planned": 14,
+      "passes": 8,
+      "unresolved": 12,
+      "fileMappings": 8,
+      "positions": 8
+    }
+  },
+  "assertions": {
+    "strict": 23,
+    "total": 1530,
+    "strict_words": 1266,
+    "unique_texts": 406,
+    "suffix_hits": 19,
+    "extension_accepted": 23,
+    "different_reasons": 310,
+    "mismatches_excluded": 207
+  },
+  "controls": [
+    {
+      "rule": "text",
+      "total": 85,
+      "caught": 53,
+      "matched": 15,
+      "false_alarm_pair": 38,
+      "unique": 35,
+      "unique_all": 5
+    },
+    {
+      "rule": "network",
+      "total": 85,
+      "caught": 25,
+      "matched": 25,
+      "false_alarm_pair": 0,
+      "unique": 35,
+      "unique_all": 10
+    },
+    {
+      "rule": "service",
+      "total": 85,
+      "caught": 50,
+      "matched": 50,
+      "false_alarm_pair": 0,
+      "unique": 35,
+      "unique_all": 20
+    },
+    {
+      "rule": "data",
+      "total": 85,
+      "caught": 60,
+      "matched": 60,
+      "false_alarm_pair": 0,
+      "unique": 35,
+      "unique_all": 25
+    },
+    {
+      "rule": "path",
+      "total": 85,
+      "caught": 85,
+      "matched": 85,
+      "false_alarm_pair": 0,
+      "unique": 35,
+      "unique_all": 35
+    },
+    {
+      "rule": "flipped",
+      "total": 85,
+      "caught": 60,
+      "matched": 0,
+      "false_alarm_pair": 60,
+      "unique": 35,
+      "unique_all": 0
+    }
+  ],
+  "domains": [
+    {
+      "kind": "vlan",
+      "valid": 6,
+      "rejected_valid": 0,
+      "accepted_invalid": 250,
+      "rule": "type_only"
+    },
+    {
+      "kind": "vlan",
+      "valid": 6,
+      "rejected_valid": 0,
+      "accepted_invalid": 75,
+      "rule": "pool"
+    },
+    {
+      "kind": "vlan",
+      "valid": 6,
+      "rejected_valid": 0,
+      "accepted_invalid": 3,
+      "rule": "linked"
+    },
+    {
+      "kind": "vlan",
+      "valid": 6,
+      "rejected_valid": 0,
+      "accepted_invalid": 0,
+      "rule": "distinct"
+    },
+    {
+      "kind": "vlan",
+      "valid": 6,
+      "rejected_valid": 0,
+      "accepted_invalid": 0,
+      "rule": "relation"
+    },
+    {
+      "kind": "vlan",
+      "valid": 6,
+      "rejected_valid": 0,
+      "accepted_invalid": 0,
+      "rule": "source"
+    },
+    {
+      "kind": "interface",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 255,
+      "rule": "type_only"
+    },
+    {
+      "kind": "interface",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 80,
+      "rule": "pool"
+    },
+    {
+      "kind": "interface",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 8,
+      "rule": "linked"
+    },
+    {
+      "kind": "interface",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 5,
+      "rule": "distinct"
+    },
+    {
+      "kind": "interface",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 5,
+      "rule": "relation"
+    },
+    {
+      "kind": "interface",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 0,
+      "rule": "source"
+    },
+    {
+      "kind": "path",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 255,
+      "rule": "type_only"
+    },
+    {
+      "kind": "path",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 80,
+      "rule": "pool"
+    },
+    {
+      "kind": "path",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 8,
+      "rule": "linked"
+    },
+    {
+      "kind": "path",
+      "valid": 1,
+      "rejected_valid": 1,
+      "accepted_invalid": 6,
+      "rule": "distinct"
+    },
+    {
+      "kind": "path",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 2,
+      "rule": "relation"
+    },
+    {
+      "kind": "path",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 0,
+      "rule": "source"
+    },
+    {
+      "kind": "session",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 255,
+      "rule": "type_only"
+    },
+    {
+      "kind": "session",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 80,
+      "rule": "pool"
+    },
+    {
+      "kind": "session",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 8,
+      "rule": "linked"
+    },
+    {
+      "kind": "session",
+      "valid": 1,
+      "rejected_valid": 1,
+      "accepted_invalid": 6,
+      "rule": "distinct"
+    },
+    {
+      "kind": "session",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 8,
+      "rule": "relation"
+    },
+    {
+      "kind": "session",
+      "valid": 1,
+      "rejected_valid": 0,
+      "accepted_invalid": 0,
+      "rule": "source"
+    }
+  ],
+  "types": [
+    {
+      "kind": "STRING",
+      "n": 174,
+      "original": 174,
+      "reversed": 174,
+      "missing": 0,
+      "unresolved": 174
+    },
+    {
+      "kind": "IPADDR",
+      "n": 2,
+      "original": 2,
+      "reversed": 2,
+      "missing": 0,
+      "unresolved": 0
+    },
+    {
+      "kind": "U32",
+      "n": 3,
+      "original": 3,
+      "reversed": 3,
+      "missing": 0,
+      "unresolved": 0
+    },
+    {
+      "kind": "U16",
+      "n": 1,
+      "original": 1,
+      "reversed": 1,
+      "missing": 0,
+      "unresolved": 0
+    }
+  ],
+  "timing": [
+    {
+      "phase": "original",
+      "pairs": 11,
+      "faster": 10,
+      "medianDrop": 0.236
+    },
+    {
+      "phase": "ab",
+      "pairs": 96,
+      "faster": 90,
+      "medianDrop": 0.2858
+    },
+    {
+      "phase": "aa",
+      "pairs": 96,
+      "faster": 43,
+      "medianDrop": -0.0027
+    }
+  ],
+  "ambiguity": [
+    {
+      "method": "prefer_current",
+      "n": 20,
+      "unique": 3,
+      "correct": 10,
+      "wrong": 10,
+      "unknown": 0
+    },
+    {
+      "method": "common",
+      "n": 20,
+      "unique": 3,
+      "correct": 0,
+      "wrong": 0,
+      "unknown": 20
+    },
+    {
+      "method": "declared",
+      "n": 20,
+      "unique": 3,
+      "correct": 20,
+      "wrong": 0,
+      "unknown": 0
+    },
+    {
+      "method": "mislabeled",
+      "n": 20,
+      "unique": 3,
+      "correct": 0,
+      "wrong": 20,
+      "unknown": 0
+    }
+  ]
+}
