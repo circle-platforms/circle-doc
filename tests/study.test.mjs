@@ -68,6 +68,17 @@ test('the sign test is exact for small counts', () => {
   assert.equal(signTest(1, 1), 1);
 });
 
+test('the thresholds the study draft quotes are the ones the sign test gives', () => {
+  const draft = readFileSync(new URL('../paper/next-study.md', import.meta.url), 'utf8');
+  const sentence = /双侧 p 值在 (\d+) 对时为 ([\d.]+)，(\d+) 对时为 ([\d.]+)；若有 1 对方向相反，要到 (\d+) 对才低于 0\.05。/.exec(draft);
+  assert.ok(sentence, 'paper/next-study.md no longer states the thresholds in this form');
+  const [, first, firstP, second, secondP, pairs] = sentence.map(Number);
+  assert.equal(signTest(0, first), firstP);
+  assert.equal(signTest(0, second), secondP);
+  // The smallest number of discordant pairs, one of them pointing the other way, with p below 0.05.
+  assert.ok(signTest(1, pairs - 2) >= 0.05 && signTest(1, pairs - 1) < 0.05, `1 against ${pairs - 1} gives ${signTest(1, pairs - 1)}`);
+});
+
 test('unknown trials and malformed designs are refused with status 2', () => {
   assert.throws(() => score(design, { 'nope/1': { allowed: [], clarify: true } }, {}), /计划外/);
   assert.throws(() => plan({ ...design, factors: { x: ['a', 'a'] } }), /两个不同的水平/);
