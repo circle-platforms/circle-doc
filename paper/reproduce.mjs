@@ -13,6 +13,40 @@ const answers = load('main.json').flatMap(row => {
 });
 const count = (items, predicate) => items.filter(predicate).length;
 const sum = array => array.reduce((l, r) => l + r, 0);
+
+// Each cell is [weight, outcomes of one distinct request]. Identical patterns are pooled.
+const requests = groups.inputGroups.flatMap(([weight, outcomes]) => {
+  assert.ok(Number.isSafeInteger(weight) && weight > 0 && outcomes.length);
+  return Array(weight).fill(outcomes);
+});
+const trials = requests.flat();
+assert.equal(requests.length, groups.distinctInputs);
+assert.equal(trials.length, 560);
+for (const { group, answers, requests: expected, correct } of groups.cohorts) {
+  const samples = trials.filter(([name]) => name === group);
+  assert.equal(samples.length, answers);
+  assert.equal(sum(samples.map(row => row[3])), correct);
+  assert.equal(count(requests, list => list.some(row => row[0] === group)), expected);
+}
+const repeats = requests.map(list => list.filter(r => r[0] === 'main')).filter(group => group.length);
+assert.equal(repeats.length, 96);
+assert.ok(repeats.every(pair => pair.length === 2));
+assert.equal(count(repeats, ([a,b]) => a[3] !== b[3]), 15);
+const mainPattern = (arm,state,pass) => [arm,state,Number(pass)].join('/');
+assert.deepEqual(
+  answers.map(r => mainPattern(r.arm,r.state,r.correct)).sort(),
+  repeats.flat().map(([,arm,state,pass])=>mainPattern(arm,state,pass)).sort()
+);
+assert.equal(sum(groups.responseFrequencies.map(([n,k]) => n*k)), trials.length);
+assert.equal(sum(groups.responseFrequencies.map(([,k]) => k)), 81);
+assert.equal(sum(groups.observations.map(row => row.n)), 72);
+assert.equal(sum(groups.origins.map(row => row.stale)), 78);
+assert.equal(sum(groups.origins.map(row => row.n)), 104);
+assert.equal(groups.comparisons.find(row => !row.shouldAccept).selected, 12);
+const multiplicities = [1,2,4,6].map(n => count(requests, list => list.length === n));
+assert.deepEqual(multiplicities, [112,168,16,8]);
+console.log(JSON.stringify({answers: trials.length, distinctRequests: requests.length,
+  groupsByMultiplicity: multiplicities, mainPairsWithDifferentScores: 15}));
 const delivered = answers.filter(r => r.state === 'ready');
 const arms = ['M1','M2','M3','M4'];
 for (const family of 'ABCD') {
