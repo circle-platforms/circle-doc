@@ -12,6 +12,7 @@
 |设计参数、来源与判据|[字段、算法、缓存和失效](engineering/records.md)|
 |写工具说明、技能、回执和报错|[英文模板与中文用词](engineering/writing.md)|
 |做 IDE 补全和修复|[从参数定位到误改对照](engineering/ide.md)|
+|看脑图编译实验|[改一个选址条件，文件请求会跟着服务走吗？](practice/README.md)|
 |验证一项改动|[对照、验收与发布](engineering/evaluation.md)|
 |让开发助手使用规范|[parameter-binding 技能](skills/parameter-binding/SKILL.md)|
 
@@ -27,12 +28,17 @@
 
 任务明确指定服务时，解析器要能区分服务和同一机器上的其他接口。若任务只要求任一合法接口，就应保留这份选择自由。两种情况需要不同的验收依据。
 
+## 试验里最容易误读的一个满分
+
+把服务条件写对，174 对环境都能选对两边的地址。换成错误条件，另有服务可选的 116 对还是每次都跟着搬了家，只是每次都搬错了。[完整对照](practice/README.md)解释了为什么不能只检查「地址有没有变」。
+
 ## 在本地复算
 
-这里的脚本只用 Node.js 24 标准库。第一条复算论文表格和有限穷举，第二条检查五个合成对照，第三条包含故意改错的试验。
+以下命令只用 Node.js 24 标准库。依次复算论文表格和有限穷举、重建选址对照、检查五个合成例子，最后运行包含故意改错的测试。
 
 ```sh
 node paper/reproduce.mjs
+node practice/reproduce.mjs
 node skills/parameter-binding/scripts/check-pairs.mjs examples/service-move.json
 node --test tests/*.test.mjs
 ```

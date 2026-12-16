@@ -107,10 +107,21 @@ function census(equality) {
   }
   return { counts, total: sum(counts), secondOnly };
 }
+let emptyIntersections = 0;
+for (let left = 0; left < 256; left++) for (let right = 0; right < 256; right++) {
+  if (!(left & right)) emptyIntersections++;
+}
+assert.equal(emptyIntersections, 3 ** 8);
+assert.equal(sum(Object.values(groups.trial).map(row => row.received)), 25);
+assert.ok(groups.controls.every(row => row.caught - row.false_alarm_pair === row.matched));
+assert.deepEqual(groups.controls.map(row => row.matched), [15,25,50,60,85,0]);
+assert.deepEqual(groups.domains.filter(row => row.rule === 'relation').map(row => row.accepted_invalid), [0,5,2,8]);
+assert.deepEqual(groups.domains.filter(row => row.rule === 'source').map(row => row.accepted_invalid), [0,0,0,0]);
+assert.equal(sum(groups.types.map(row => row.n)), 180);
 const inclusion = census(false);
 const equality = census(true);
 assert.deepEqual(inclusion.counts, [275562,78732,143370,86406,45786]);
 assert.equal(inclusion.secondOnly, 4962);
 assert.deepEqual(equality.counts, [275562,78732,143370,75372,56820]);
-console.log(JSON.stringify({ inclusion, equality }, null, 2));
+console.log(JSON.stringify({ emptyIntersections, inclusion, equality }, null, 2));
 console.log('Public tables and finite examples verified. Source collection and live execution are outside this check.');

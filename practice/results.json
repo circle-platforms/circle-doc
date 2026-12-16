@@ -1,0 +1,157 @@
+{
+  "baseline": {
+    "counts": [
+      {
+        "group": "port",
+        "left": "A",
+        "right": "A",
+        "count": 50
+      },
+      {
+        "group": "port",
+        "left": "B",
+        "right": "B",
+        "count": 8
+      },
+      {
+        "group": "single",
+        "left": "A",
+        "right": "A",
+        "count": 50
+      },
+      {
+        "group": "single",
+        "left": "B",
+        "right": "B",
+        "count": 8
+      },
+      {
+        "group": "transport",
+        "left": "A",
+        "right": "A",
+        "count": 50
+      },
+      {
+        "group": "transport",
+        "left": "B",
+        "right": "B",
+        "count": 8
+      }
+    ],
+    "workbookChanges": 0,
+    "orderInvariant": 348,
+    "distinctWorkbooks": 9,
+    "boundary": {
+      "missing": "selected",
+      "multiple": "selected",
+      "duplicate": "selected",
+      "wrong_protocol": "selected",
+      "wrong_port": "selected"
+    }
+  },
+  "control": {
+    "counts": [
+      {
+        "group": "port",
+        "left": "A",
+        "right": "A",
+        "count": 50
+      },
+      {
+        "group": "port",
+        "left": "B",
+        "right": "B",
+        "count": 8
+      },
+      {
+        "group": "single",
+        "left": "A",
+        "right": "A",
+        "count": 50
+      },
+      {
+        "group": "single",
+        "left": "B",
+        "right": "B",
+        "count": 8
+      },
+      {
+        "group": "transport",
+        "left": "A",
+        "right": "A",
+        "count": 50
+      },
+      {
+        "group": "transport",
+        "left": "B",
+        "right": "B",
+        "count": 8
+      }
+    ],
+    "workbookChanges": 0,
+    "orderInvariant": 348,
+    "distinctWorkbooks": 9,
+    "boundary": {
+      "missing": "selected",
+      "multiple": "selected",
+      "duplicate": "selected",
+      "wrong_protocol": "selected",
+      "wrong_port": "selected"
+    }
+  },
+  "qualified": {
+    "counts": [
+      {
+        "group": "port",
+        "left": "A",
+        "right": "B",
+        "count": 58
+      },
+      {
+        "group": "single",
+        "left": "A",
+        "right": "B",
+        "count": 58
+      },
+      {
+        "group": "transport",
+        "left": "A",
+        "right": "B",
+        "count": 58
+      }
+    ],
+    "workbookChanges": 174,
+    "orderInvariant": 348,
+    "distinctWorkbooks": 59,
+    "boundary": {
+      "missing": "unresolved",
+      "multiple": "unresolved",
+      "duplicate": "selected",
+      "wrong_protocol": "unresolved",
+      "wrong_port": "unresolved"
+    }
+  },
+  "negative": {
+    "single": {
+      "pairs": 58,
+      "unresolved": 116,
+      "selectedWrong": 0,
+      "selectedRight": 0,
+      "changedWrongPairs": 0
+    },
+    "port": {
+      "pairs": 58,
+      "unresolved": 0,
+      "selectedWrong": 116,
+      "selectedRight": 0,
+      "changedWrongPairs": 58
+    },
+    "transport": {
+      "pairs": 58,
+      "unresolved": 0,
+      "selectedWrong": 116,
+      "selectedRight": 0,
+      "changedWrongPairs": 58
+    }
+  }
+}
