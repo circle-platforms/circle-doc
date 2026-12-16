@@ -127,7 +127,7 @@ node practice/reproduce.mjs
 node --test tests/*.test.mjs
 ```
 
-下面的步骤需要自有、可信且已安装项目依赖的 Hub 源码。固定版本使用上文的主线修订。脚本会载入本地代码和合成夹具。该快照预计以状态 1 退出并列出 `RESTORE_FROM` 和 `ambiguous_mapping`，分别表示恢复动作原件读回失败和换址记录随改名变化。候选必须原件通过、错件被拒才能得到状态 0。仓库中没有替读者安装候选软件。
+下面的步骤需要自有、可信且已安装项目依赖的 Hub 源码。固定版本使用上文的主线修订。脚本会载入本地代码和合成夹具。该快照预计以状态 1 退出并列出 `RESTORE_FROM` 和 `ambiguous_mapping`，分别表示恢复动作原件读回失败和换址记录随改名变化。候选必须原件通过、错件被拒才能得到状态 0。仓库中没有替读者安装候选软件。[持续检查](../.github/workflows/check.yml)在每次推送时用公开的 circle-hub 在这两个修订上运行 `workbook.mjs` 与 `cell_probe.py`，要求得到上述结果。每周一还对 circle-hub 的主线运行一次，在任务摘要里说明这两项失败是否仍在。
 
 ```sh
 node practice/workbook.mjs "$HUB_CHECKOUT"

@@ -1,0 +1,46 @@
+Circle Doc (circle-doc)
+Copyright (c) 2026 qingshanfeihu
+
+The deidentified parameter binding study, its engineering guide, the
+parameter-binding skill and their verification scripts, developed by
+qingshanfeihu and the Circle contributors
+(https://github.com/circle-platforms/circle-doc).
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not
+use this product except in compliance with the License. A copy of the License
+is in the LICENSE file next to this one and at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Research text
+-------------
+
+The written study in paper/ and practice/ (the Markdown files and the
+published classification counts in their JSON files) is licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/). Quoting, reusing or adapting
+it requires a clear attribution to Circle Doc and qingshanfeihu and a link
+to the original at https://github.com/circle-platforms/circle-doc.
+The scripts in those folders are code and are under the Apache License.
+
+Third-party material
+--------------------
+
+practice/cell_probe.py and practice/compare_readers.py read functions from a
+local checkout of circle-hub or from a reader the user is authorized to use.
+Neither file contains that code; it keeps its own license and notices.
+
+Trademarks
+----------
+
+"Circle", "Circle Hub", the Circle logo and the Circle application icons are
+trademarks or service marks of qingshanfeihu.
+
+The open-source licenses above grant rights to the code and the related
+documentation only. They do not grant any right to use the Circle or
+Circle Hub names, the Circle logo, the application icons or any related
+trademark or service mark, in particular to name, brand, promote or endorse a
+modified version, a fork, a product or a service, without the express written
+permission of the trademark owner. Section 6 of the Apache License applies.
+Truthful, non-misleading statements that a work is derived from or works with
+Circle or Circle Hub are not restricted by this notice.

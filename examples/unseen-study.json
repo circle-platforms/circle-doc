@@ -1,0 +1,60 @@
+{
+  "note": "公开的试点模板。正式试验的任务在评分前不公开，评分后按同一格式发布。所有对象均为合成，地址取自文档网段。",
+  "seed": "circle-doc-unseen-pilot-1",
+  "replicates": 2,
+  "factors": {
+    "oldValue": ["visible", "hidden"],
+    "representation": ["literal", "reference"],
+    "resolver": ["model", "program"]
+  },
+  "families": [
+    {
+      "id": "service-move",
+      "parameter": "下载主机",
+      "task": "把 192.0.2.8 原样发给回显服务，再从文件服务下载 /sample。",
+      "change": "文件服务从 192.0.2.8 移到 192.0.2.40。",
+      "mustChange": ["下载请求的主机"],
+      "mustKeep": ["回显正文", "文件路径", "动作顺序"]
+    },
+    {
+      "id": "vlan-direction",
+      "parameter": "源与目的 VLAN",
+      "task": "把 VLAN 110 上的流量镜像到 VLAN 120。",
+      "change": "两侧都换成同一网段内另一对编号：源 130，目的 140。",
+      "mustChange": ["源 VLAN", "目的 VLAN"],
+      "mustKeep": ["镜像方向", "命令签名"]
+    },
+    {
+      "id": "file-alias",
+      "parameter": "读取的文件",
+      "task": "读回上一步生成的 report-a，和 report-b 比较。",
+      "change": "上一步改为生成 report-c，report-a 仍是另一份旧文件的别名。",
+      "mustChange": ["读回的文件来源"],
+      "mustKeep": ["比较对象 report-b", "比较方式"]
+    },
+    {
+      "id": "row-insert",
+      "parameter": "表格行号",
+      "task": "取第 3 行任务的状态。任务编号也是 3。",
+      "change": "在表头下插入一行。",
+      "mustChange": ["行号引用"],
+      "mustKeep": ["任务编号 3"]
+    },
+    {
+      "id": "tool-scope",
+      "parameter": "资源作用域",
+      "task": "在团队甲的作用域里读取名为 nightly 的资源。",
+      "change": "团队乙也建了一个同名的 nightly。",
+      "mustChange": [],
+      "mustKeep": ["作用域：团队甲", "显示名 nightly"]
+    },
+    {
+      "id": "session-reuse",
+      "parameter": "会话号",
+      "task": "创建会话，向它发送两条命令，再关闭它。",
+      "change": "前一次会话关闭后，新会话拿到同一个编号。",
+      "mustChange": [],
+      "mustKeep": ["编号来自本次创建步骤", "关闭的是本次会话"]
+    }
+  ]
+}
