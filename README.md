@@ -16,7 +16,6 @@
 |看脑图编译实验|[改一个选址条件，文件请求会跟着服务走吗？](practice/README.md)|
 |决定能否删掉参数|[工作簿读写、恢复动作与取格反例](practice/limits.md)|
 |验证一项改动|[对照、验收与发布](engineering/evaluation.md)|
-|规划下一轮试验|[未见任务的方案草案与计分脚本](paper/next-study.md)|
 |让开发助手使用规范|[parameter-binding 技能](skills/parameter-binding/SKILL.md)|
 
 ## 先看一条用例
@@ -48,8 +47,6 @@ node skills/parameter-binding/scripts/check-pairs.mjs examples/service-move.json
 node --test tests/*.test.mjs
 ```
 
-`npm test` 一次运行上面四条命令、下面两个反例和文档检查，并核对每条命令的退出状态是否与本页一致。[持续检查](.github/workflows/check.yml)在每次推送时做同样的事，还会用 circle-hub 的公开源码复现[取格与恢复反例](practice/limits.md#六复核入口)。
-
 如果要判断是否能省掉一个字段，运行下列反例。它预期返回状态 1，因为第三种要求让前两种要求的共同答案失效。输入和判读见[字段简化条件](engineering/records.md)。
 
 ```sh
@@ -75,5 +72,3 @@ node skills/parameter-binding/scripts/check-reduction.mjs examples/change-matrix
 ## 公开范围
 
 仓库只保存脱敏研究、经过筛选的分类计数、合成示例与复核代码。示例使用文档地址。旧稿、原始会话、原始工作簿和受限业务资料不公开。研究结果只适用于文中给出的样本与假设。工程规范说明建议的设计及验收条件，不代表任一版本已经上线。
-
-代码、技能和工程规范使用 [Apache-2.0](LICENSE)，`paper/` 与 `practice/` 的研究正文使用 CC BY 4.0，详见 [NOTICE](NOTICE)。参与方式见 [CONTRIBUTING.md](CONTRIBUTING.md)。

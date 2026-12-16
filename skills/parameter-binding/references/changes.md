@@ -19,7 +19,6 @@ Ask what would happen with a known-correct plan. If it still fails, investigate 
 |A current resource changed|Update its authoritative registration and verify the snapshot actually bound to a new request. If the writer drops the field, repair that producer first.|Permanent knowledge, prompt literals, all-purpose tool schema|
 |A caller needs a new observation or operation|Use an existing authorized API or component first. Extend its contract only if necessary. Account for permissions, idempotency and readback.|Unrelated clients, global workflow controls|
 |An operation has its own trust, lifecycle, state, contention or external effects|Evaluate a dedicated component with a narrow capability, audit records and recovery. A local deterministic transformation belongs in the existing library.|Global model instructions|
-|A call completes but its check cannot tell a correct result from a wrong one|Add the missing observation channel, comparison or independent criterion. Show that the intact result passes and a precisely changed one fails.|Retry counts, model settings|
 |A restart disrupts an in-flight request|Recover its original identity, receipt and effect before considering a retry. Separate service readiness from outcome confirmation.|The original action and historical outcomes|
 
 ## Apply the relevant branch
