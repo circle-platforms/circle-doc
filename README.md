@@ -1,25 +1,27 @@
 # Circle Doc
 
-**同一个 IP 在正文里要保留，在下载地址里却要换掉。编译器该听哪一句？**
+English · [中文](README.zh.md)
 
-从这道题出发，我们研究了模型、IDE 和执行器各自能判断到哪一步。这里维护一份公开论文、一套工程规范和一个可直接使用的技能。旧稿中的同一批数据只统计一次。
+**The same IP must stay in the payload, yet change in the download URL. Which sentence should the compiler follow?**
 
-|你要做什么|从这里开始|
+That question led us to study how far the model, the IDE and the executor can each decide. This repository keeps a public paper, an engineering guide and a skill you can install. Counts from the same underlying data appear once.
+
+|What you want|Start here|
 |---|---|
-|读论文|[为什么模型总是喜欢 copy 我的 IP？](paper/README.md)|
-|检查数据和推导|[公开数据、复算方法和证据限制](paper/data.md)|
-|设备加功能、Excel 加动作、环境或 Hub 更新时改哪里|[变更指南与评审表](engineering/changes.md)|
-|设计或评审一个流程|[从原始描述到交付的 20 个检查位置](engineering/README.md)|
-|设计参数、来源与判据|[字段、算法、缓存和失效](engineering/records.md)|
-|写工具说明、技能、回执和报错|[英文模板与中文用词](engineering/writing.md)|
-|做 IDE 补全和修复|[从参数定位到误改对照](engineering/ide.md)|
-|看脑图编译实验|[改一个选址条件，文件请求会跟着服务走吗？](practice/README.md)|
-|决定能否删掉参数|[工作簿读写、恢复动作与取格反例](practice/limits.md)|
-|验证一项改动|[对照、验收与发布](engineering/evaluation.md)|
-|规划下一轮试验|[未见任务的方案草案与计分脚本](paper/next-study.md)|
-|让开发助手使用规范|[parameter-binding 技能](skills/parameter-binding/SKILL.md)|
+|Read the paper|[Why does the model keep copying my IP?](paper/README.md)|
+|Check the data and derivations|[Public data, recomputation and evidence limits](paper/data.md)|
+|Where to change when a device gains a feature, Excel gains an action, or the environment or Hub updates|[Change guide and review table](engineering/changes.md)|
+|Design or review a flow|[Twenty check points from source text to delivery](engineering/README.md)|
+|Design parameters, sources and criteria|[Fields, algorithms, cache and invalidation](engineering/records.md)|
+|Write tool text, skills, receipts and errors|[English templates and Chinese wording](engineering/writing.md)|
+|IDE completion and repair|[From locating a parameter to contrasting a bad edit](engineering/ide.md)|
+|Mindmap compilation experiment|[Change one address condition: does the file request follow the service?](practice/README.md)|
+|Decide whether a parameter can be dropped|[Workbook I/O, restore actions and cell-read counterexamples](practice/limits.md)|
+|Validate a change|[Contrasts, acceptance and release](engineering/evaluation.md)|
+|Plan the next study|[Draft protocol and scoring script for unseen tasks](paper/next-study.md)|
+|Give a coding assistant the rules|[parameter-binding skill](skills/parameter-binding/SKILL.md)|
 
-## 先看一条用例
+## One sample case
 
 ```text
 原文    把 192.0.2.8 原样发给回显服务，再下载文件。
@@ -29,17 +31,17 @@
 应保留  回显正文、文件路径、动作顺序
 ```
 
-任务明确指定服务时，解析器要能区分服务和同一机器上的其他接口。若任务只要求任一合法接口，就应保留这份选择自由。两种情况需要不同的验收依据。
+When the task names a service, the parser must separate that service from other interfaces on the same machine. When the task only requires any legal interface, that choice must stay open. The two cases need different acceptance evidence.
 
-## 试验里最容易误读的一个满分
+## An easy-to-misread perfect score
 
-把服务条件写对，174 对环境都能选对两边的地址。换成错误条件，另有服务可选的 116 对还是每次都跟着搬了家，只是每次都搬错了。[完整对照](practice/README.md)解释了为什么不能只检查「地址有没有变」。
+With the service condition written correctly, all 174 environment pairs pick the right address on both sides. With a wrong condition, the 116 pairs that still have another service available still move every time — and every time they follow the wrong service. The [full contrast](practice/README.md) explains why checking only “did the address change” is not enough.
 
-检查器自己的回答也要质疑。恢复动作的九份错件全部被拒，但有一份原件同样被拒。把原件带回试验，原来的满分变成了 8/9。[查看这次反例复核](practice/limits.md)。
+Question the checker’s own answers too. All nine corrupted restore fixtures were rejected, but one genuine fixture was rejected as well. Bringing that fixture back into the trial turns the old perfect score into 8/9. [See that counterexample review](practice/limits.md).
 
-## 在本地复算
+## Recompute locally
 
-以下命令只用 Node.js 24 标准库。依次复算论文表格和有限穷举、重建选址对照、检查五个合成例子，最后运行包含故意改错的测试。
+These commands use only the Node.js 24 standard library. They recompute the paper tables and finite enumerations, rebuild the address-selection contrasts, check five synthetic examples, then run the tests that include deliberate faults.
 
 ```sh
 node paper/reproduce.mjs
@@ -48,32 +50,32 @@ node skills/parameter-binding/scripts/check-pairs.mjs examples/service-move.json
 node --test tests/*.test.mjs
 ```
 
-`npm test` 一次运行上面四条命令、下面两个反例和文档检查，并核对每条命令的退出状态是否与本页一致。[持续检查](.github/workflows/check.yml)在每次推送时做同样的事，还会用 circle-hub 的公开源码复现[取格与恢复反例](practice/limits.md#六复核入口)。
+`npm test` runs the four commands above, the two counterexamples below and the documentation checks, and holds each command to the exit status this page lists. [Continuous check](.github/workflows/check.yml) does the same on every push, and also replays the [cell-read and restore counterexamples](practice/limits.md#6-recompute-entry) against the public circle-hub source.
 
-如果要判断是否能省掉一个字段，运行下列反例。它预期返回状态 1，因为第三种要求让前两种要求的共同答案失效。输入和判读见[字段简化条件](engineering/records.md)。
+To decide whether a field can be dropped, run the counterexample below. It is expected to exit with status 1, because the third requirement makes the shared answer of the first two invalid. Inputs and reading are in [field-reduction conditions](engineering/records.md).
 
 ```sh
 node skills/parameter-binding/scripts/check-reduction.mjs examples/reduction.json
 ```
 
-遇到多项变更同时上线时，先看[变更指南的组合试验](engineering/changes.md)。示例里 16 行数据可以覆盖所有两两搭配，却只包含 15 种完整输入。函数需要保留的字段可以按分支迟读。用下面的命令检查故意保留的错件和删字段冲突，预期返回状态 1。
+When several changes ship together, start with the [combination trial in the change guide](engineering/changes.md). The example’s 16 rows cover every pairwise combination yet only 15 complete inputs. Fields a function must keep can be read late by branch. Use the command below to check the deliberately kept bad fixture and the field-deletion conflict; it is expected to exit with status 1.
 
 ```sh
 node skills/parameter-binding/scripts/check-reduction.mjs examples/change-matrix.json
 ```
 
-## 给开发助手使用
+## For coding assistants
 
-将 [skills/parameter-binding](skills/parameter-binding) 整个目录安装到客户端的技能目录，保留其中的 references 和 scripts。支持技能的客户端可以从下面这项任务开始。
+Install the whole [skills/parameter-binding](skills/parameter-binding) directory into the client’s skill directory, keeping its references and scripts. A skill-capable client can start with this task:
 
-> 请用 $parameter-binding 审查这个表格函数。两个参数今天都等于 3，一个是第 3 行，另一个是任务编号。插入一行以后，哪一个应该改变？请用实际读回结果验证。
+> Please use $parameter-binding to review this spreadsheet function. Both parameters equal 3 today; one is row 3 and the other is a task id. After inserting a row, which one should change? Verify with an actual read-back.
 
-需要评审变更时，也可以直接提出下面的要求。
+For a change review, you can also ask:
 
-> 请用 $parameter-binding 评审文件服务迁移。先确认预订清单能否表达服务，再列出哪些层要改、哪些层保持不变、模型该知道什么、成员会看到什么。只出评审结论，不部署或重跑。
+> Please use $parameter-binding to review a file-service migration. First confirm whether the booking list can express a service, then list which layers change, which stay the same, what the model should know and what members will see. Review only; do not deploy or re-run.
 
-## 公开范围
+## Public scope
 
-仓库只保存脱敏研究、经过筛选的分类计数、合成示例与复核代码。示例使用文档地址。旧稿、原始会话、原始工作簿和受限业务资料不公开。研究结果只适用于文中给出的样本与假设。工程规范说明建议的设计及验收条件，不代表任一版本已经上线。
+The repository holds only the deidentified study, filtered classification counts, synthetic examples and verification code. Examples use documentation addresses. Prior drafts, raw sessions, raw workbooks and restricted business material are not published. Findings apply only to the samples and assumptions stated in the text. The engineering guide describes suggested designs and acceptance conditions; it does not claim that any version has shipped.
 
-代码、技能和工程规范使用 [Apache-2.0](LICENSE)，`paper/` 与 `practice/` 的研究正文使用 CC BY 4.0，详见 [NOTICE](NOTICE)。参与方式见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+Code, the skill and the engineering guide use [Apache-2.0](LICENSE); the study text in `paper/` and `practice/` uses CC BY 4.0 — see [NOTICE](NOTICE). How to contribute is in [CONTRIBUTING.md](CONTRIBUTING.md).

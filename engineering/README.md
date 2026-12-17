@@ -1,90 +1,92 @@
-# 工程规范　从一句原话到一次可验证的操作
+# Engineering guide: from one source sentence to one verifiable operation
 
-[新增功能和升级](changes.md) · [结构与算法](records.md) · [模型指令与中文披露](writing.md) · [IDE](ide.md) · [验收与发布](evaluation.md) · [开发技能](../skills/parameter-binding/SKILL.md)
+English · [中文](README.zh.md)
 
-用户在用例里写了两次 `192.0.2.8`。第一次要求发送这串文字，第二次用它举例说明怎样下载文件。改编译器时，最先该问的是「这两处在什么时候允许变成不同的值？」
+[New features and upgrades](changes.md) · [Structure and algorithms](records.md) · [Model instructions and Chinese disclosure](writing.md) · [IDE](ide.md) · [Acceptance and release](evaluation.md) · [Developer skill](../skills/parameter-binding/SKILL.md)
 
-手册约定，**必须**表示缺少该条件就不能作出相应结论。**建议**是可比较的设计选择。表中的名称用来说明职责。已有系统可以把几个职责放在一个函数中，也可以把同一个职责分给不同进程。沿用已有协议、标识、词表和审查记录，不必为了照抄表格增设服务、数据表或状态。
+A case writes `192.0.2.8` twice. The first time it must send that text; the second time it only illustrates how to download a file. When changing the compiler, ask first: “when may these two sites become different values?”
 
-如果今天收到的是一项具体改动，先看[变更指南](changes.md)。里面按设备能力、Excel 对象与方法、环境服务和 Hub 部署分别说明维护入口与验收。
+In this guide, **must** means the matching conclusion cannot be drawn without that condition. **Should** is a comparable design choice. Names in the tables name duties. An existing system may put several duties in one function or split one duty across processes. Keep existing protocols, identifiers, vocabularies and review records; do not add services, tables or states just to copy a table.
 
-## 谁决定什么
+For a concrete change today, start with the [change guide](changes.md). It covers maintenance entry points and acceptance for device capability, Excel objects and methods, environment services and Hub deployment.
 
-|问题|谁能回答|依据不够时怎么办|
+## Who decides what
+
+|Question|Who can answer|When the basis is not enough|
 |---|---|---|
-|命令有哪些合法形参，字段在哪一列|程序按锁定版本解析|列出未识别的构造，不猜签名|
-|「它」指的是哪项服务，哪次动作不能改|模型或人提出解释，附原文与可反驳条件|保留可能改变计划的分歧|
-|环境里有哪些符合条件的候选|程序按授权快照求解|区分没有登记、缺少访问依据和要求互斥|
-|这次请求去了哪里，正文是什么|实际接收、执行与回读记录|写清最后一项可核实的事实|
-|能否正式通过|已获授权的判断与采纳流程|只报告目前取得的中间结果|
+|Which formals a command allows, and which column a field is in|The program, against a locked version|List unrecognized constructions; do not guess a signature|
+|What “it” refers to as a service, and which action must not change|Model or person proposes an interpretation with citation and a condition that would refute it|Keep disagreements that could change the plan|
+|Which candidates in the environment meet the conditions|The program, against an authorized snapshot|Separate no registration, missing access basis and mutually exclusive requirements|
+|Where this request went, and what the body was|Actual receive, execution and read-back records|State the last fact that can be verified|
+|Whether it formally passes|An authorized judgment and acceptance process|Report only the intermediate results obtained so far|
 
-**拒绝要有明确依据。** 例如固定签名要求两个参数却只给了一个，可以指出缺项。环境没有登记某服务，最多能说明无法从这份登记表里选出服务地址。若旧规则允许保留作者写的地址并披露，继续保留。只有任务明确要求从登记服务中选取，且当前材料不能完成绑定时，才把该绑定留在待解决状态。用户明确要测试非法输入时，须保留负向目标。
+**Rejection needs an explicit basis.** For example, a fixed signature that requires two arguments and receives one can name the missing item. If the environment has no registration for a service, at most you can say that no service address can be chosen from this inventory. If old rules allow keeping the author’s address with disclosure, keep doing so. Only when the task requires selection from registered services and current material cannot complete the binding does that binding stay unresolved. When the user explicitly wants to test illegal input, keep the negative goal.
 
-## 二十个检查位置
+## Twenty check points
 
-下面沿着下载与回显的例子走一遍。编号方便评审定位。每一步右边都给出一个能推翻错误实现的试验。未接入执行器的工具只做到它实际负责的步骤。
+The walk-through follows the download-and-echo example. Numbers help reviews locate a step. Each row ends with a trial that can overturn a wrong implementation. Tools that do not attach an executor stop at the steps they actually own.
 
-### 准备与范围
+### Prepare and scope
 
-|步骤|取得的输入|负责的处理与交付|怎样找错|
+|Step|Inputs obtained|Processing and delivery|How to find faults|
 |---|---|---|---|
-|01 锁定范围|会话授权、原始请求、已有任务|选取有权处理的对象，固定任务、修订、能力和继承关系|同名文件换字节，应能区分两个输入|
-|02 读取原件|脑图、工单、脚本或表格|保留原件，解析节点、父子关系、顺序、否定与引文坐标，记录规范化前后关系|互换兄弟节点，编号与引文不能漂移|
-|03 固定环境|预订、构建、签名、运行配置、资源清单|核对范围与实际执行能力，交付同一时刻可用的配置引用|版本名相同但内容不同，缓存应失效|
-|04 确认前提|依赖说明、手册、用户裁定|标出已满足、明确违反和缺资料的条件，分别记录依据|清单未登记文件，不能推断文件不存在|
+|01 Lock scope|Session authorization, original request, existing tasks|Select objects you may handle; fix task, revision, capability and inheritance|Same-named files with different bytes must be distinguishable inputs|
+|02 Read the original|Mindmap, ticket, script or sheet|Keep the original; parse nodes, parent/child, order, negation and citation coordinates; record pre/post normalization|Swapping sibling nodes must not drift numbering or citations|
+|03 Fix the environment|Booking, build, signatures, runtime config, resource inventory|Check scope against actual execution capability; deliver config references valid at one moment|Same version name with different content must invalidate the cache|
+|04 Confirm premises|Dependency notes, manuals, user rulings|Mark satisfied, clear violation and missing-material conditions with separate bases|An unregistered file in the inventory must not imply the file does not exist|
 
-### 重组与编写
+### Recompose and author
 
-|步骤|取得的输入|负责的处理与交付|怎样找错|
+|Step|Inputs obtained|Processing and delivery|How to find faults|
 |---|---|---|---|
-|05 拆分动作|原文、引文、前置条件|建立动作身份、依赖、先后、次数、期望与清理关系|两个同名动作交换时，依赖仍要指向正确的一次|
-|06 解释参数|动作、引用位置、允许变化的依据|识别固定正文、环境资源、历史对象、前序结果与尚未确定的用途|同值同时作正文和下载主机，只允许主机随服务变化|
-|07 解析格式|构建版本、命令树、函数签名、运行器能力|选定语法与重载，解码实参，保留未消费选项和子字段位置|字符串里含 URL，仅解析外层命令不能证明目标正确|
-|08 求值|每个使用点、候选来源、约束、作用域|过滤满足明确要求的候选，保留对象身份，复核跨参数关系|仅交换服务端口，目标应跟随指定服务|
-|09 安排资源|计划、预订、前序结果、释放条件|绑定创建与使用，区分并发互斥和释放后的再次使用|两次创建返回相同编号，第二次读取仍须追到第二次创建|
-|10 写判据|作者期望、输出通道、实际比较能力|明确比较对象、关系、预期来源与所需观察。记录无解或尚未查清的原因|响应正文末尾多一个字，全文相等检查应失败|
-|11 独立审查|原始依据、候选计划、受限审查材料|分别审查动作是否保留、判据是否能区分对错。把审查结论绑定到具体修订|只改断言，动作可能未变，旧判据审查不能代用|
-|12 提交前重算|已审计划、锁定材料、执行器定义|在接受边界重算引用、参数与约束，返回可定位的问题或接受记录|在审批后更换一个字段，必须能发现依赖变化|
+|05 Split actions|Source text, citations, preconditions|Build action identity, dependency, order, repetition, expectation and cleanup|When two same-named actions swap, dependencies still point at the right instance|
+|06 Interpret parameters|Actions, citation sites, bases that allow change|Recognize fixed payload, environment resource, historical object, prior result and still-open use|Same value as payload and download host: only the host may follow the service|
+|07 Parse format|Build version, command tree, function signatures, runner capability|Choose syntax and overload; decode actuals; keep unconsumed options and subfield positions|A URL inside a string: parsing only the outer command does not prove the target|
+|08 Evaluate|Each use site, candidate sources, constraints, scope|Filter candidates that meet explicit requirements; keep object identity; recheck cross-argument relations|Swap only the service port: the target must follow the named service|
+|09 Arrange resources|Plan, bookings, prior results, release conditions|Bind create and use; separate concurrent exclusion from reuse after release|Two creates returning the same id: the second read must still trace to the second create|
+|10 Write criteria|Author expectation, output channel, actual compare ability|Name compare object, relation, expected source and needed observation. Record unsolvable or not-yet-known reasons|One extra character at the end of the response body must fail a full-equality check|
+|11 Independent review|Original basis, candidate plan, restricted review material|Separately review whether actions are kept and whether criteria can tell right from wrong. Bind findings to a concrete revision|Changing only the assertion may leave actions unchanged; an old criteria review cannot stand in|
+|12 Recompute before submit|Reviewed plan, locked material, executor definition|At the accept boundary recompute references, arguments and constraints; return locatable problems or an accept record|Changing one field after approval must surface dependent changes|
 
-### 产物与执行
+### Artifact and execution
 
-|步骤|取得的输入|负责的处理与交付|怎样找错|
+|Step|Inputs obtained|Processing and delivery|How to find faults|
 |---|---|---|---|
-|13 合并和回读|已接受计划、表格配方、生成器版本|写入实际文件，再从文件按行、列、类型和参数位置读回。保留动作到单元格的映射|改错一行但总行数不变，应定位到那一行|
-|14 派发前核对|产物摘要、预订、运行器版本、证据读取权限|只在约定范围内检查执行条件及回执读取能力，列出未覆盖项|参数合法但运行器没有该选项，不能称为可执行|
-|15 提交与接收|请求身份、实际参数、执行回执|按幂等约定提交。受理、实际发送、接收、返回写在各自的记录里|响应丢失后先按原请求查询，不能凭本地超时再发一次|
-|16 判断与采纳|接收证据、返回值、判据、采纳权限|对照原始要求与实际结果，分别登记运行器结论、审查意见和正式判定|运行器通过但证据归属不明，正式结论仍未确定|
+|13 Merge and read back|Accepted plan, sheet recipe, generator version|Write the actual file, then read back by row, column, type and argument position. Keep the action-to-cell map|A wrong row with unchanged total rows must locate that row|
+|14 Check before dispatch|Artifact digest, bookings, runner version, evidence-read permission|Check execution conditions and receipt-read ability only inside the agreed scope; list what is not covered|Legal arguments with a runner that lacks the option are not “executable”|
+|15 Submit and receive|Request identity, actual arguments, execution receipts|Submit under idempotency rules. Acceptance, actual send, receive and return live in separate records|After a lost response, query by the original request first; do not resend on local timeout alone|
+|16 Judge and accept|Receive evidence, return values, criteria, accept authority|Compare original requirements with actual results; register runner conclusion, review opinion and formal decision separately|Runner pass with unclear evidence ownership leaves the formal conclusion undecided|
 
-### 返工与交付
+### Rework and delivery
 
-|步骤|取得的输入|负责的处理与交付|怎样找错|
+|Step|Inputs obtained|Processing and delivery|How to find faults|
 |---|---|---|---|
-|17 定位偏差|逐层记录、首份不一致、成功对照|从原始动作追到最早出现差异的字段，区分事实与归因假设|看见旧 IP，先查模型输出的是数字还是引用|
-|18 按依赖返工|修改项、旧证据、预算、已发生的效果|只重算受影响的内容。保留每轮提交、已完成动作和恢复边界|后一轮没派发，不能抹掉前一轮的实际效果|
-|19 交付|文件、按项结果、缺项和可访问的证据|先回答用户的问题，再列实际分母、失败位置和仍缺的资料|只统计已送达的请求，会丢掉没能发出的动作|
-|20 释放与留存|资源所有权、保留要求、计量窗口|仅释放本次有权释放的资源，保留必要凭据与同口径成本|先前已有的预订不能随这次临时资源一起释放|
+|17 Locate drift|Layered records, first inconsistency, success contrast|Trace from the original action to the earliest field that differs; separate fact from attribution hypothesis|Seeing an old IP: first check whether the model output a number or a reference|
+|18 Rework by dependency|Changed items, old evidence, budget, effects that already happened|Recompute only what is affected. Keep each round’s submit, completed actions and restore boundary|A later round that never dispatched must not erase an earlier round’s real effects|
+|19 Deliver|Files, per-item results, gaps and accessible evidence|Answer the user’s question first, then list the actual denominator, failure sites and still-missing material|Counting only delivered requests drops actions that never left|
+|20 Release and retain|Resource ownership, retention requirements, metering window|Release only resources this run may release; keep needed credentials and same-window cost|Prior bookings must not be released with this run’s temporary resources|
 
-## 怎样在已有工程中开始
+## How to start in an existing project
 
-先选一个已有反例的使用点。把旧实现的输入、输出和错误条件写进[验收协议](evaluation.md)。如果两份要求不同的输入经过某一步变得完全相同，就在那一步检查丢掉了哪项信息。先看现有字段能不能表达它。确有缺口再扩展协议，明确旧记录的解释、消费者和迁移方式。
+Pick a use site that already has a counterexample. Write the old implementation’s inputs, outputs and error conditions into the [acceptance protocol](evaluation.md). If two inputs with different requirements become identical after a step, check at that step which information was dropped. See whether existing fields can express it. Only then extend the protocol, and say how old records are read, who consumes them and how to migrate.
 
-先做一次[删字段检查](records.md)。如果两次执行看起来一样，只是因为未保留某个选项，就不能据此合并它们。用[独立读取器对照](../practice/limits.md)检验最后会发生的事情。尤其要分别核对原件和改坏的副本。
+Run a [field-deletion check](records.md) first. If two executions look the same only because an option was not kept, do not merge them on that basis. Use the [independent-reader contrast](../practice/limits.md) for what happens at the end. Check originals and corrupted copies separately.
 
-没有证据表明某条提示会改变模型行为时，把它放在评审稿里。没有实际需要区分的状态，就不要加一条新分支。对可以由程序核实的约束，用反例验收。对仍靠人或模型解释的部分，记录其依据与分歧，另用未见任务评估。
+When there is no evidence that a prompt changes model behaviour, leave it in the review draft. When no state needs distinguishing, do not add a branch. For constraints a program can verify, accept with counterexamples. For parts that still rely on people or models to interpret, record their bases and disagreements, and evaluate separately on unseen tasks.
 
-## 手册里的例子有多少来自实测
+## How much of the guide’s examples came from measurement
 
-早期手册把工作分成 62 个模块。上面的 20 步按读者做事的顺序重新组织，不能直接当成系统里的 20 个状态。下表按原始模块的证据来源统计。带摘录的 30 张卡片回读自 16 份不同原件。摘录只能支持相应动作发生过，不能替代整个模块的验收。
+An earlier guide split the work into 62 modules. The 20 steps above reorder by what a reader does; they are not twenty system states. The table counts evidence sources for the original modules. Thirty cards with excerpts read back from 16 different originals. An excerpt only supports that the matching action happened; it does not replace acceptance for the whole module.
 
-|阶段|模块|原件摘录|汇总或定位|接口示例|候选示例|设计建议|
+|Stage|Modules|Original excerpts|Summary or locate|Interface examples|Candidate examples|Design suggestions|
 |---|---:|---:|---:|---:|---:|---:|
-|准备与预订|10|7|1|2|0|0|
-|用例重组|8|4|0|3|0|1|
-|脚本编写|17|5|1|6|3|2|
-|脚本合并|6|6|0|0|0|0|
-|上机验证|8|5|0|1|0|2|
-|失败分析与返工|7|2|2|1|0|2|
-|交付|6|1|2|2|1|0|
-|合计|62|30|6|15|4|7|
+|Prepare and book|10|7|1|2|0|0|
+|Case recompose|8|4|0|3|0|1|
+|Script authoring|17|5|1|6|3|2|
+|Script merge|6|6|0|0|0|0|
+|On-device validation|8|5|0|1|0|2|
+|Failure analysis and rework|7|2|2|1|0|2|
+|Delivery|6|1|2|2|1|0|
+|Total|62|30|6|15|4|7|
 
-[编译实验](../practice/README.md)只验证第 8 步到第 13 步中的一条参数路径。第 6 步由谁识别服务要求、第 15 步能否实际送达，仍要分别验证。
+The [compilation experiment](../practice/README.md) only validates one argument path from steps 8–13. Who recognizes the service requirement at step 6, and whether step 15 actually delivers, still need separate validation.

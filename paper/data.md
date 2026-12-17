@@ -1,84 +1,86 @@
-# 数据从哪来，哪些数字能重算
+# Where the data come from, and which numbers recompute
 
-[论文](README.md) · [主试验](main.json) · [其余汇总](groups.json) · [程序](reproduce.mjs)
+English · [中文](data.zh.md)
 
-下载仓库，在根目录用 Node.js 24 执行。程序只读两个 JSON 文件，不联网。
+[Paper](README.md) · [Main trial](main.json) · [Other summaries](groups.json) · [Program](reproduce.mjs)
+
+Clone the repository and run from the root with Node.js 24. The program reads only the two JSON files and does not use the network.
 
 ```sh
 node paper/reproduce.mjs
 ```
 
-程序先从匿名分组恢复每个输入的试次数，再输出协议成绩、包含和排除 M1 的两组筛选表、顺序对照及两个有限空间的枚举结果。修改一项条件，再观察结果是否改变。例如把允许的候选字串从三个减到两个，就需要为这个新问题另算真值。
+It first recovers per-input trial counts from anonymous groups, then prints protocol scores, the two filter tables with and without M1, the order contrast, and the enumerations of two finite spaces. Change one condition and watch whether the result changes. For example, cutting the allowed candidate strings from three to two needs a new truth value for that new problem.
 
-## 一行代表什么
+## What one row means
 
-主试验在四个场景族中分别交叉改变六种环境关系和四个输出协议。相同输入请求两次。公开表把下述前九个字段相同的记录合并为一行。116 行的权重合计 192。这里的序号从 1 起算。
+The main trial crosses six environment relations with four output protocols inside each of four scenario families. The same input is requested twice. The public table merges records that share the first nine fields below into one row. The weights of 116 rows sum to 192. Indices here start at 1.
 
-|列|名称|定义|
+|Col|Name|Definition|
 |---:|---|---|
-|1|family|匿名场景族 A 至 D。同一族中的样本共享题材。|
-|2|change|base 为普通迁移，rotate 只轮换旧值，swap 交换服务，fixed 明确回访，same 碰巧同址，missing 清单缺项。|
-|3|arm|M1 至 M4，见正文第 4 节。|
-|4|state|ready 得到两处主机，clarify 请求澄清，invalid 格式有误，unresolved 引用未能展开。|
-|5|correct|按原实验题表严格评分。澄清也可能正确。|
-|6|old|交付主机是否等于旧值。该批交付的两处主机均相同。|
-|7|current|地址是否出现在任一当前服务项中。|
-|8|variable|两个位置是否都引用同一个目标变量。|
-|9|named|两处都能解析到有名称的来源。|
-|10|count|此组合在冻结样本中的次数。|
+|1|family|Anonymous scenario families A–D. Samples in one family share a topic.|
+|2|change|base is ordinary migration; rotate only rotates old values; swap exchanges services; fixed is an explicit revisit; same happens to share an address; missing has a gap in the inventory.|
+|3|arm|M1–M4; see section 4 of the paper.|
+|4|state|ready yields both hosts; clarify asks for clarification; invalid has a format fault; unresolved could not expand a reference.|
+|5|correct|Strict score against the original task table. A clarification may also be correct.|
+|6|old|Whether the delivered host equals the old value. Both hosts of that delivery match.|
+|7|current|Whether the address appears in any current service entry.|
+|8|variable|Whether both positions reference the same target variable.|
+|9|named|Whether both resolve to a named source.|
+|10|count|How often this combination appears in the frozen sample.|
 
-未交付时第 6 至 9 列为 null。保留这四列才能重算误拦和漏检。若只发布总通过数，无法复算错误去向。
+Columns 6–9 are null when nothing was delivered. Keeping those four columns is what lets false rejects and misses recompute. Publishing only total pass counts would not let error destinations recompute.
 
-## 560 份回答为什么只有 304 种输入
+## Why 560 answers become 304 inputs
 
-先用完整的系统说明与用户输入确定相同请求，再把属于同一请求的每次回答记成四个值。它们是试验组、协议、解析状态、严格达标与否。按这四项排序，具有相同结果组合的请求再合并。公开表 `inputGroups` 用 53 种组合保留了计数关系，没有保存原始请求、摘要或时间顺序。
+First identify identical requests from the full system prompt and user input, then record each answer for that request as four values: trial group, protocol, parse state and whether it strictly passed. Sort by those four; requests with the same result combination merge. The public `inputGroups` table keeps the count relation in 53 combinations without saving raw requests, digests or time order.
 
-例如 `[2,[["dual","D","ready",0]]]` 表示有两种不同输入，各取样一次，都能解析出主机，都未达标。外层权重之和是输入数。用权重乘内层试次数再求和，就是 560 份回答。
+For example `[2,[["dual","D","ready",0]]]` means two distinct inputs, each sampled once, both parsed to hosts, neither passed. The outer weights sum to the input count. Multiplying each weight by the inner trial count and summing yields the 560 answers.
 
-|每个输入出现的次数|不同输入|回答数|
+|Times each input appears|Distinct inputs|Answers|
 |---|---:|---:|
 |1|112|112|
 |2|168|336|
 |4|16|64|
 |6|8|48|
-|合计|304|560|
+|Total|304|560|
 
-程序还会和主试验表按协议、状态、严格得分交叉核对，并确认其中 96 对相同输入有 15 对得分不同。另表 `responseFrequencies` 的每行给出一种回答文本出现的次数与具有该频次的文本数。共 81 种文本。两表不能连接回某个具体人的会话，也不能拿来恢复原始答案。
+The program also cross-checks the main trial table by protocol, state and strict score, and confirms that among 96 identical-input pairs, 15 pairs differ in score. The separate `responseFrequencies` table gives, per row, how often one answer text appears and how many texts have that frequency — 81 texts in all. Neither table can be joined back to a person’s session or used to recover raw answers.
 
-## 其余数据如何读
+## How to read the rest
 
-|表|单位|可核对的结果|
+|Table|Unit|Checkable result|
 |---|---|---|
-|cohorts、distinctInputs|首答、去重请求|六个试验的规模。跨试验重复请求按 inputGroups 只计一次。|
-|order|各场景族的回答|两种次序表述的达标数和逐族删除后的差。|
-|transfer|原来正确的交付|数组依次为正确、错误和无法确定的份数。各策略均以 136 为分母。|
-|trial|每版 12 条用例、14 个动作|主机映射、参数位置、接收、运行器和正式结果各自的计数。|
-|controls|成对的请求改动|caught 是拦下错件的次数，matched 还要求原件通过。unique 按主机、路径、查询和正文组成的原件与变体去重。|
-|assertions|响应位置、候选串|1,530 个位置内候选，跨位置去重为 406。两种依据在是否放行上相同，310 个候选的拒绝原因不同。|
-|types|筛选后的命令签名|同一签名正常、换序、缺参、带未解析变量四种写法局部通过的个数。|
-|domains|每类 256 个候选赋值|每个合法组合具备预先声明的业务条件。类型、候选池、跨次绑定、互异、对象关系和已知来源是六种分别评价的检查。|
-|ambiguity|构造的 10 对相反意图|只有 3 个不同的可见输入。强制按当前服务选值为 10/20，给出正确标签为 20/20，反向标签为 0/20。|
-|paired|两种配对方式|保持和交叉匹配重复号。eligible 是两侧都有交付的对数，both_right 表示两侧都正确。|
-|observations、comparisons|原件及派生的响应对照|前表含 25 项实收与 47 项构造。后表另计 10 份正确及 40 份错误正文。二者有共同来源。|
-|origins、arguments|断言与依据的改动|104 条含原件的记录中 78 条旧审查失效。zero_local 为局部检查没有报错的条数。|
-|servicePairs|旧研究的环境变换|348 份输出只有 9 种文件摘要，其中一种出现 300 次。与本轮主线试验分开。|
-|timing|同一批输入的进程 CPU 时间|原测 11 对。另测 8 个进程，各预热 4 轮、记录 12 轮。ab 比较逐条与批内解析，aa 两侧使用同法。|
+|cohorts, distinctInputs|First answers, deduplicated requests|Size of the six trials. Cross-trial duplicate requests count once via inputGroups.|
+|order|Answers per scenario family|Pass counts for two order phrasings and the per-family deletion deltas.|
+|transfer|Originally correct deliveries|Array is correct, wrong, unresolved counts. Every strategy uses 136 as the denominator.|
+|trial|12 cases × 14 actions per version|Counts for host mapping, argument position, receive, runner and formal result.|
+|controls|Paired request edits|caught is how often the bad fixture was blocked; matched also requires the original to pass. unique deduplicates originals and variants by host, path, query and body.|
+|assertions|Response position, candidate strings|1,530 in-position candidates; 406 after cross-position dedupe. Both bases agree on release; 310 candidates differ in reject reason.|
+|types|Filtered command signatures|How many local passes for the same signature written normally, reordered, missing an argument, or with an unresolved variable.|
+|domains|256 candidate assignments per class|Each legal combination has a predeclared business condition. Type, candidate pool, cross-call binding, distinctness, object relation and known source are six separately scored checks.|
+|ambiguity|10 constructed pairs of opposite intent|Only 3 distinct visible inputs. Forced current-service selection is 10/20; correct labels 20/20; reversed labels 0/20.|
+|paired|Two pairing modes|Keep and cross-match repetition numbers. eligible is pairs with delivery on both sides; both_right means both sides correct.|
+|observations, comparisons|Originals and derived response contrasts|The former has 25 live receives and 47 constructed. The latter separately counts 10 correct and 40 wrong bodies. They share a source.|
+|origins, arguments|Assertion and basis edits|Of 104 records that include an original, 78 old reviews become invalid. zero_local is how many local checks reported no error.|
+|servicePairs|Environment transforms from the earlier study|348 outputs have only 9 file digests; one digest appears 300 times. Separate from this round’s mainline trial.|
+|timing|Process CPU time on the same inputs|Original measure: 11 pairs. Extra: 8 processes, 4 warm-up rounds and 12 recorded rounds each. ab compares per-item vs batch parse; aa uses the same method on both sides.|
 
-四个参数任务各有四处取值，每处四个选择。下表只数放过的错件。后一列检查直接使用给定条件，零错误只能说明实现与构造的参考答案相符。
+Four parameter tasks each have four value sites with four choices. The table below counts only false accepts. The last column checks with the given condition directly; zero errors only means the implementation matches the constructed reference answer.
 
-|场景|合法组合|限候选池|再查跨次绑定|查对象关系|给出来源|
+|Scenario|Legal combinations|Limit candidate pool|Then check cross-call binding|Check object relation|Give the source|
 |---|---:|---:|---:|---:|---:|
-|两个 VLAN 必须不同|6|75|3|0|0|
-|接口方向已指定|1|80|8|5|0|
-|两个别名指向同一文件|1|80|8|2|0|
-|编号释放后可以再用|1|80|8|8|0|
+|Two VLANs must differ|6|75|3|0|0|
+|Interface direction already named|1|80|8|5|0|
+|Two aliases point at the same file|1|80|8|2|0|
+|A number may be reused after release|1|80|8|8|0|
 
-## 哪些主张还需要原件
+## Claims that still need the originals
 
-公开数据来自出题者自建的合成任务。原审计用另一段解码程序把 560 份首答逐一对回原评分，原始题表仍由同一研究提供。这里不提供原始会话、可关联作业的标识、真实环境资料、业务用例、私有代码、访问凭据和内部归档。公开程序能重算主试验列联表和有限穷举，不能独立复查原模型输出、全部汇总标签或历史设备行为。
+The public data come from synthetic tasks the authors built. The original audit used another decoder to map all 560 first answers back to the original scores; the raw task table still comes from the same study. This release does not provide raw sessions, correlatable job identifiers, real environment material, business cases, private code, access credentials or internal archives. The public program can recompute the main-trial contingency tables and the finite enumerations; it cannot independently re-check original model output, every summary label or historical device behaviour.
 
-早期草稿里的说明性故事、同一数据的不同呈现、外部论文中的统计和计划中的实验没有加入首答分母。性能方面，每批 672 次求值，联合解析次数从 672 到 56，复测的配对 CPU 降幅中位数为 28.6%，同法对照为 −0.3%。它只描述解析环节。版本之间的编写与后续分析时长不同，换一个费用截止点，成本差甚至会改变符号。公开版不据此推荐某个模型或套餐。
+Explanatory stories in early drafts, other presentations of the same data, statistics from outside papers and planned experiments are not in the first-answer denominator. On performance: 672 evaluations per batch, joint parse counts from 672 down to 56, median paired CPU drop on retest 28.6%, same-method contrast −0.3%. That describes the parse step only. Authoring and later analysis time differ across versions; changing a cost cutoff can even flip the sign of a cost difference. The public release does not recommend a model or a plan from that.
 
-## 怎样重做一项更有说服力的试验
+## How to run a more persuasive trial
 
-优先在未见场景中固定题意和语法，再随机改变旧值是否可见、能否直接填写数字、资源值由谁求解。让另一位评审在看不到系统答案时给出允许方案集合。主要指标用一次交付正确的任务占全部任务的比例，另报正确澄清、误拒、错放、未完成、成本和时延。出现返工时同时保留初次与最终结果，不能用较好的一次覆盖其余结果。详见[验收协议](../engineering/evaluation.md)。可执行的方案草案和计分脚本见[下一轮试验](next-study.md)。
+Prefer fixing task meaning and syntax on unseen scenarios, then randomly vary whether the old value is visible, whether a number may be typed directly, and who resolves the resource value. Let another reviewer, without seeing the system answer, give the set of allowed solutions. The primary metric is the share of tasks delivered correctly on the first try; also report correct clarifications, false rejects, false accepts, incompletes, cost and latency. When there is rework, keep both first and final results; a better later result must not overwrite the rest. See the [acceptance protocol](../engineering/evaluation.md). An executable draft protocol and scoring script are in [the next study](next-study.md).

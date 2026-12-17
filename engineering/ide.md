@@ -1,35 +1,37 @@
-# IDE 应该把光标放在哪里
+# Where the IDE should place the cursor
 
-[流程总表](README.md) · [字段](records.md) · [中英文表达](writing.md)
+English · [中文](ide.zh.md)
 
-设用户在第三步写了下面这条请求。示例地址属于文档网段。
+[Flow overview](README.md) · [Fields](records.md) · [English and Chinese wording](writing.md)
+
+Suppose the user wrote the following request at step three. The sample addresses are in the documentation range.
 
 ```text
 GET http://192.0.2.8/sample?text=192.0.2.8
 ```
 
-光标在主机上时，列出文件服务和本次可用的端点。移到查询值上，显示「按原文发送」。不提供「替换本文全部相同地址」作为默认修复。若没有用途依据，先展示原文与实际参数，不猜测它是测试数据还是地址。
+When the cursor is on the host, list the file service and the endpoints available this time. Move it to the query value and show “send as written”. Do not offer “replace every identical address in this text” as the default fix. Without a use for the value, show the original text and the actual arguments first; do not guess whether it is test data or an address.
 
-## 读者能做的四件事
+## Four things a reader can do
 
-|操作|从哪里取值|预期结果|反例|
+|Action|Where values come from|Expected result|Counterexample|
 |---|---|---|---|
-|悬停|原始动作、具体使用点、签名、作用域|读到当前值、用途、是谁确定的、来自哪份材料|两处同值不应显示同一套依据|
-|补全|语法位置、环境能力、明确约束|先列合法候选及来源。多项都可选时说明缺少的区分条件|不能把排序第一的候选标为唯一正确|
-|预览改写|被改的字段与依赖图|并排显示改前改后、保留的正文、会失效的判据与审查|只改目标地址却改变查询编码，应在提交前可见|
-|定位失败|实际文件、运行器参数、接收记录、判据|从错误结果回到最早偏离要求的动作和字段|没有接收记录时，光标不能跳到虚构的响应内容|
+|Hover|Original action, concrete use site, signature, scope|Current value, use, who decided it, which material it came from|Two sites with the same value must not show the same basis|
+|Complete|Syntax position, environment capability, explicit constraints|List legal candidates and sources first. When several remain, say what distinguishing condition is missing|Do not mark the first-ranked candidate as uniquely correct|
+|Preview a rewrite|Changed fields and the dependency graph|Side-by-side before/after, preserved payload, criteria and reviews that would break|Changing only the target host while also changing query encoding must be visible before submit|
+|Locate a failure|Actual file, runner arguments, receive records, criteria|From the wrong result back to the earliest action and field that left the requirement|Without a receive record, the cursor must not jump to invented response content|
 
-## 诊断怎么分级
+## How diagnostics are graded
 
-**明确违反。** 已选签名缺必填参数，或目标明确指定一个服务，实际却解析到另一项已知服务。只在权威契约覆盖这一情形时拒绝。拒绝说明给出位置、收到的值、允许的条件和依据。负向测试还要核对允许的输入通道。
+**Clear violation.** The chosen signature is missing a required argument, or the target names one service and the parse resolves to another known service. Reject only when the authoritative contract covers that case. The rejection names the location, the value received, the allowed conditions and the basis. Negative tests also check the allowed input channel.
 
-**缺少区分依据。** 用户明确要求唯一服务，清单里却有两个不同目标。返回未确定的使用点，说明能够区分两项的最少信息。若是旧用例原值尚未核实，而项目允许保留，就披露并按原规则继续，不自行添加关卡。
+**Missing distinguishing basis.** The user requires a unique service, but the inventory has two different targets. Return the unresolved use site and the least information that would separate the two. If an old case still has an unverified original value and the project allows keeping it, disclose that and continue under the old rule; do not add a gate on your own.
 
-**观察能力不足。** 正文回显只能看到状态，或者检查语言只支持正向包含。让编写者看到一个误放反例和缺少的观察能力。不能把检查降到更容易通过的程度再称作修复。
+**Insufficient observation.** Echo of the body can only see status, or the check language only supports positive containment. Show the author a false-accept counterexample and the missing observation. Do not lower the check to something easier to pass and call that a fix.
 
-**通过。** 写清通过的是语法、参数约束、成品回读、设备行为还是正式采纳。未覆盖的步骤继续显示自己的状态。
+**Pass.** State whether what passed was syntax, argument constraints, artifact read-back, device behaviour or formal acceptance. Steps not covered keep their own status.
 
-## 一次完整的诊断示范
+## A full diagnostic example
 
 ```text
 第 3 步 · 下载样例 · 请求主机
@@ -40,24 +42,24 @@ GET http://192.0.2.8/sample?text=192.0.2.8
 影响      重新生成第 3 步，重新核对它的参数和检查条件
 ```
 
-这条建议成立的前提是登记来自有效快照、要求已经确认、端点唯一、读者有权看见相应值。若清单只能证明机器存在，就不能展示这条确定的修复。错误方向、整行替换、删掉断言和静默改服务均不能作为快速修复。
+This suggestion holds only when the registration comes from a valid snapshot, the requirement is confirmed, the endpoint is unique and the reader may see the values. If the inventory only proves that a machine exists, do not show this definite fix. Wrong direction, whole-row replace, dropping assertions and silently changing the service are not quick fixes.
 
-## 实现要点
+## Implementation notes
 
-编辑器与最终接收方共用语法、类型和约束实现。编辑中可以保留未完成的结构，提交时按同一版本重新解析。异步返回的诊断绑定输入修订，旧结果不覆盖新输入。回写按使用点的结构路径进行，保留原始转义和编码，改后重新解析，再比较实际参数。
+The editor and the final receiver share the same syntax, types and constraint implementation. Incomplete structure may stay during editing; submit re-parses under the same version. Asynchronous diagnostics bind to the input revision so old results do not overwrite new input. Write-back follows the structural path of the use site, keeps original escaping and encoding, re-parses after the change, then compares actual arguments.
 
-同一条受理记录只展示一次。把原始命令、模型主张和程序观察按权限展开。把未知选项交给实际运行器契约核对。没有能力清单时，明确写出未核对的部分。
+Show each acceptance record once. Expand the original command, the model’s claim and the program’s observation under permissions. Hand unknown options to the actual runner contract. Without a capability list, state what was not checked.
 
-## 怎样判断 IDE 是否有用
+## How to tell whether the IDE helps
 
-用同一题的原件和故意改坏的副本配对。原件应该通过，错件应该被定位到正确参数。改一个无关空格，两次解析的实参相同时，资源结论应相同。如果签名检查还负责原始字节、签名校验或命令回显，两条文本要在相应层分别验证。
+Pair the same problem’s original with a deliberately broken copy. The original should pass; the broken copy should be located at the right argument. Changing an unrelated space, when both parses yield the same arguments, must leave the resource conclusion the same. If signature checking also owns raw bytes, signature verification or command echo, verify those two texts at the matching layers.
 
-记录正确保留数、误拦数、错误放过数、定位到正确字段的比例、修复后原始目标仍满足的比例。把定位试验与真实用户修复耗时分开。静态检查器发出很多警告，不能单独证明 IDE 帮了忙。
+Record correct keeps, false blocks, false accepts, the share of locations that hit the right field, and the share of repairs that still meet the original goal. Separate location trials from real-user repair time. Many warnings from a static checker do not by themselves prove the IDE helped.
 
-## 编辑器可以少问什么
+## What the editor can ask less often
 
-例如某个版本的调用方法已经限定传输协议与端口，编辑器可以显示从该方法得出的值，省去重复填写。先验证该限制确实来自当前方法，不能从设备名或常用端口补猜。若同一方法还支持其他端口，保留参数选择。
+When a version’s call method already pins transport and port, the editor may show the values derived from that method and skip a duplicate fill-in. First verify that the restriction really comes from the current method; do not guess from a device name or a common port. If the same method still allows other ports, keep the parameter choice.
 
-用户输入 `A,B` 时，预览应该指出它进入的是第几个位置参数或哪个关键字。假如写入器读到 `prompt = A,B`，而执行器实际给出的第二项是 `prompt=A,B` 整串文字，就把两份读法并排放在该使用点。不能静默切换为位置参数，前面的省略项可能改变对应位置。
+When the user types `A,B`, the preview should say which positional argument or which keyword it enters. If the writer reads `prompt = A,B` while the executor’s second item is the whole string `prompt=A,B`, put both readings side by side at that use site. Do not silently switch to positional arguments; omitted earlier items can shift positions.
 
-取格时，状态和取出的文字分开保留。合法值恰好等于失败标记，仍应按成功值使用。若选中了两行则记录失败的产生步骤，检查哪些后续动作依赖它，保留其他独立动作的执行条件。见[两种碰撞的对照](../practice/limits.md)。
+On cell read, keep status separate from the text taken out. When a legal value happens to equal the failure marker, still treat it as a success value. If two rows were selected, record the step that produced the failure, check which later actions depend on it, and keep execution conditions for other independent actions. See the [contrast of the two collisions](../practice/limits.md).

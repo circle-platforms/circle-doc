@@ -23,7 +23,7 @@ node .github/checks/hub-snapshot.mjs <circle-hub>     # Hub probes at the pinned
 - Every number in prose comes from a JSON file in the repository and is recomputed by a script; change all three together and rerun the script. Never edit a count by hand.
 - Keep observed results, synthetic replays, model interpretations and engineering proposals apart. Report a skipped or unrun check as such.
 - Addresses use 192.0.2.0/24. The docs checks refuse other IPv4 addresses and absolute home paths.
-- Documentation is in natural Chinese. The skill's model-facing text, identifiers and code comments are in precise English.
+- Documentation defaults to English at the usual paths. Chinese siblings use the same basename with a `.zh.md` suffix and are updated in the same change when prose changes. The skill's model-facing text, identifiers and code comments stay in precise English; member-facing examples in the skill may stay Chinese.
 - `skills/parameter-binding` is installed on its own: its files link only inside that directory, and its scripts must run from a copy of it.
 - `practice/limits.md` pins circle-hub revisions `0dad682` and `0abe2ca`. When circle-hub fixes `RESTORE_FROM` or `ambiguous_mapping`, update the page, the pinned revision and `.github/checks/hub-snapshot.mjs` together.
 - Commit messages are one capitalized imperative English sentence without a prefix or final full stop. Stage explicit paths.

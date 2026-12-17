@@ -23,7 +23,7 @@ The `Check` workflow runs the same on Ubuntu, and also runs the two Hub probes o
 - Data is synthetic or deidentified. Addresses use 192.0.2.0/24 (the docs checks refuse other IPv4 addresses and local paths). No session, workbook, business original, private link or credential enters the history.
 - A changed count changes the text, the JSON it comes from and the script that recomputes it in the same pull request.
 - Keep facts, model interpretations and engineering proposals apart, and report what did not run as not run.
-- Documentation is written in natural Chinese. The skill's instructions to models, identifiers and code comments are in clear English; member-facing examples in the skill stay Chinese.
+- Documentation defaults to English at the usual paths. When prose changes, update the matching Chinese sibling (`*.zh.md`) in the same pull request. The skill's instructions to models, identifiers and code comments are in clear English; member-facing examples in the skill may stay Chinese.
 - `skills/parameter-binding` must work once copied on its own: link only to files inside it (`tests/skill-install.test.mjs` and the docs checks enforce it).
 
 ## Commit messages
@@ -53,4 +53,4 @@ If you cannot agree to these terms, do not submit the contribution.
 
 circle-doc's code, the skill and the engineering guide are released under the [Apache License 2.0](LICENSE). The study text in `paper/` and `practice/` is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [NOTICE](NOTICE) file names the copyright holder and reserves the Circle and Circle Hub names, logos and icons, which no license here covers. A contribution is released under the license of the part it changes, in addition to the terms above.
 
-**中文** · 先开 issue 说明错误或提议，以及什么观察能推翻它。只用 Node.js 24，运行 `npm test`。数据只用合成或脱敏样本，地址用 192.0.2.0/24，不提交会话、工作簿、业务原件、私有链接、口令或本机路径。改动计数时，正文、JSON 和复算脚本在同一个 PR 里一起改。文档用自然的中文，技能里给模型的说明、标识符和代码注释用英文。提交信息是一句首字母大写的英文祈使句，无前缀无句号。代码、技能和工程规范使用 Apache-2.0，`paper/` 与 `practice/` 的研究正文使用 CC BY 4.0。
+**中文** · 先开 issue 说明错误或提议，以及什么观察能推翻它。只用 Node.js 24，运行 `npm test`。数据只用合成或脱敏样本，地址用 192.0.2.0/24，不提交会话、工作簿、业务原件、私有链接、口令或本机路径。改动计数时，正文、JSON 和复算脚本在同一个 PR 里一起改。文档默认用英文，中文旁挂为同名的 `*.zh.md`，改正文时同 PR 更新。技能里给模型的说明、标识符和代码注释用英文。提交信息是一句首字母大写的英文祈使句，无前缀无句号。代码、技能和工程规范使用 Apache-2.0，`paper/` 与 `practice/` 的研究正文使用 CC BY 4.0。

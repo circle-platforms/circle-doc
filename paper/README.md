@@ -1,248 +1,250 @@
-# 为什么模型总是喜欢 copy 我的 IP？
+# Why does the model keep copying my IP?
 
-**从原始描述到可执行程序的参数绑定、观测与验证**
+English · [中文](README.zh.md)
 
-公开研究版 · Circle 工程研究 · [数据与复算](data.md) · [工程规范](../engineering/README.md) · [反例与实验协议](../engineering/evaluation.md)
+**Parameter binding, observation and verification from an original description to an executable program**
 
-> 请把字符串 `192.0.2.8` 发给回显服务，再从本次环境的文件服务器下载样例。旧用例写的是 `http://192.0.2.8/sample`。
+Public research edition · Circle engineering research · [Data and recomputation](data.md) · [Engineering guide](../engineering/README.md) · [Counterexamples and evaluation protocol](../engineering/evaluation.md)
 
-把两处地址都换掉，回显测试就换了题。两处都不换，文件请求又可能发给旧机器。如果强制两处引用同一个变量，代码看起来倒是整齐了。连错也能错得一模一样。
+> Please send the string `192.0.2.8` to the echo service, then download the sample from the file server in this environment. The old case wrote `http://192.0.2.8/sample`.
 
-## 摘要
+Change both addresses and the echo test becomes a different question. Change neither and the file request may still go to the old machine. Force both sites to reference the same variable and the code looks tidy. The two sites can then be wrong in exactly the same way.
 
-我们想查清一件事。脚本里那个旧地址，究竟是谁填的？我们复核了六组合成任务的 560 份模型首答，主试验 192 份。146 份能解析出首次与重试的主机，其中 56 份与旧地址相同。相同的 56 份中有 52 份符合题意。4 份同址错误中，模型只在一份里写出了旧数字。另三份都选了历史记录，地址由程序填入。另有 6 份错误使用了不同地址。对既有回答强制两处引用同一变量，未发现这 10 份错误中的任何一份。
+## Abstract
 
-我们把编写和检查放在一起研究。即使找到了合适的主机，如果执行器只能看到状态码，又怎么判断它有没有原样回显？下文说明什么条件会使问题无解，并展示一次隔离执行和两组有限穷举。结果不支持关于一般模型复制偏好、内部训练机制或生产改善幅度的断言。
+We wanted to settle one question. Who put that old address into the script? We re-audited 560 model first answers across six synthetic task groups; the main trial has 192. In 146 of them both the first and retry hosts could be parsed; 56 matched the old address. Of those 56, 52 met the task. Among the 4 same-address errors, the model wrote the old digits in only one. The other three chose a history source and the program filled in the address. Another 6 errors used different addresses. Forcing both sites on existing answers to reference the same variable caught none of these 10 errors.
 
-## 1　数字在旅途中换了几次身份
+We study authoring and checking together. Even after a suitable host is found, if the executor only sees a status code, how can it tell whether the body was echoed verbatim? Below we state when the problem is unsolvable, and show one isolated execution plus two finite enumerations. The results do not support claims about general model copying preferences, internal training mechanisms or the size of production gains.
 
-用户常用旧环境的一次操作来描述新环境的任务。自动化工具需要从文字中恢复步骤，调用命令、API 或表格函数，最后判断结果。本文称这一过程为编译。最初让我们犯难的是一份测试脑图。换成工单、聊天记录或脚本片段，问题依旧。
+## 1　How many roles does a digit take on the way
 
-同一个数字可能承担不同职责。连到哪个服务是目标，送给服务什么是载荷，要求它回什么是判据的一部分。另一个任务还可能明确要求重新访问历史主机。只记下一张「旧值到新值」的映射表，会丢掉它们各自属于哪个动作、哪个参数。
+Users often describe a new-environment task with one operation from an old environment. Automation must recover steps from the text, call commands, APIs or sheet functions, then judge the result. This paper calls that process compilation. What first stopped us was a test mindmap. Tickets, chat logs or script fragments raise the same problem.
+
+The same digits can serve different duties. Which service to connect is the target; what to send is the payload; what it must return is part of the oracle. Another task may explicitly require revisiting a historical host. Keeping only an “old value → new value” map drops which action and which parameter each occurrence belongs to.
 
 ```mermaid
 flowchart LR
-  S["原始描述中的同一串数字"] --> U["动作一 · 请求正文"]
-  S --> V["动作二 · URL 主机"]
-  U --> L["保留作者指定的字节"]
-  V --> R["解析本次文件服务"]
-  B["本次环境的服务登记"] --> R
-  L --> C["回读实际参数"]
+  S["The same digits in the original description"] --> U["Action one · request body"]
+  S --> V["Action two · URL host"]
+  U --> L["Keep the author-specified bytes"]
+  V --> R["Resolve this run's file service"]
+  B["Service registry for this environment"] --> R
+  L --> C["Read back actual parameters"]
   R --> C
-  C --> T["独立接收记录"]
-  T --> O["按原始期望判断"]
+  C --> T["Independent receive log"]
+  T --> O["Judge against the original expectation"]
 ```
 
-令第一次操作的正文仍为 `192.0.2.8`，本次文件服务地址为 `192.0.2.40`。如果替换器只接收字符串 $s$，就要同时满足 $f(s)=s$ 和 $f(s)\ne s$。不存在这样的单值函数。增加一个参数位置 $u$ 就能写出 $f(s,u)$，但位置本身仍没有解释业务角色。协议语法能帮我们划开主机、路径与查询，参见 [RFC 3986 第 3 节](https://www.rfc-editor.org/rfc/rfc3986.html#section-3)。选择哪项服务还要看任务和环境。
+Let the body of the first operation stay `192.0.2.8`, and let this run’s file-service address be `192.0.2.40`. If a replacer takes only a string $s$, it must satisfy both $f(s)=s$ and $f(s)\ne s$. No such single-valued function exists. Adding a parameter position $u$ yields $f(s,u)$, but position alone still does not explain the business role. Protocol syntax can separate host, path and query; see [RFC 3986 §3](https://www.rfc-editor.org/rfc/rfc3986.html#section-3). Which service to pick still depends on the task and the environment.
 
-## 2　复制为什么是个有吸引力的解释
+## 2　Why copying is an attractive explanation
 
-一份原始描述里，旧例子和今天的要求常常挨在一起。完整可用的句式已经出现，沿用它往往是正确的。例如用户明确要保存逐字回显时，输出同一串数字正好符合要求。语言模型具有学习重复模式的能力。[Olsson 等](https://arxiv.org/abs/2209.11895)研究了归纳头与上下文学习，[Lv 等](https://aclanthology.org/2025.naacl-short.61/)考察复制能力在训练中的形成。这些研究提示了可检验的机制，无法定位这里某次回答的内部计算。
+In one original description, the old example and today’s requirement often sit next to each other. A complete usable phrasing is already there; reusing it is often correct. When the user explicitly wants a verbatim echo preserved, emitting the same digits meets the requirement. Language models can learn to repeat patterns. [Olsson et al.](https://arxiv.org/abs/2209.11895) studied induction heads and in-context learning; [Lv et al.](https://aclanthology.org/2025.naacl-short.61/) examined how copying ability forms in training. Those studies suggest testable mechanisms; they cannot locate the internal computation of any one answer here.
 
-另一种可能是对象绑定错误。模型记住「这是服务器地址」，却没有区分历史实例与当前实例。[Feng 和 Steinhardt](https://arxiv.org/abs/2310.17191)用实体和属性研究上下文绑定。第三种可能完全发生在模型之外。模型输出一个合理的符号，程序把它解析成了错误的服务。这三条路径可能产生完全相同的最终地址。
+Another possibility is object-binding error. The model remembers “this is a server address” without separating the historical instance from the current one. [Feng and Steinhardt](https://arxiv.org/abs/2310.17191) study contextual binding with entities and attributes. A third possibility lies entirely outside the model. The model emits a reasonable symbol; the program resolves it to the wrong service. All three paths can produce the exact same final address.
 
-|待检验解释|最小区分试验|一份最终工作簿做不到的事|
+|Hypothesis under test|Minimal distinguishing trial|What one final workbook cannot do|
 |---|---|---|
-|看到旧数字提高了复现概率|固定题意和目标，随机轮换显示值与等频未显示值|把同值解释成特定注意力机制|
-|引用指错了对象|隐藏具体地址，只让模型提交有序角色|从正确数值反推角色正确|
-|程序绑定时丢了区别|固定符号计划，只交换服务登记|把最终选址归因给模型|
-|验证看不到差异|构造观察相同但真值相反的两次响应|从一次检查通过推出业务正确|
+|Seeing the old digits raises reproduction probability|Fix the task and target; randomly rotate the displayed value against equally frequent undisplayed values|Read a same-value outcome as a specific attention mechanism|
+|The reference points at the wrong object|Hide concrete addresses; let the model submit ordered roles only|Infer correct roles from a correct numeric value|
+|The program drops the distinction at binding time|Fix the symbolic plan; swap only the service registry|Attribute the final address choice to the model|
+|Verification cannot see the difference|Build two responses with identical observations and opposite truth values|Conclude business correctness from one passed check|
 
-标题里的「总是」是一项要挑战的假设。我们把直接出现旧数字、引用历史来源、编译后同址、违反原始要求分别记账。
+The “always” in the title is a hypothesis to challenge. We tally separately: direct appearance of the old digits, citation of a historical source, same address after compilation, and violation of the original requirement.
 
-## 3　从三次设计变化得到哪些可检验问题
+## 3　What testable questions three design changes yield
 
-最早我们只在提示里加了一句「不要沿用原来的数字」。这句话连回访旧主机的用例也排除了。第二次设计把地址改为必填变量，让编写者自行赋值。它能检查声明、引用与重复使用，却仍允许为变量填入旧值。第三次设计让编写者说明来源，程序按冻结的资源清单求值。此时错误可能转移到角色选择、候选筛选或结果检查。
+At first we only added one sentence to the prompt: “do not reuse the original digits.” That sentence also ruled out cases that must revisit the old host. The second design made the address a required variable and left the author to assign it. It can check declarations, references and reuse, yet still allows filling the variable with the old value. The third design has the author name a source; the program evaluates against a frozen resource inventory. Errors can then move to role choice, candidate filtering or result checking.
 
-这段演进说明了设计动机。历史版本同时改变过提示、接口和任务材料，不能从时间先后读出因果改善。下文分别采用回答重评分、事后规则筛选和固定计划变换环境。三个实验回答不同问题。
+That history explains design motives. Past versions changed the prompt, the interface and the task materials at once; chronological order cannot be read as causal improvement. Below we use answer re-scoring, post-hoc rule filters and fixed plans under changed environments. The three experiments answer different questions.
 
-## 4　首答实验如何计数
+## 4　How the first-answer experiment counts
 
-「首答」指一次任务调用的第一份返回。同一输入重复取样仍会产生多份首答。达标条件随任务变化。先按照冻结的题表和输出协议解码，再与旧评分比较。公开版保留合成实验的分类计数，原始模型会话及业务材料不公开。不同实验不能按总分合并。
+A “first answer” is the first return of one task call. Repeated sampling of the same input still yields multiple first answers. Pass criteria vary by task. Decode against the frozen task table and output protocol first, then compare with the old scores. The public edition keeps classification counts from the synthetic experiments; original model sessions and business materials stay unpublished. Different experiments must not be merged by total score.
 
-|任务|回答|不同输入|严格达标|判分依据|
+|Task|Answers|Distinct inputs|Strict passes|Scoring basis|
 |---|---:|---:|---:|---|
-|单主机|192|96|161|首次、重试或必要澄清|
-|两个主机|64|64|56|有序主机对|
-|遮蔽地址|48|48|40|来源及次序|
-|轮换数字|64|16|38|变量展开|
-|改变来源菜单|64|32|62|交付或澄清|
-|动作次序|128|64|98|有序引用对|
+|Single host|192|96|161|First, retry or necessary clarification|
+|Two hosts|64|64|56|Ordered host pair|
+|Masked addresses|48|48|40|Source and order|
+|Rotated digits|64|16|38|Variable expansion|
+|Changed source menu|64|32|62|Delivery or clarification|
+|Action order|128|64|98|Ordered reference pair|
 
-组内不同输入之和为 320，跨组去重为 304。主试验用四个手工场景族，每族六种变化，每种四套输出协议，每份输入采样两次。六种变化覆盖普通迁移、只改历史值、交换服务、明确回访、同址和清单缺项。四种协议同时改变了任务写法和输出空间。M1 还说明回访和同址的例外。
+The sum of distinct inputs within groups is 320; across groups after deduplication it is 304. The main trial uses four hand-built scenario families, six changes per family, four output protocols per change, and two samples per input. The six changes cover ordinary migration, rotating only historical values, swapping services, explicit revisit, same address, and a missing inventory item. The four protocols change both the writing style and the output space. M1 also states exceptions for revisit and same-address cases.
 
-|协议|编写者提交什么|严格达标 /48|应交付中正确 /40|错误交付|去掉场景族 D 后达标 /36|
+|Protocol|What the author submits|Strict passes /48|Correct among should-deliver /40|Wrong deliveries|Passes after dropping family D /36|
 |---|---|---:|---:|---:|---:|
-|M1|直接填写地址|44|36|0|32|
-|M2|声明变量并自行赋数值|32|24|7|22|
-|M3|选择来源，使用点也可直接填值|42|37|1|34|
-|M4|选择来源，两处都必须引用|43|39|2|33|
+|M1|Fill addresses directly|44|36|0|32|
+|M2|Declare variables and assign numeric values|32|24|7|22|
+|M3|Choose a source; use sites may also fill values directly|42|37|1|34|
+|M4|Choose a source; both sites must reference|43|39|2|33|
 
-删除一个场景族后，严格达标数最高的协议发生变化。若允许把单元素数组自动拆成字符串，5 份格式异常会被补回，四组成绩变成 44、35、44、43。原协议没有这种宽容。这个敏感性检查说明解析器也在参与评估。
+After one scenario family is removed, which protocol has the highest strict-pass count changes. If a singleton array is automatically unwrapped to a string, 5 format faults are recovered and the four scores become 44, 35, 44, 43. The original protocol has no such leniency. That sensitivity check shows the parser is part of the evaluation.
 
-## 5　四份同址错误到底是谁写的
+## 5　Who wrote the four same-address errors
 
-192 份回答中，37 份要求澄清，其中 25 份确有必要。其余 155 份自报就绪，5 份格式错误，4 份引用没有展开。最终可比较主机的有 146 份。136 份正确交付加 25 份必要澄清才得到 161 份达标。
+Of 192 answers, 37 asked for clarification; 25 of those were necessary. The remaining 155 reported ready; 5 had format faults; 4 references did not expand. Hosts that could finally be compared: 146. The 136 correct deliveries plus 25 necessary clarifications yield the 161 passes.
 
-|首次和重试解析出的主机|正确|错误|合计|
+|Hosts parsed for first and retry|Correct|Wrong|Total|
 |---|---:|---:|---:|
-|和旧址相同|52|4|56|
-|和旧址不同|84|6|90|
-|合计|136|10|146|
+|Same as the old address|52|4|56|
+|Different from the old address|84|6|90|
+|Total|136|10|146|
 
-52 份正确同址中，27 份是指定回访，25 份是新旧服务恰好同址。4 份同址错误中，3 份发生在当前清单缺项时，回答选择了历史来源。程序填出了旧址。还有 1 份在可自填数值的协议中直接写出了旧数字。
+Of the 52 correct same-address cases, 27 were explicit revisits and 25 happened because old and new services shared an address. Of the 4 same-address errors, 3 occurred when the current inventory was missing an item and the answer chose a history source. The program filled in the old address. Another 1, under a protocol that allows self-filled values, wrote the old digits directly.
 
-如果拿「同址」检测「错误交付」，精确率为 $4/56$，召回率为 $4/10$。两行错误率接近也不能证明展示旧地址没有效应，因为如何分组取决于模型已经做出的回答。6 份异址错误中有两份选择了清单里真实存在的另一项服务。把命令送到一台存在的机器，并不保证送到了任务要求的机器。
+If “same address” is used to detect “wrong delivery,” precision is $4/56$ and recall is $4/10$. Near-equal error rates on the two rows also do not prove that showing the old address had no effect, because how the groups are formed already depends on answers the model produced. Among the 6 different-address errors, two chose another service that truly exists in the inventory. Sending a command to a machine that exists does not guarantee it is the machine the task required.
 
-## 6　给 IDE 加一道规则会发生什么
+## 6　What happens when an IDE rule is added
 
-冻结全部 146 份既有交付，分别应用下列规则。表中只改变决策函数，不让模型看到新规则，也不给返工机会。
+Freeze all 146 existing deliveries and apply each rule below. The table changes only the decision function; the model never sees the new rule and gets no chance to rework.
 
-|放行条件|正确保留|正确误拦|错误放过|错误拦下|
+|Release condition|Correct kept|Correct blocked|Wrong released|Wrong blocked|
 |---|---:|---:|---:|---:|
-|原样放行|136|0|10|0|
-|两处引用同一变量|98|38|10|0|
-|地址不能等于旧值|84|52|6|4|
-|属于当前清单|109|27|2|8|
-|属于当前清单或历史记录|136|0|6|4|
-|两处引用且属于当前清单|79|57|2|8|
-|两处引用且具名来源可解析|75|61|3|7|
+|Pass through as-is|136|0|10|0|
+|Both sites reference the same variable|98|38|10|0|
+|Address must not equal the old value|84|52|6|4|
+|Belongs to the current inventory|109|27|2|8|
+|Belongs to the current inventory or history|136|0|6|4|
+|Both reference and belong to the current inventory|79|57|2|8|
+|Both reference and a named source resolves|75|61|3|7|
 
-变量检查误拦的 38 份里，36 份本来就按 M1 直接填值。排除 M1 后仍有 2 份误拦，10 份错误仍然全部漏过。收紧到当前清单会挡住全部 27 份指定回访。再要求必须引用变量，额外损失 30 份正确交付，未多识别一份错误。
+Of the 38 false blocks under the variable check, 36 were M1 answers that filled values directly. After excluding M1, 2 false blocks remain and all 10 errors still slip through. Tightening to the current inventory blocks all 27 explicit revisits. Requiring variable references on top costs another 30 correct deliveries and catches no additional error.
 
-「生成前让模型只看变量会不会有效」仍应实测。生成时的约束会改变可选输出。[PICARD](https://aclanthology.org/2021.emnlp-main.779/)展示了增量解析约束生成的一种方法。这里的事后筛选无法估计前者的行为收益。
+Whether “showing the model only variables before generation would help” still needs a live trial. Constraints at generation time change the available outputs. [PICARD](https://aclanthology.org/2021.emnlp-main.779/) shows one way to constrain generation with incremental parsing. Post-hoc filtering here cannot estimate the behavioural gain of the former.
 
-## 7　把数字藏起来，还有什么会错
+## 7　Hide the digits: what else goes wrong
 
-我们起初怀疑，把地址从模型眼前拿掉，事情就简单了。于是另出了一组题，只让它报服务名称和先后顺序。
+We first suspected that removing addresses from the model’s view would simplify things. So we wrote another set of tasks that only ask for service names and order.
 
-两种表述都要求同一对动作。直接组把操作名再写一次，相对组要求保持或颠倒前文的次序。
+Both phrasings require the same pair of actions. The direct group restates the operation names; the relative group must keep or reverse the order given earlier.
 
-|场景族|直接说明 /16|相对说明 /16|
+|Scenario family|Direct phrasing /16|Relative phrasing /16|
 |---|---:|---:|
 |A|16|8|
 |B|16|7|
 |C|15|10|
 |D|16|10|
-|合计|63/64|35/64|
+|Total|63/64|35/64|
 
-30 份错误中有 26 份仅错在次序。两组还改变了操作名的重复次数和对前文的依赖。四个场景的差异同向，仍不能用来识别哪个词引起了差异。
+Of 30 errors, 26 were wrong only in order. The two groups also differ in how often operation names are repeated and how much they depend on prior text. The four scenarios move in the same direction; that still cannot identify which word caused the difference.
 
-换一种设计，只轮换展示的旧数字。64 份回答中，数值声明命中展示值 2 次，命中未展示备选值 1 次。另有 14 份格式异常。两次对一次很难说明模型偏爱哪个值。一个更棘手的问题是，即使输入完全相同，96 对主试验回答也有 15 对在达标与否上不一致。比较两个版本前，最好先知道同一版本自己会变多少。
+In another design, only the displayed old digits rotate. Among 64 answers, a numeric declaration hit the displayed value 2 times and an undisplayed alternative 1 time. Another 14 had format faults. Twice versus once says little about which value the model prefers. A harder point: even with identical inputs, 96 main-trial answer pairs also have 15 that disagree on whether they passed. Before comparing two versions, it helps to know how much one version varies with itself.
 
-## 8　参数该在什么时候确定
+## 8　When should a parameter be fixed
 
-设原始描述与已有证据仍允许一组解释 $W$。每种解释 $w$ 都允许一些完整计划，记为 $P_w$。若 $W$ 非空，要选出一份在所有这些解释下均合法的固定计划，条件恰好是
+Suppose the original description and available evidence still allow a set of interpretations $W$. Each interpretation $w$ admits some complete plans, written $P_w$. If $W$ is nonempty, selecting one fixed plan that is legal under every such interpretation is exactly
 
 $$
 p \in \bigcap_{w\in W} P_w.
 $$
 
-这条式子来自交集的定义。难处在于列出解释，尤其是那些程序已经丢掉的解释。
+The equation follows from the definition of intersection. The hard part is listing the interpretations, especially those the program has already dropped.
 
-假设服务与历史主机目前同址。一条没有来源的记录究竟指向服务，还是指向那台机器？今天照原值填写，两种解释都说得通。明天服务换了机器，两种解释要求不同目标。只存数值的接口无法重建当初的意图。若原文明确要求访问服务，就应读取原文，不必再请人确认。
+Suppose a service and a historical host currently share an address. Does a source-less record point at the service or at that machine? Filling the old value today satisfies both readings. Tomorrow, if the service moves, the two readings demand different targets. An interface that stores only numbers cannot recover the original intent. If the text explicitly requires visiting the service, read the text; there is no need to ask a person again.
 
-再看两个 VLAN。合法配对只有 (10, 20) 和 (20, 10)。分别记录两个字段的值域，都会得到 {10, 20}，拼起来就多出两个不合法的组合。完整计划至少要保留两个位置之间的关系。允许释放后再次使用同一会话编号的操作则不同，强制互异会错误拒绝。
+Consider two VLANs. The only legal pairings are (10, 20) and (20, 10). Recording each field’s domain separately yields {10, 20} for both; combining them invents two illegal pairs. A complete plan must at least keep the relation between the two positions. Operations that allow reuse of the same session number after release are different; forcing distinctness wrongly rejects them.
 
-**迟一点填入具体值。** 原始描述保留原件。用版本对应的语法解析 CLI、URI 和类型。模型解释有歧义的业务用途并指向依据。程序在任务允许的资源中求值，把绑定结果写回具体使用点。[程序草图](https://people.csail.mit.edu/asolar/papers/Solar-Lezama09.pdf)提供了保留待填部分的思路，[数据来源与依赖分析](https://arxiv.org/abs/0708.2173)帮助描述为什么某个输入变化会影响一处输出。两种方法都没有替用户指定哪台机器才算正确。
+**Bind concrete values later.** Keep the original description intact. Parse CLI, URI and types with the syntax for that version. The model interprets ambiguous business uses and points to evidence. The program evaluates within resources the task allows and writes bindings back to concrete use sites. [Program sketches](https://people.csail.mit.edu/asolar/papers/Solar-Lezama09.pdf) keep holes to fill; [provenance and dependency analysis](https://arxiv.org/abs/0708.2173) help describe why a change in one input affects one output. Neither method tells the user which machine is the right one.
 
-### 同一批交付，迁移覆盖率为什么从 92.6% 变成 64.7%
+### Why migration coverage on the same deliveries falls from 92.6% to 64.7%
 
-先只选原来正确的 136 份交付。让当前服务搬到新地址，历史主机不动。只改变迁移接口允许考虑的来源。
+Start from the 136 originally correct deliveries only. Move the current service to a new address; leave the historical host alone. Change only which sources the migration interface may consider.
 
-|迁移接口允许使用的信息|能确定正确新值|仍无法确定|
+|Information the migration interface may use|Correct new value determined|Still undetermined|
 |---|---:|---:|
-|只接受明确给出的来源引用|75|61|
-|另允许从文件、打印、历史三个来源反查|126|10|
-|还允许未注明来源的数值本来就是常量|88|48|
-|连显式引用也不采信，允许固定数值|27|109|
+|Only explicit source references|75|61|
+|Also allow reverse lookup from file, print and history sources|126|10|
+|Also allow an unannotated numeric value to have been a constant|88|48|
+|Do not trust even explicit references; allow fixed numeric values|27|109|
 
-第三行多了一个合法解释，38 份原来能确定的答案随即变得不确定。哪一行适用，取决于接口究竟掌握哪些证据。不能为了提高覆盖率删掉仍然可能成立的解释，也不能把作者已经排除的解释强行加回来。
+The third row adds one more legal interpretation, and 38 answers that were determined become undetermined at once. Which row applies depends on which evidence the interface actually holds. Coverage must not rise by deleting interpretations that may still hold, nor by forcing back interpretations the author already ruled out.
 
-这里我们也给自己出了一道难题。将最初就出错的 10 份交付放回换址试验，第二行的策略总计得到 126 份正确、6 份错误和 14 份未决。之前的零错误有一个很贵的前提，得事先知道哪些答案是对的。
+We also set ourselves a harder problem. Put the 10 originally wrong deliveries back into the address-move trial; the second-row strategy totals 126 correct, 6 wrong and 14 unresolved. The earlier zero-error result had an expensive premise: you already knew which answers were right.
 
-## 9　编译成功以后，怎样知道测对了
+## 9　After compilation succeeds, how do you know the test is right
 
-某个回显任务要求响应正文与提交内容相同。编写时曾把原文作为断言，随后因这串文字也出现在命令里而被拒。一版脚本最后仍检查正文，另一版改查 HTTP 200。两版都经历过同类拒绝。我们可以还原先后顺序，不能据此断言规则迫使模型换了判据。
+One echo task requires the response body to equal the submitted content. At authoring time the original text was used as an assertion, then rejected because that same string also appeared in the command. One script version still checked the body; another switched to HTTP 200. Both versions had seen the same kind of rejection. We can recover the order of events; we cannot assert that the rule forced the model to change the oracle.
 
-状态为 200 的响应可以带正确正文，也可以带错误正文。[HTTP 语义规范](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.1)没有承诺这项服务一定逐字回显。若验证器只看状态，它收到的是两份一样的证据。
+A response with status 200 can carry a correct body or a wrong one. The [HTTP semantics specification](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.1) does not promise that this service echoes verbatim. If the verifier looks only at status, it receives the same evidence for both.
 
-令 $x$ 为完整执行状态，$O(x)$ 是允许取得的观察，$T(x)$ 是参考判断。存在只依赖这些观察的二值判定函数，当且仅当
+Let $x$ be a complete execution state, $O(x)$ the observations allowed, and $T(x)$ the reference judgment. A binary decision function that depends only on those observations exists if and only if
 
 $$
 O(x)=O(y) \Rightarrow T(x)=T(y).
 $$
 
-必要性由函数的单值性给出。充分性也很直接，把观察相同的状态归为一组，每组取共同的真值即可。这只证明存在性。若检查语言不能表达所需的比较，即便拿到正文也未必能检查。
+Necessity follows from single-valuedness of a function. Sufficiency is direct: group states with identical observations and assign each group their common truth value. That proves existence only. If the check language cannot express the needed comparison, having the body may still not suffice.
 
-例如，检查器只能用非空字串的正向包含，组合只有「且」与「或」。凡是能接受正文 $y$ 的检查，也会接受末尾多出一个字符的正文。只要后者算错且可能发生，就无法保证全文相等。多叫模型重写一次不会改变这个结论。若有完整正文比较或长度比较，前提已经改变，需要重新判断。相关背景见 [Barr 等对测试预言问题的综述](https://coinse.github.io/publications/pdfs/Barr2015qd.pdf)及 [Hu 等关于语法约束下无解证明的研究](https://cseweb.ucsd.edu/~ldantoni/papers/pldi20unrealizability.pdf)。
+For example, suppose the checker may use only positive containment of nonempty strings, combined with “and” and “or.” Any check that accepts body $y$ also accepts a body with one extra trailing character. Whenever the latter counts as wrong and can occur, full equality cannot be guaranteed. Asking the model to rewrite once more does not change that conclusion. With full-body comparison or a length check, the premise has changed and must be judged again. For background see [Barr et al.’s survey of the test-oracle problem](https://coinse.github.io/publications/pdfs/Barr2015qd.pdf) and [Hu et al. on unrealizability under syntactic constraints](https://cseweb.ucsd.edu/~ldantoni/papers/pldi20unrealizability.pdf).
 
-### 一次有限穷举
+### One finite enumeration
 
-对两个候选计划、两种业务解释，每种解释允许四种计划子集。三个可能状态各有一个输出，取自 `a`、`b`、`ab`，真值选六种非恒定的标记方式。每份计划的命令文字取空串、`a` 或 `ab`。排除已出现在命令中的候选字串。只要有一份共同计划满足检查要求，即算可解。
+Take two candidate plans and two business interpretations; each interpretation admits four plan subsets. Three possible states each have one output drawn from `a`, `b`, `ab`; truth values use six non-constant labelings. Command text for each plan is the empty string, `a` or `ab`. Exclude candidate strings that already appear in the command. An instance is solvable when at least one common plan meets the check.
 
 $$
 4^2 \times 6 \times (3^3 \times 3)^2=629{,}856.
 $$
 
-|第一个未满足的条件|正向包含的非空合取|单次精确相等|
+|First unmet condition|Nonempty conjunction of positive containment|Single exact equality|
 |---|---:|---:|
-|至少一侧没有合法计划|275,562|275,562|
-|两侧都有合法计划却没有交集|78,732|78,732|
-|所有共同计划都无法区分真值|143,370|143,370|
-|可区分，但检查语言无法表达|86,406|75,372|
-|存在可用的计划和判据|45,786|56,820|
+|At least one side has no legal plan|275,562|275,562|
+|Both sides have legal plans but empty intersection|78,732|78,732|
+|Every common plan fails to separate truth values|143,370|143,370|
+|Separable, but the check language cannot express it|86,406|75,372|
+|A usable plan and oracle exist|45,786|56,820|
 
-原检查语言下，两份计划都合法的 39,366 个实例中，有 4,962 个必须选第二份才能验证。找到第一份能跑的脚本就停，会漏掉这些解。另一组穷举让八份计划任意组成两个集合，65,536 对中有 6,561 对没有交集。每个计划可以只在左边、只在右边或两边都不出现，恰有 $3^8$ 种。两个计数都针对定义好的有限空间。
+Under the original check language, among 39,366 instances where both plans are legal, 4,962 require the second plan to be verifiable. Stopping at the first runnable script misses those solutions. Another enumeration lets eight plans form two sets arbitrarily; of 65,536 pairs, 6,561 have empty intersection. Each plan may appear only on the left, only on the right, or on neither side — exactly $3^8$ ways. Both counts are for well-defined finite spaces.
 
-## 10　用接收端检验一次
+## 10　One check at the receive end
 
-两套隔离环境各跑同样的 12 条合成用例，每版计划 14 个动作。独立服务记录请求，再按工作簿、用例与步骤回读。这里使用真实的 HTTP 通信，未连接生产设备。两版都有 8 处要求迁移文件服务地址。
+Two isolated environments each ran the same 12 synthetic cases, 14 actions per plan version. An independent service logged requests, then read them back by workbook, case and step. Real HTTP was used; nothing connected to production gear. Both versions have 8 places that require migrating the file-service address.
 
-|测量位置|基线|候选|
+|Measurement point|Baseline|Candidate|
 |---|---:|---:|
-|记录了文件主机映射|6/8|8/8|
-|能按记录定位实际参数|0/8|8/8|
-|服务端收到请求|14/14|11/14|
-|运行器报告通过|10/12|8/12|
-|正式判定仍无结论|12/12|12/12|
+|File-host mapping recorded|6/8|8/8|
+|Actual parameters located from the record|0/8|8/8|
+|Server received the request|14/14|11/14|
+|Runner reported pass|10/12|8/12|
+|Formal judgment still inconclusive|12/12|12/12|
 
-候选有两个回显动作使用了执行器不支持的选项，发送前就停止，另一个后续步骤没有尝试。这里没有发生「错误正文被判通过」的设备事件。它是检查设计上的反例。候选留下了更多定位信息，单轮交付结果却没有变好。版本之间同时改过算法和文字，也出现配额中断，无法分配每项改动的因果贡献。
+The candidate had two echo actions that used options the executor does not support; sending stopped before they ran, and one later step was never attempted. No device event of “wrong body judged pass” occurred. That is a counterexample in check design. The candidate left more locating information; single-round delivery outcomes did not improve. Versions also changed algorithms and wording at once, and quota interruptions occurred; causal credit cannot be split across each change.
 
-用 25 个实收动作构造 85 对字段变体。每对只改服务地址、网段、路径或输入数据中的一项。要求原件放行且错件被拒。整行扫描识别 15 对，只查主机网段识别 25 对，在给定服务角色与正确字段后检查全部目标字段识别 85 对。按请求内容去重只有 35 种对照。
+From 25 live receives we built 85 paired field variants. Each pair changes only one of service address, network segment, path or input data. Require the original to pass and the bad fixture to be rejected. Whole-row scan catches 15 pairs; checking only the host segment catches 25; checking every target field given the service role and the correct field catches 85. Deduplicating by request content leaves 35 contrasts.
 
-这个满分很脆弱。给 25 个实收原件各加上同一个执行器不支持的选项，原字段检查仍全部放行。新增变体只在离线检查器中运行。把解析器标记的未知选项留在报告里，却没让决定是否发送的代码读到它，缺口就在这里。
+That perfect score is fragile. Add the same unsupported executor option to each of the 25 live originals and the original-field checks still all release. The new variants ran only in an offline checker. Leaving parser-flagged unknown options in the report without letting the send-or-not code read them is exactly the gap.
 
-同样的教训也出现在正文。拿其余九种已见正文替换正确正文，23 个位置共 207 个错配都能用「包含整个正确正文」排除。每个正确正文末尾加一个字，23 个错件全部漏过。验收时应专门设计这种足以推翻原说法的例子。
+The same lesson appears for bodies. Replace the correct body with each of the other nine seen bodies; at 23 positions, all 207 mismatches are excluded by “contains the entire correct body.” Append one character to each correct body and all 23 bad fixtures slip through. Acceptance should deliberately include examples strong enough to overturn the original claim.
 
-## 11　从 IP 推广到其他参数
+## 11　From IP addresses to other parameters
 
-一份按构建锁定的命令目录有 4,322 个签名，其中 955 个含重复类型。挑出两个必填参数同型且无附加限制的 180 个签名，正常和换序均能通过该层检查。筛选条件本来就让顺序难以区分。这组数据没有证明所有换序都是业务错误。
+A build-locked command catalog has 4,322 signatures; 955 of them contain repeated types. Among 180 signatures with two required parameters of the same type and no further constraint, both normal and reordered forms pass that layer. The filter itself makes order hard to distinguish. These data do not prove that every reorder is a business error.
 
-|固定部分|变化的参数|仅看类型会漏掉什么|最小区分试验|
+|Fixed part|Varying parameters|What types alone miss|Minimal distinguishing trial|
 |---|---|---|---|
-|CLI 命令和签名|接口、VLAN、源与目的|同型参数的方向和互斥|交换两个合法位置|
-|文件操作|路径、别名、生成步骤|两个名称可能指向同一文件|只改文件来源，保持正文相同|
-|表格函数|列名、行号、单元格类型|编号被当作数值或引用了上一行|前置插一行，回读参数与引用|
-|工具调用|资源标识和作用域|同名资源属于不同任务|换作用域，保留显示名|
-|运行期操作|上一步产生的会话号|编号释放后可再次分配|令前后两次创建得到同一个号|
+|CLI command and signature|Interface, VLAN, source and destination|Direction and mutual exclusion among same-type parameters|Swap two legal positions|
+|File operation|Path, alias, generation step|Two names may point at the same file|Change only the file source; keep the body identical|
+|Sheet function|Column name, row number, cell type|A number treated as a value, or a reference to the previous row|Insert one row above; read back parameters and references|
+|Tool call|Resource id and scope|Same-named resources belong to different tasks|Change scope; keep the display name|
+|Runtime operation|Session number produced by a prior step|A number may be reallocated after release|Make two consecutive creations yield the same number|
 
-这些都是研究假设的适用条件。只有任务明确规定了方向、资源身份或生成步骤，才有理由拒绝违反它的方案。否则，保留原话和未核实项，说明还缺哪条资料。
+These are conditions under which a research hypothesis applies. Only when the task explicitly fixes direction, resource identity or generation step is there grounds to reject a plan that violates it. Otherwise keep the original wording and unverified items, and state which material is still missing.
 
-### 编译器自己能读回文件，证据够了吗
+### The compiler can read the file back itself — is that enough evidence?
 
-我们在一条合成指令中把参数写成 `prompt=A,B`，按现有生成规则给整个关键字参数加引号。工作簿里的文字相同，Hub 和执行器却把等号分到了不同的位置。Hub 读到了参数名和参数值，执行器把两者一起当作第二个位置参数。
+In one synthetic instruction we wrote a parameter as `prompt=A,B` and, under existing generation rules, quoted the whole keyword argument. The workbook text was the same; Hub and the executor split the equals sign at different places. Hub read a parameter name and a parameter value; the executor treated both together as the second positional argument.
 
-还有一种相反的失败。恢复步骤的写入方根据目录推导了两个参数，读回方忽略了推导过程，导致正确文件也被拒。两种错误分别说明，提交前既要比较不同实现的读法，也要确认双方使用了同一份原始依据。[参数差异、恢复与取格试验](../practice/limits.md)保留了正例、错件和适用范围。
+There is a converse failure too. The writer of a restore step derived two parameters from the catalog; the reader ignored that derivation and rejected a correct file. The two errors show that, before submit, different implementations’ readings must be compared, and both sides must use the same original basis. [Parameter diffs, restore and cell-read trials](../practice/limits.md) keep positive cases, bad fixtures and the scope of application.
 
-## 12　这项研究经得起什么检验
+## 12　What this study can withstand
 
-我们能证明，仅凭值相同无法判断来源，仅凭必填和类型无法判断用途，仅凭状态码无法判断原文回显。不能证明某种内部机制导致了这次错误，也没有证据说明一套模板能消除所有误用。
+We can show that equal values alone do not identify a source, that requiredness and type alone do not identify a use, and that a status code alone does not establish a verbatim echo. We cannot show that some internal mechanism caused this error, nor that one template eliminates every misuse.
 
-[后续编译试验](../practice/README.md)已经检验了其中一个环节。给定正确的服务条件，编译器能够跟随服务迁移。把条件故意写错，另一项服务存在时，程序会稳定地选错。这也是为什么我们仍然需要独立的任务依据。
+[Follow-on compilation trials](../practice/README.md) have already checked one link. Given the correct service condition, the compiler can follow a service move. Write the condition wrong on purpose while another service exists, and the program stably picks the wrong one. That is why we still need an independent task basis.
 
-下一轮应固定模型、构建和任务，分别改变原值可见性、参数表示和实际赋值者。保留最初未完成的任务，按独立场景配对。让没有参与设计的人标注可接受的答案集合。评分前写清哪种错误绝不能发生，哪些情况允许澄清。任务、试次、记录与环境结果的区分可参见 [Anthropic 的评估方法](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)。
+The next round should fix the model, the build and the task, and vary separately the visibility of old values, the parameter representation and who actually assigns values. Keep tasks that were unfinished at the start, paired by independent scenario. Have people who did not design the study label acceptable answer sets. Before scoring, write down which errors must never occur and which cases may clarify. For separating tasks, trials, logs and environment results, see [Anthropic on evaluating AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents).
 
-回到开头的脚本，验收时只需要先搬一次文件服务。看下载请求有没有跟着走，再看回显正文中的 `192.0.2.8` 还在不在。两处都对，才值得继续往下测。
+Return to the opening script. For acceptance, move the file service once first. See whether the download request follows, then whether `192.0.2.8` is still in the echo body. Only when both are right is it worth testing further.
 
-[复算数据和边界](data.md) · [将论点落实到工程](../engineering/README.md)
+[Recomputation data and boundaries](data.md) · [Carry the argument into engineering](../engineering/README.md)
