@@ -1,0 +1,10 @@
+{
+  "note": "试点在候选模型 claude-sonnet-5-5 上跑的那一份设计。与 compile/pilot.json 只差模型名和单价，发出的请求逐字相同。",
+  "seed": "circle-doc-compile-pilot-1",
+  "tasksPerFamily": 1,
+  "arms": ["literal/none", "role/none", "role/skill", "service/none", "service/skill"],
+  "margin": 0.1,
+  "alpha": 0.05,
+  "model": { "id": "claude-sonnet-5-5", "effort": "medium", "maxTokens": 8000, "expectedOutputTokens": 3000 },
+  "price": { "inputPerMTok": 2, "outputPerMTok": 10, "batchFactor": 0.5 }
+}

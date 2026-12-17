@@ -288,6 +288,7 @@ git log -1 --first-parent --format=%H origin/main -- compile/lib compile/study.m
 ## 修订记录
 
 - 2026-12-17　初稿。尚未调用模型。
+- 2026-12-17　试点改在两个候选模型上各跑一遍，`claude-haiku-5-5` 和 `claude-sonnet-5-5`，思考强度不变。这是项目负责人加好密钥时的建议，对应第 13 节第 1 项。两份设计是 [`results/pilot-haiku-5-5/design.json`](results/pilot-haiku-5-5/design.json) 和 [`results/pilot-sonnet-5-5/design.json`](results/pilot-sonnet-5-5/design.json)，与 `compile/pilot.json` 只差模型名和单价，两个模型收到的请求逐字相同。第 10 节第 2 步的命令照旧，设计文件换成这两份。试点的成绩仍然不用来检验假设，它多了一个用途：供负责人决定正式试验用哪个模型。模型在正式任务存在之前选定，所以这样选不影响正式试验的检验，结论只限于选中的那个模型。`compile/pilot.json`、正式设计和第 8 节的费用暂时仍按原来的默认模型写着，模型定下来以后一并修订。写这一条时还没有调用过模型。
 
 ## 参考文献
 
