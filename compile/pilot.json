@@ -1,0 +1,10 @@
+{
+  "note": "公开的试点设计：种子写在这里，所以这些任务不是「未见任务」，只用来试跑流程、核对标注和估算费用。正式试验用 confirmatory.json。所有对象均为合成，地址取自文档网段。",
+  "seed": "circle-doc-compile-pilot-1",
+  "tasksPerFamily": 1,
+  "arms": ["literal/none", "role/none", "role/skill", "service/none", "service/skill"],
+  "margin": 0.1,
+  "alpha": 0.05,
+  "model": { "id": "claude-opus-5-5", "effort": "medium", "maxTokens": 8000, "expectedOutputTokens": 3000 },
+  "price": { "inputPerMTok": 4, "outputPerMTok": 20, "batchFactor": 0.5 }
+}

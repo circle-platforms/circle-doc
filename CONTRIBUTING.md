@@ -16,12 +16,13 @@ circle-doc needs Node.js 24 or newer and nothing else: the scripts use only the 
 npm test    # tests/*.test.mjs and .github/checks/*.test.mjs, which run every README command
 ```
 
-The `Check` workflow runs the same on Ubuntu, and also runs the two Hub probes of [practice/limits.md](practice/limits.md) against the public circle-hub at the revisions that page pins (`node .github/checks/hub-snapshot.mjs <circle-hub checkout>`, Python 3.9 or newer for `cell_probe.py`). The reader comparison, `practice/compare_readers.py`, needs a reader this repository does not distribute, so no workflow runs it. Every Monday the workflow also runs the probes against circle-hub's `main` and writes in the job summary whether the documented failures are still there.
+The `Check` workflow runs the same on Ubuntu, and also runs the two Hub probes of [practice/limits.md](practice/limits.md) against the public circle-hub at the revisions that page pins (`node .github/checks/hub-snapshot.mjs <circle-hub checkout>`, Python 3.9 or newer for `cell_probe.py`). It runs the counts of [compile/README.md](compile/README.md) the same way, against circle-hub at the revision `compile/lib/hub.mjs` pins (`node compile/laws.mjs <circle-hub checkout>`). The reader comparison, `practice/compare_readers.py`, needs a reader this repository does not distribute, so no workflow runs it. Every Monday the workflow also runs the probes against circle-hub's `main` and writes in the job summary whether the documented failures are still there.
 
 ## Make a change
 
-- Data is synthetic or deidentified. Addresses use 192.0.2.0/24 (the docs checks refuse other IPv4 addresses and local paths). No session, workbook, business original, private link or credential enters the history.
+- Data is synthetic or deidentified. Addresses use 192.0.2.0/24; `compile/` also writes an author's environment in 198.51.100.0/24 and addresses outside the bed in 203.0.113.0/24 (the docs checks refuse other IPv4 addresses and local paths). No session, workbook, business original, private link or credential enters the history.
 - A changed count changes the text, the JSON it comes from and the script that recomputes it in the same pull request.
+- [compile/prereg.md](compile/prereg.md) lists the files that decide the confirmatory tasks and their scores. They are frozen once the seed is set: a later change to any of them replaces the seed and voids the answers collected under it. Open an issue before touching one.
 - Keep facts, model interpretations and engineering proposals apart, and report what did not run as not run.
 - Documentation is written in natural Chinese. The skill's instructions to models, identifiers and code comments are in clear English; member-facing examples in the skill stay Chinese.
 - `skills/parameter-binding` must work once copied on its own: link only to files inside it (`tests/skill-install.test.mjs` and the docs checks enforce it).
