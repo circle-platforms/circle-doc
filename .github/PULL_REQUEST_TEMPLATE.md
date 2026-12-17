@@ -9,6 +9,5 @@
 - [ ] A change to `practice/limits.md` or the Hub probes passes `node .github/checks/hub-snapshot.mjs <circle-hub checkout>` at the pinned revisions
 - [ ] A change to the skill keeps `skills/parameter-binding` usable on its own (`tests/skill-install.test.mjs`)
 - [ ] Only synthetic data and documentation addresses (192.0.2.0/24): no session, workbook, business original, credential or local path
-- [ ] Every commit is signed off (`git commit -s`), as the contributor terms in CONTRIBUTING.md require
 
 <!-- Keep facts, model interpretations and engineering proposals apart. A result that did not run is reported as not run. -->

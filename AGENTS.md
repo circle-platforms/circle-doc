@@ -26,4 +26,4 @@ node .github/checks/hub-snapshot.mjs <circle-hub>     # Hub probes at the pinned
 - Documentation defaults to English at the usual paths. Chinese siblings use the same basename with a `.zh.md` suffix and are updated in the same change when prose changes. The skill's model-facing text, identifiers and code comments stay in precise English; member-facing examples in the skill may stay Chinese.
 - `skills/parameter-binding` is installed on its own: its files link only inside that directory, and its scripts must run from a copy of it.
 - `practice/limits.md` pins circle-hub revisions `0dad682` and `0abe2ca`. When circle-hub fixes `RESTORE_FROM` or `ambiguous_mapping`, update the page, the pinned revision and `.github/checks/hub-snapshot.mjs` together.
-- Commit messages are one capitalized imperative English sentence without a prefix or final full stop. Stage explicit paths. Sign off every commit.
+- Commit messages are one capitalized imperative English sentence without a prefix or final full stop. Stage explicit paths.

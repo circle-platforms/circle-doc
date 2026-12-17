@@ -32,23 +32,12 @@ One capitalized imperative English sentence without a prefix or final full stop,
 
 ## Pull requests
 
-- Sign off every commit (`git commit -s`); see [Contributor terms](#contributor-terms).
+- Submitting a pull request accepts the [Contributor terms](#contributor-terms).
 - Fill in the checklist in the template.
 
 ## Contributor terms
 
 circle-doc is open source today, and the people behind it may later offer it under commercial terms as well, next to the open-source version. So that this stays possible without asking every contributor again, every contribution (code, tests, documentation, design, translations, synthetic samples) is accepted on the terms below. There is no separate form to sign: submitting a contribution means you accept them.
-
-### Sign off your commits
-
-Every commit in a pull request carries a `Signed-off-by` line with your real name and an email address you control. `git commit -s` adds it. The line is your certification of the [Developer Certificate of Origin 1.1](https://developercertificate.org/):
-
-- the contribution was created in whole or in part by you, and you have the right to submit it under the licenses of this repository; or
-- it is based on previous work that, to the best of your knowledge, is under a compatible open-source license, and you have the right to submit that work, with or without your changes, under the same licenses; or
-- it was given to you by someone who certified one of the above, and you have not changed it;
-- and you understand that the contribution, with your sign-off, is public and is kept with the project.
-
-A pull request whose commits are not signed off is not merged.
 
 ### License to the project
 
@@ -64,4 +53,4 @@ If you cannot agree to these terms, do not submit the contribution.
 
 circle-doc's code, the skill and the engineering guide are released under the [Apache License 2.0](LICENSE). The study text in `paper/` and `practice/` is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [NOTICE](NOTICE) file names the copyright holder and reserves the Circle and Circle Hub names, logos and icons, which no license here covers. A contribution is released under the license of the part it changes, in addition to the terms above.
 
-**中文** · 先开 issue 说明错误或提议，以及什么观察能推翻它。只用 Node.js 24，运行 `npm test`。数据只用合成或脱敏样本，地址用 192.0.2.0/24，不提交会话、工作簿、业务原件、私有链接、口令或本机路径。改动计数时，正文、JSON 和复算脚本在同一个 PR 里一起改。文档默认用英文，中文旁挂为同名的 `*.zh.md`，改正文时同 PR 更新。技能里给模型的说明、标识符和代码注释用英文。提交信息是一句首字母大写的英文祈使句，无前缀无句号，每个提交都要 `git commit -s` 签署。代码、技能和工程规范使用 Apache-2.0，`paper/` 与 `practice/` 的研究正文使用 CC BY 4.0。
+**中文** · 先开 issue 说明错误或提议，以及什么观察能推翻它。只用 Node.js 24，运行 `npm test`。数据只用合成或脱敏样本，地址用 192.0.2.0/24，不提交会话、工作簿、业务原件、私有链接、口令或本机路径。改动计数时，正文、JSON 和复算脚本在同一个 PR 里一起改。文档默认用英文，中文旁挂为同名的 `*.zh.md`，改正文时同 PR 更新。技能里给模型的说明、标识符和代码注释用英文。提交信息是一句首字母大写的英文祈使句，无前缀无句号。代码、技能和工程规范使用 Apache-2.0，`paper/` 与 `practice/` 的研究正文使用 CC BY 4.0。
