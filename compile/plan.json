@@ -25,14 +25,14 @@
     "sidesWhereStoppingIsRight": 2,
     "tasksSha256": "1ff1a5d3fe8ccdb2cdcee85f2f6bb00ec0871baed6aa8c296e1501d2dd0ad9d6",
     "labelsSha256": "e4f90fbd73eef1012cfd02d777decba572563845df3010dd03531a460f0e966c",
-    "requestsSha256": "62d04b16b54f55e38f505cc3b28cbdbdd5abb190d30deb7d70eeb1d7e7622e94",
+    "requestsSha256": "5a6f4273330e2aec04a874d0c9a2619fe6376ab61671461ca331a14474c10774",
     "estimate": {
       "requests": 90,
-      "inputTokens": 231255,
+      "inputTokens": 241263,
       "outputTokens": 270000,
-      "usd": 3.16,
+      "usd": 3.18,
       "outputTokensAtTheLimit": 720000,
-      "usdAtTheLimit": 7.66
+      "usdAtTheLimit": 7.68
     }
   },
   "confirmatoryDesign": {
@@ -61,11 +61,11 @@
     }
   },
   "systemPromptBytes": {
-    "literal/none": 1504,
-    "role/none": 3113,
-    "role/skill": 10793,
-    "service/none": 3530,
-    "service/skill": 11210
+    "literal/none": 1838,
+    "role/none": 3447,
+    "role/skill": 11127,
+    "service/none": 3864,
+    "service/skill": 11544
   },
   "confirmatorySizedWithPilotSeed": {
     "seed": "circle-doc-compile-pilot-1",
@@ -93,14 +93,14 @@
     "sidesWhereStoppingIsRight": 20,
     "tasksSha256": "61b92829a1623c3d7a968b4f427427f6a4dc984b0ce6c35216a53ee5d3de6600",
     "labelsSha256": "394ce21ce281bb6ba2a809f2013d927eabb4bccc4865f6af97e49be40c31b814",
-    "requestsSha256": "1f5ef4d75d3a5ec5c7b26fc230bba8a50adebd7dd7e3505ec1d006dc9143ec72",
+    "requestsSha256": "209fdef527baee199c176170ac91c2ae59d4b16d23f2557f5d51ca96a6f50493",
     "estimate": {
       "requests": 900,
-      "inputTokens": 2303342,
+      "inputTokens": 2403497,
       "outputTokens": 2700000,
-      "usd": 31.61,
+      "usd": 31.81,
       "outputTokensAtTheLimit": 7200000,
-      "usdAtTheLimit": 76.61
+      "usdAtTheLimit": 76.81
     }
   },
   "confirmatoryTests": {
@@ -185,9 +185,9 @@
       "tasksPerFamily": 8,
       "confirmatoryTasks": 56,
       "trials": 720,
-      "usd": 25.29,
-      "usdAtTheLimit": 61.29,
-      "usdAtTheLimitWithPilots": 76.61,
+      "usd": 25.45,
+      "usdAtTheLimit": 61.45,
+      "usdAtTheLimitWithPilots": 76.81,
       "withinBudget": true,
       "h2MostTasksLostToLiteral": {
         "atTheStricterThreshold": 1,
@@ -212,9 +212,9 @@
       "tasksPerFamily": 10,
       "confirmatoryTasks": 70,
       "trials": 900,
-      "usd": 31.61,
-      "usdAtTheLimit": 76.61,
-      "usdAtTheLimitWithPilots": 91.93,
+      "usd": 31.81,
+      "usdAtTheLimit": 76.81,
+      "usdAtTheLimitWithPilots": 92.17,
       "withinBudget": true,
       "h2MostTasksLostToLiteral": {
         "atTheStricterThreshold": 2,
@@ -239,9 +239,9 @@
       "tasksPerFamily": 12,
       "confirmatoryTasks": 84,
       "trials": 1080,
-      "usd": 37.93,
-      "usdAtTheLimit": 91.93,
-      "usdAtTheLimitWithPilots": 107.25,
+      "usd": 38.17,
+      "usdAtTheLimit": 92.17,
+      "usdAtTheLimitWithPilots": 107.53,
       "withinBudget": false,
       "h2MostTasksLostToLiteral": {
         "atTheStricterThreshold": 2,
@@ -266,9 +266,9 @@
       "tasksPerFamily": 16,
       "confirmatoryTasks": 112,
       "trials": 1440,
-      "usd": 50.57,
-      "usdAtTheLimit": 122.57,
-      "usdAtTheLimitWithPilots": 137.89,
+      "usd": 50.89,
+      "usdAtTheLimit": 122.89,
+      "usdAtTheLimitWithPilots": 138.25,
       "withinBudget": false,
       "h2MostTasksLostToLiteral": {
         "atTheStricterThreshold": 4,

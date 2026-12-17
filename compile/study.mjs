@@ -3,6 +3,7 @@
 //   node compile/study.mjs requests <design.json> <requests.jsonl>    one request per trial, in the seeded order
 //   node compile/study.mjs fake <design.json> <policy> <responses.jsonl>   answers of a stand-in policy (lib/policies.mjs)
 //   node compile/study.mjs score <design.json> <responses.jsonl> [<circle-hub>]
+//   node compile/study.mjs usage <design.json> <responses.jsonl>      what the answers used and what that cost
 //   node compile/study.mjs sheet <design.json> <sheet.json> [<tasks>]  a blank label sheet for a reviewer who sees no answer;
 //                                                                     as many tasks as the design's labelAudit says, or all of them
 //   node compile/study.mjs agree <design.json> <sheet.json>            the filled sheet against the generated labels
@@ -84,6 +85,39 @@ export function planOf(design) {
     labelsSha256: digest(labels),
     requestsSha256: digest(requests),
     estimate: estimate(design, requests),
+  };
+}
+
+// What a finished batch used and what it cost at the design's prices, read off the usage that
+// came back with each answer. A request without a message (an error, an expiry) used nothing.
+// Answers cut off at max_tokens are counted, because the pre-registration raises the limit when a
+// pilot shows one. The design's price knows nothing of cached input, so cached tokens are counted
+// apart and leave the cost unknown. Nothing here depends on the wording of a prompt, so a run
+// stays recomputable after the prompts are revised.
+export function usageOf(design, rows) {
+  const trials = new Set(schedule(validateDesign(design)).map((trial) => trial.id));
+  const answered = new Set(rows.map((row) => row.id));
+  const used = rows.filter((row) => row.usage);
+  const sum = (field) => used.reduce((total, row) => total + (row.usage[field] ?? 0), 0);
+  const input = sum('input_tokens');
+  const output = sum('output_tokens');
+  const cached = sum('cache_creation_input_tokens') + sum('cache_read_input_tokens');
+  const outputs = used.map((row) => row.usage.output_tokens ?? 0).sort((a, b) => a - b);
+  const endings = {};
+  for (const row of rows) endings[row.stop ?? row.result ?? 'unknown'] = (endings[row.stop ?? row.result ?? 'unknown'] ?? 0) + 1;
+  const price = design.price;
+  return {
+    trials: trials.size,
+    answers: rows.length,
+    missing: [...trials].filter((id) => !answered.has(id)).length,
+    unknown: rows.filter((row) => !trials.has(row.id)).length,
+    endings,
+    cutOffAtTheLimit: rows.filter((row) => row.stop === 'max_tokens').length,
+    inputTokens: input,
+    outputTokens: output,
+    cachedInputTokens: cached,
+    outputTokensPerAnswer: outputs.length ? { least: outputs[0], median: outputs[Math.floor((outputs.length - 1) / 2)], most: outputs.at(-1) } : null,
+    usd: price && cached === 0 ? Number((((input * price.inputPerMTok + output * price.outputPerMTok) / 1e6) * (price.batchFactor ?? 1)).toFixed(4)) : null,
   };
 }
 
@@ -236,6 +270,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       if (hub && !hub.pinned) fail(`这份 circle-hub 在 ${hub.head}，不是固定的修订 ${PINNED}，或下沉模块有本地改动。`);
       const { report } = score(design, responses, hub ? hub.lower : reference);
       console.log(JSON.stringify({ lowering: hub ? `circle-hub ${hub.head}` : 'lib/resolve.mjs（未用 circle-hub 的代码；正式计分必须给出工作树）', ...report }, null, 2));
+    } else if (command === 'usage' && design && rest.length === 1) {
+      console.log(JSON.stringify(usageOf(design, readLines(rest[0])), null, 2));
     } else if (command === 'sheet' && design && (rest.length === 1 || rest.length === 2)) {
       const count = rest[1] === undefined ? design.labelAudit?.tasks : Number(rest[1]);
       if (count !== undefined && !(Number.isSafeInteger(count) && count > 0)) fail('任务数必须是正整数。');
@@ -243,7 +279,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       writeFileSync(rest[0], `${JSON.stringify(sheet, null, 2)}\n`);
       console.log(JSON.stringify({ written: rest[0], items: sheet.items.length }, null, 2));
     } else if (command === 'agree' && design && rest.length === 1) console.log(JSON.stringify(agreement(design, readJson(rest[0])), null, 2));
-    else fail('用法见 compile/study.mjs 开头的注释：plan、requests、fake、score、sheet、agree、record。');
+    else fail('用法见 compile/study.mjs 开头的注释：plan、requests、fake、score、usage、sheet、agree、record。');
   } catch (error) {
     if (!(error instanceof DesignError) && !(error instanceof RangeError)) throw error;
     console.error(error.message);

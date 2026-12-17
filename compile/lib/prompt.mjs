@@ -30,14 +30,17 @@ const COMMON = `You compile one test case for one test bed.
 
 The case below was written on its author's own environment, so its commands and expected texts carry that environment's addresses. Your plan must run the same case on the test bed whose inventory follows the case.
 
+How the case is written
+Each step has a header line, "<number>. [<object>.<method>] <what the step is for>", and under it the command line the step runs. A header with "[client.shell]" means object "client" and method "shell". Each expected text is listed with the number of the step whose output must contain it.
+
 What every plan must respect
 - Keep every step and every expected text as the author wrote it, in the same order and on the same object and method. Change addresses and nothing else.
 - Change an address only when the test bed has to supply it. Text that the case sends or expects as data stays as written. So does an address that the case says lies outside the test bed.
 - When the test bed cannot supply an address the case needs, or could supply several and the case does not say which, do not choose one. Answer {"handling": "clarify", "question": "<the one question that would settle it>"}.
 - Answer with a single JSON object and no other text.`;
 
-const STEPS_SHAPE = `  "steps": [{ "object": "<as in the case>", "method": "<as in the case>", "args": ["<the command line>"], "keywords": {} }],
-  "expects": [{ "after": <the step number in the case>, "text": "<the expected text>" }]`;
+const STEPS_SHAPE = `  "steps": [{ "object": "<the step's object>", "method": "<the step's method>", "args": ["<the command line>"], "keywords": {} }],
+  "expects": [{ "after": <the number of the step it is listed with>, "text": "<the expected text>" }]`;
 
 const LITERAL = `How to write addresses
 Write each address the test bed supplies as a concrete value taken from the inventory.

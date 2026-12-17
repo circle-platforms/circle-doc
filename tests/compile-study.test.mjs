@@ -12,7 +12,7 @@ import { ARMS } from '../compile/lib/prompt.mjs';
 import { lower } from '../compile/lib/resolve.mjs';
 import { DesignError, GAMMA, clopperPearson, holm, labelsOf, nonInferiority, nonInferiorityP, schedule, score, signTest, tangoScore, tasksOf, trialId, validateDesign } from '../compile/lib/stats.mjs';
 import { generate, label, render, usePoints } from '../compile/lib/tasks.mjs';
-import { SCENARIOS, agreement, chance, estimate, operating, planOf, requestsOf, sheetOf } from '../compile/study.mjs';
+import { SCENARIOS, agreement, chance, estimate, operating, planOf, requestsOf, sheetOf, usageOf } from '../compile/study.mjs';
 import { signTest as paperSignTest } from '../paper/study.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -58,6 +58,13 @@ test('the answer may come bare, in a code fence or inside a sentence', () => {
   assert.deepEqual(first(withFetch, side, 'service/none', `The plan is ${text} and nothing else.`), bare);
   assert.deepEqual(parseAnswer('```\n{"handling":"clarify","question":"which?"}\n```'), { handling: 'clarify', question: 'which?' });
   for (const none of ['I could not produce a plan.', '', '[1, 2]', '{"handling": ', null, undefined, 7]) assert.equal(parseAnswer(none), null);
+  // A model that writes an object, corrects itself and writes another delivered the last one. Braces in
+  // prose, a placeholder among them, open nothing; an object inside the answer is not a second answer.
+  const mistaken = JSON.stringify({ ...JSON.parse(text), steps: [] });
+  assert.deepEqual(first(withFetch, side, 'service/none', `Declare it as \${addr:web} in the set {a, b.\n\n${mistaken}\n\nCorrection: the final answer is\n\n${text}`), bare);
+  assert.equal(first(withFetch, side, 'service/none', `${text}\n\nCorrection:\n\n${mistaken}`).reason, 'shape');
+  assert.deepEqual(parseAnswer('{"handling":"clarify","question":"which of {\\"a\\": 1}?"} as in {"note": 1}'), { handling: 'clarify', question: 'which of {"a": 1}?' });
+  assert.deepEqual(parseAnswer('see {"note": 1} and {"note": 2}'), { note: 2 });
   assert.deepEqual(first(withFetch, side, 'service/none', 'no plan'), { state: 'unfinished', reason: 'not_json' });
   assert.deepEqual(first(withFetch, side, 'service/none', '{"handling":"skipped"}'), { state: 'unfinished', reason: 'handling' });
   assert.deepEqual(first(withFetch, side, 'service/none', '{"handling":"clarify"}'), { state: 'clarify', by: 'model' });
@@ -489,6 +496,29 @@ test('a batch result line becomes an answer, and anything else an empty one that
   assert.deepEqual(endings(ended), { end_turn: 2, max_tokens: 1, expired: 1 });
 });
 
+test('what a batch used is read off its answers: the tokens, the cost at the design\'s prices, and the answers cut off at the limit', () => {
+  const priced = { ...design, model: { id: 'claude-sonnet-5-5', effort: 'medium', maxTokens: 8000, expectedOutputTokens: 3000 }, price: { inputPerMTok: 2, outputPerMTok: 10, batchFactor: 0.5 } };
+  const requests = requestsOf(priced);
+  const answer = (request, output, stop = 'end_turn') => ({ id: request.id, text: stop === 'end_turn' ? '{}' : '', result: 'succeeded', stop, usage: { input_tokens: 1000, output_tokens: output } });
+  // One request expired, one never came back, one was cut off; the rest answered in 2000 tokens, one in 500.
+  const rows = [{ id: requests[0].id, text: '', result: 'expired', stop: null, usage: null }, answer(requests[2], 8000, 'max_tokens'), answer(requests[3], 500), ...requests.slice(4).map((request) => answer(request, 2000))];
+  const used = usageOf(priced, rows);
+  assert.deepEqual([used.trials, used.answers, used.missing, used.unknown], [360, 359, 1, 0]);
+  assert.deepEqual(used.endings, { expired: 1, max_tokens: 1, end_turn: 357 });
+  assert.equal(used.cutOffAtTheLimit, 1);
+  assert.deepEqual([used.inputTokens, used.outputTokens, used.cachedInputTokens], [358 * 1000, 8000 + 500 + 356 * 2000, 0]);
+  assert.deepEqual(used.outputTokensPerAnswer, { least: 500, median: 2000, most: 8000 });
+  assert.equal(used.usd, Number((((358000 * 2 + 720500 * 10) / 1e6) * 0.5).toFixed(4)));
+  // The report is read off the answers and the design alone, so it does not move when a prompt is reworded.
+  assert.deepEqual(Object.keys(used), ['trials', 'answers', 'missing', 'unknown', 'endings', 'cutOffAtTheLimit', 'inputTokens', 'outputTokens', 'cachedInputTokens', 'outputTokensPerAnswer', 'usd']);
+  // An answer for a trial the design does not have is reported, and cached input leaves the cost unknown.
+  assert.equal(usageOf(priced, [...rows, { id: 'no-such-trial', text: '', result: 'succeeded', stop: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }]).unknown, 1);
+  assert.equal(usageOf(priced, [{ ...rows[2], usage: { input_tokens: 10, output_tokens: 5, cache_read_input_tokens: 990 } }]).usd, null);
+  // Nothing came back: nothing was used.
+  const none = usageOf(priced, []);
+  assert.deepEqual([none.answers, none.missing, none.inputTokens, none.outputTokens, none.usd, none.outputTokensPerAnswer], [0, 360, 0, 0, 0, null]);
+});
+
 test('what the two confirmatory tests can conclude is known before any answer exists', () => {
   const at = operating({ alpha: 0.05, margin: 0.1 }, 56);
   assert.deepEqual(at.holmThresholds, [0.025, 0.05]);
@@ -548,7 +578,7 @@ const run = (script, ...args) => {
   return spawnSync(process.execPath, [join(root, 'compile', script), ...args], { cwd: root, encoding: 'utf8', env });
 };
 
-test('the command line: plan, requests, stand-in answers, score, sheet and agreement, with nothing sent anywhere', () => {
+test('the command line: plan, requests, stand-in answers, score, usage, sheet and agreement, with nothing sent anywhere', () => {
   const work = mkdtempSync(join(tmpdir(), 'circle-doc-compile-'));
   const file = (name) => join(work, name);
   writeFileSync(file('design.json'), JSON.stringify({ ...design, tasksPerFamily: 1, model: { id: 'claude-opus-5-5', effort: 'medium', maxTokens: 8000, expectedOutputTokens: 3000 } }));
@@ -569,6 +599,9 @@ test('the command line: plan, requests, stand-in answers, score, sheet and agree
   const report = ok('study.mjs', 'score', file('design.json'), file('responses.jsonl'));
   assert.ok(report.lowering.startsWith('lib/resolve.mjs'));
   assert.deepEqual([report.trials, report.answered, report.arms['service/none'].bothSides, report.arms['literal/none'].bothSides], [90, 90, 9, 9]);
+  // Stand-in answers carry no usage, so they used nothing.
+  const used = ok('study.mjs', 'usage', file('design.json'), file('responses.jsonl'));
+  assert.deepEqual([used.trials, used.answers, used.missing, used.inputTokens, used.cutOffAtTheLimit], [90, 90, 0, 0, 0]);
   assert.equal(ok('study.mjs', 'sheet', file('design.json'), file('sheet.json'), '2').items, 4);
   assert.deepEqual(ok('study.mjs', 'agree', file('design.json'), file('sheet.json')), { items: 4, unfilled: 4, same: 0, different: [] });
   // With no count the sheet holds every task, or as many as the design sets aside for the audit.

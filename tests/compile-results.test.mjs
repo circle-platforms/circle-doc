@@ -1,15 +1,27 @@
-// What was run against a model, held to the design it is said to follow.
+// What was run against a model: each run is held to the design it is said to follow, its score
+// and usage are recomputed with today's code, and the sentences that quote them are rebuilt here.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { validateDesign } from '../compile/lib/stats.mjs';
-import { planOf } from '../compile/study.mjs';
+import { parseAnswer } from '../compile/lib/deliver.mjs';
+import { PINNED } from '../compile/lib/hub.mjs';
+import { ARMS } from '../compile/lib/prompt.mjs';
+import { lower } from '../compile/lib/resolve.mjs';
+import { score, validateDesign } from '../compile/lib/stats.mjs';
+import { planOf, usageOf } from '../compile/study.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
+const read = (path) => readFileSync(join(root, path), 'utf8');
+const json = (path) => JSON.parse(read(path));
 const runs = readdirSync(join(root, 'compile/results'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+const reference = { main: (plan, bed) => lower(plan, bed, 'main'), candidate: (plan, bed) => lower(plan, bed, 'candidate') };
+const rowsOf = (run) => read(`compile/results/${run}/responses.jsonl`).trim().split('\n').map((line) => JSON.parse(line));
+const textsOf = (rows) => Object.fromEntries(rows.map((row) => [row.id, row.text]));
+const n = (value) => value.toLocaleString('en-US');
+const usd = (value) => value.toFixed(2);
+const carries = (page, ...fragments) => assert.deepEqual(fragments.filter((fragment) => !read(page).includes(fragment)), [], `${page} no longer says what the records say`);
 
 test('a pilot on a candidate model differs from compile/pilot.json in the model and its price, and sends the same requests', () => {
   const pilot = json('compile/pilot.json');
@@ -19,11 +31,72 @@ test('a pilot on a candidate model differs from compile/pilot.json in the model 
   for (const name of pilots) {
     const design = json(`compile/results/${name}/design.json`);
     assert.equal(validateDesign(design), design);
-    assert.equal(name, `pilot-${design.model.id.replace(/^claude-/, '')}`);
+    assert.ok(name.endsWith(`-${design.model.id.replace(/^claude-/, '')}`));
     const { note, price, model: { id, ...settings }, ...rest } = design;
     assert.deepEqual([rest, settings], [pilotRest, pilotSettings]);
     assert.notEqual(id, pilotId);
     assert.equal(price.batchFactor, pilotPrice.batchFactor);
     assert.equal(planOf(design).requestsSha256, planOf(pilot).requestsSha256);
   }
+});
+
+test('every run: the stored score and usage are what the code computes from the stored answers', () => {
+  assert.ok(runs.length > 0);
+  for (const run of runs) {
+    const design = json(`compile/results/${run}/design.json`);
+    const rows = rowsOf(run);
+    const batch = json(`compile/results/${run}/batch.json`);
+    assert.match(batch.id, /^msgbatch_[A-Za-z0-9]+$/);
+    assert.deepEqual([batch.requests, batch.model], [rows.length, design.model]);
+    assert.deepEqual(json(`compile/results/${run}/usage.json`), usageOf(design, rows), run);
+    // The stored report was lowered by the Hub's own code at the pinned revision. The reference
+    // implementation gives the same report on these answers, which is what lets a test recompute it.
+    const { lowering, ...stored } = json(`compile/results/${run}/score.json`);
+    assert.equal(lowering, `circle-hub ${PINNED}`);
+    assert.deepEqual(stored, JSON.parse(JSON.stringify(score(design, textsOf(rows), reference).report)), run);
+  }
+});
+
+test('the first pilot: what the record page and the revision log say about it', () => {
+  const [haiku, sonnet] = ['pilot-haiku-5-5', 'pilot-sonnet-5-5'].map((run) => ({ design: json(`compile/results/${run}/design.json`), rows: rowsOf(run), usage: json(`compile/results/${run}/usage.json`), score: json(`compile/results/${run}/score.json`) }));
+  const page = 'compile/results/README.md';
+  const log = 'compile/prereg.md';
+  for (const { design, usage } of [haiku, sonnet]) {
+    carries(page, `|\`${design.model.id}\`|${usage.trials}|${usage.answers}|${usage.cutOffAtTheLimit}|${n(usage.inputTokens)}|${n(usage.outputTokens)}|${usd(usage.usd)} 美元|`);
+    assert.deepEqual([usage.missing, usage.unknown, usage.endings], [0, 0, { end_turn: usage.trials }]);
+  }
+  assert.equal(haiku.usage.trials, sonnet.usage.trials);
+  carries(log, `两个模型各 ${haiku.usage.trials} 个请求全部返回，没有出错、截断或拒答`);
+  for (const arm of ARMS) carries(page, `|\`${arm}\`|${haiku.score.arms[arm].bothSides}（${haiku.score.arms[arm].sides.unfinished}）|${sonnet.score.arms[arm].bothSides}（${sonnet.score.arms[arm].sides.unfinished}）|`);
+  carries(page, `每组 ${haiku.score.tasks} 条任务、${haiku.score.tasks * 2} 侧`);
+
+  // The notation the prompt did not explain: an object written with the method after a dot.
+  const dotted = (rows) => rows.filter((row) => (parseAnswer(row.text)?.steps ?? []).some((step) => typeof step?.object === 'string' && step.object.includes('.')));
+  const shapes = (report) => ARMS.reduce((total, arm) => total + (report.arms[arm].unfinishedBy.shape ?? 0), 0);
+  assert.deepEqual(new Set(dotted(haiku.rows).flatMap((row) => parseAnswer(row.text).steps.map((step) => step.object))), new Set(['client.shell', 'dut.command']));
+  assert.deepEqual([dotted(haiku.rows).length, dotted(sonnet.rows).length], [shapes(haiku.score), 0]);
+  carries(page, `\`${haiku.design.model.id}\` 有 ${dotted(haiku.rows).length} 个回答把 object 写成了带点的形式`);
+  carries(log, `\`${haiku.design.model.id}\` 有 ${dotted(haiku.rows).length} 个回答把 object 写成了 \`client.shell\` 或 \`dut.command\`，全部按形状不合计成未完成`);
+
+  // The parser the pilot ran with read from the first brace to the last one. It could not read an
+  // answer that held two objects; those answers are the ones that wrote the dotted form first.
+  const firstToLast = (text) => {
+    const body = /```(?:json)?\s*([\s\S]*?)```/.exec(text)?.[1] ?? text;
+    try {
+      return JSON.parse(body.slice(body.indexOf('{'), body.lastIndexOf('}') + 1));
+    } catch {
+      return null;
+    }
+  };
+  for (const row of haiku.rows) assert.deepEqual(firstToLast(row.text), parseAnswer(row.text));
+  const twice = sonnet.rows.filter((row) => firstToLast(row.text) === null);
+  for (const row of twice) {
+    assert.equal((row.text.match(/\{\s*"handling"/g) ?? []).length, 2);
+    assert.match(row.text, /"object"\s*:\s*"client\.shell"/);
+    assert.ok(row.id.includes('__literal__none__'));
+  }
+  for (const row of sonnet.rows) if (!twice.includes(row)) assert.deepEqual(firstToLast(row.text), parseAnswer(row.text));
+  const unread = score(sonnet.design, { ...textsOf(sonnet.rows), ...Object.fromEntries(twice.map((row) => [row.id, ''])) }, reference).report;
+  carries(log, `\`${sonnet.design.model.id}\` 有 ${twice.length} 个回答先这样写`, `上面 ${twice.length} 个回答各有两个对象`, `\`${sonnet.design.model.id}\` 的 \`literal/none\` 两侧都对的任务从 ${unread.arms['literal/none'].bothSides} 条变成 ${sonnet.score.arms['literal/none'].bothSides} 条`);
+  assert.deepEqual([twice.length, unread.arms['literal/none'].bothSides, sonnet.score.arms['literal/none'].bothSides], [3, 6, 8]);
 });

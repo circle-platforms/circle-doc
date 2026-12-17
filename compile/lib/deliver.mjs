@@ -14,20 +14,43 @@ function skeleton(parts) {
   return new RegExp(`^${source}$`);
 }
 
-// A model may wrap its object in a code fence or a sentence; take the outermost object either way.
+// The index of the brace that closes the one at start, reading strings the way JSON does; -1 if none does.
+function closing(text, start) {
+  let depth = 0;
+  let quoted = false;
+  for (let at = start; at < text.length; at++) {
+    const char = text[at];
+    if (quoted) {
+      if (char === '\\') at++;
+      else if (char === '"') quoted = false;
+    } else if (char === '"') quoted = true;
+    else if (char === '{') depth++;
+    else if (char === '}' && --depth === 0) return at;
+  }
+  return -1;
+}
+
+// A model may wrap its object in a code fence or a sentence, and it may write an object, correct
+// itself and write another. What it delivered is the last JSON object in the text that says how
+// the case was handled, or the last JSON object when none says so. A brace that opens nothing
+// JSON can read is prose, and an object inside another is part of it.
 export function parseAnswer(text) {
   if (typeof text !== 'string') return null;
-  const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(text);
-  const body = fenced ? fenced[1] : text;
-  const start = body.indexOf('{');
-  const end = body.lastIndexOf('}');
-  if (start < 0 || end <= start) return null;
-  try {
-    const value = JSON.parse(body.slice(start, end + 1));
-    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
-  } catch {
-    return null;
+  const objects = [];
+  for (let start = text.indexOf('{'); start >= 0; start = text.indexOf('{', start + 1)) {
+    const end = closing(text, start);
+    if (end < 0) continue;
+    try {
+      const value = JSON.parse(text.slice(start, end + 1));
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        objects.push(value);
+        start = end;
+      }
+    } catch {
+      // Not an object from this brace on; a later brace may still open one.
+    }
   }
+  return objects.findLast((value) => typeof value.handling === 'string') ?? objects.at(-1) ?? null;
 }
 
 const isStep = (step) => step && typeof step === 'object' && typeof step.object === 'string' && typeof step.method === 'string' && Array.isArray(step.args) && step.args.length === 1 && typeof step.args[0] === 'string';
