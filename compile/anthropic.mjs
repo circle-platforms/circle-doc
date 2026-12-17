@@ -20,7 +20,8 @@ export const batchBody = (design, requests) => ({
       max_tokens: design.model.maxTokens,
       output_config: { effort: design.model.effort },
       system: request.system,
-      messages: [{ role: 'user', content: request.user }],
+      // A request that carries its own conversation is sent as it is; otherwise the conversation is the one user turn.
+      messages: request.messages ?? [{ role: 'user', content: request.user }],
     },
   })),
 });

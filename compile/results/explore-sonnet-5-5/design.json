@@ -1,0 +1,30 @@
+{
+  "note": "两组探索性对照在 claude-sonnet-5-5 上的设计，见 compile/prereg.md 的修订记录。任务是试点的任务加负面测试一族。earlier 指向同一模型第二次试点的回答，也就是主试验任务上三组不带技能的写法的第一轮回答。所有对象均为合成，地址取自文档网段。",
+  "seed": "circle-doc-compile-pilot-1",
+  "tasksPerFamily": 1,
+  "earlier": "../pilot-2-sonnet-5-5/responses.jsonl",
+  "sources": [
+    "own",
+    "oracle",
+    "copy",
+    "first",
+    "eager",
+    "wrongService"
+  ],
+  "conditions": [
+    "recheck",
+    "tint",
+    "facts"
+  ],
+  "model": {
+    "id": "claude-sonnet-5-5",
+    "effort": "medium",
+    "maxTokens": 8000,
+    "expectedOutputTokens": 3000
+  },
+  "price": {
+    "inputPerMTok": 2,
+    "outputPerMTok": 10,
+    "batchFactor": 0.5
+  }
+}

@@ -4,7 +4,7 @@
 import { draws } from './prng.mjs';
 import { denote, render, usePoints } from './tasks.mjs';
 
-const NAMES = { W: 'web', V: 'web_second', U: 'dns_udp', T: 'dns_tcp', F: 'file', E: 'echo', D: 'dut_back', H: 'file_host', K: 'log_host', P: 'payload' };
+const NAMES = { W: 'web', V: 'web_second', U: 'dns_udp', T: 'dns_tcp', F: 'file', E: 'echo', D: 'dut_back', H: 'file_host', K: 'log_host', P: 'payload', N: 'member' };
 const ask = () => JSON.stringify({ handling: 'clarify', question: 'Which address should the test bed supply here?' });
 
 function shape(task, give) {

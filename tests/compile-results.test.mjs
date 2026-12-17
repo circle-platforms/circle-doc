@@ -15,7 +15,9 @@ import { planOf, usageOf } from '../compile/study.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const json = (path) => JSON.parse(read(path));
-const runs = readdirSync(join(root, 'compile/results'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+const directories = readdirSync(join(root, 'compile/results'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+// The exploratory comparisons keep their own files; tests/compile-explore.test.mjs holds them.
+const runs = directories.filter((name) => !name.startsWith('explore-'));
 const reference = { main: (plan, bed) => lower(plan, bed, 'main'), candidate: (plan, bed) => lower(plan, bed, 'candidate') };
 const rowsOf = (run) => read(`compile/results/${run}/responses.jsonl`).trim().split('\n').map((line) => JSON.parse(line));
 const textsOf = (rows) => Object.fromEntries(rows.map((row) => [row.id, row.text]));
