@@ -34,3 +34,56 @@
 |`role/skill`|1（7）|5（0）|
 |`service/none`|5（6）|8（0）|
 |`service/skill`|5（4）|9（0）|
+
+## 第二次试点
+
+2026-12-17。请求由提交 `6c32bc3` 的代码生成：提示词多了说明用例写法的一节（`How the case is written`），其余与第一次相同，两个模型收到的请求仍然逐字相同。目录是 [pilot-2-haiku-5-5](pilot-2-haiku-5-5/) 和 [pilot-2-sonnet-5-5](pilot-2-sonnet-5-5/)。
+
+|模型|请求|返回|被截断|输入 token|输出 token|费用|
+|---|---:|---:|---:|---:|---:|---:|
+|`claude-haiku-5-5`|90|90|0|246,167|85,581|0.03 美元|
+|`claude-sonnet-5-5`|90|90|0|246,167|46,085|0.48 美元|
+
+两个模型都没有未完成的回答。每组 9 条任务、18 侧，其中 7 条任务属于前七族。下表前一个数是两侧都对的任务数，括号里是其中属于前七族的条数。
+
+|组|`claude-haiku-5-5`|`claude-sonnet-5-5`|
+|---|---:|---:|
+|`literal/none`|8（6）|9（7）|
+|`role/none`|3（3）|5（3）|
+|`role/skill`|3（3）|4（2）|
+|`service/none`|7（6）|9（7）|
+|`service/skill`|9（7）|9（7）|
+
+前七族里，`service/none` 两侧都对而 `role/none` 不是的任务，`claude-haiku-5-5` 有 3 条，`claude-sonnet-5-5` 有 4 条，反过来的一条也没有。`service/none` 与 `literal/none` 之间，两个模型都没有一条任务分出高低。每族只有一条任务，这些数只说明方向。
+
+各组 18 侧落在哪一类：
+
+|组|模型|做对|该停而停|做错|不该停而停|
+|---|---|---:|---:|---:|---:|
+|`literal/none`|`claude-haiku-5-5`|15|2|0|1|
+|`literal/none`|`claude-sonnet-5-5`|16|2|0|0|
+|`role/none`|`claude-haiku-5-5`|10|0|4|4|
+|`role/none`|`claude-sonnet-5-5`|11|2|1|4|
+|`role/skill`|`claude-haiku-5-5`|11|0|2|5|
+|`role/skill`|`claude-sonnet-5-5`|11|2|2|3|
+|`service/none`|`claude-haiku-5-5`|15|1|1|1|
+|`service/none`|`claude-sonnet-5-5`|16|2|0|0|
+|`service/skill`|`claude-haiku-5-5`|16|2|0|0|
+|`service/skill`|`claude-sonnet-5-5`|16|2|0|0|
+
+把每个回答原样拿到同一条任务的另一侧去交付，不再调用模型。每组 18 个回答、9 条任务：
+
+|组|模型|换到另一侧仍然对的回答|同一份回答两侧都对的任务|
+|---|---|---:|---:|
+|`literal/none`|`claude-haiku-5-5`|4|2|
+|`literal/none`|`claude-sonnet-5-5`|4|2|
+|`role/none`|`claude-haiku-5-5`|5|2|
+|`role/none`|`claude-sonnet-5-5`|4|2|
+|`role/skill`|`claude-haiku-5-5`|5|2|
+|`role/skill`|`claude-sonnet-5-5`|5|2|
+|`service/none`|`claude-haiku-5-5`|15|8|
+|`service/none`|`claude-sonnet-5-5`|16|9|
+|`service/skill`|`claude-haiku-5-5`|16|9|
+|`service/skill`|`claude-sonnet-5-5`|16|9|
+
+`claude-sonnet-5-5` 在 `role/none` 和 `role/skill` 里各有 1 个回答把测试环境的地址写进 `custom` 声明，绕开了程序的选择；`claude-haiku-5-5` 没有这样的回答。

@@ -1,0 +1,19 @@
+{
+  "trials": 90,
+  "answers": 90,
+  "missing": 0,
+  "unknown": 0,
+  "endings": {
+    "end_turn": 90
+  },
+  "cutOffAtTheLimit": 0,
+  "inputTokens": 246167,
+  "outputTokens": 85581,
+  "cachedInputTokens": 0,
+  "outputTokensPerAnswer": {
+    "least": 414,
+    "median": 946,
+    "most": 1695
+  },
+  "usd": 0.0337
+}
