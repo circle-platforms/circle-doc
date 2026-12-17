@@ -28,4 +28,4 @@ node .github/checks/hub-snapshot.mjs <circle-hub>     # Hub probes at the pinned
 - The pages in `bilingual/` are generated and never edited by hand. A change to `paper/README.md`, `practice/README.md`, `practice/limits.md` or the skill's Markdown changes the same block of its translation (`bilingual/*.en.md`, `bilingual/*.zh-CN.md`) and reruns `node bilingual/build.mjs` in the same change. The source stays authoritative, and the build refuses a pair whose blocks, numbers or links differ.
 - `skills/parameter-binding` is installed on its own: its files link only inside that directory, and its scripts must run from a copy of it.
 - `practice/limits.md` pins circle-hub revisions `0dad682` and `0abe2ca`. When circle-hub fixes `RESTORE_FROM` or `ambiguous_mapping`, update the page, the pinned revision and `.github/checks/hub-snapshot.mjs` together.
-- Commit messages are one capitalized imperative English sentence without a prefix or final full stop. Stage explicit paths. Sign off every commit.
+- Commit messages are one capitalized imperative English sentence without a prefix or final full stop. Stage explicit paths.
