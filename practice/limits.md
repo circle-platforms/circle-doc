@@ -1,149 +1,151 @@
-# 工作簿能读回来，为什么执行时还会错？
+# The workbook reads back — why can execution still fail?
 
-[论文](../paper/README.md) · [选址试验](README.md) · [字段简化条件](../engineering/records.md) · [对照计数](results.json)
+English · [中文](limits.zh.md)
 
-同事把一个提示符写成了 `A,B`。Excel 里只有一个单元格，Hub 写完又读了一遍，拿到的也是 `A,B`。到了 Python 那边，参数的名字却成了值的一部分。
+[Paper](../paper/README.md) · [Address-selection trial](README.md) · [Field-reduction conditions](../engineering/records.md) · [Contrast counts](results.json)
 
-这是合成样本重现的差异。没有在设备上执行，也不能将下文的比率换算成用户的错误率。
+A colleague wrote a prompt as `A,B`. Excel had one cell; Hub wrote it and read it back as `A,B`. On the Python side, the parameter name became part of the value.
 
-## 一、两边都说读懂了同一格
+This is a difference reproduced on synthetic samples. Nothing ran on a device, and the rates below must not be converted into a user error rate.
 
-合成方法的签名是 `command(line, prompt=None, timeout=None)`。要求第一项为 `demo show`，第二项为字符串 `A,B`。下面两行是 G 列的两种写法。
+## 1. Both sides say they read the same cell
+
+The synthetic signature is `command(line, prompt=None, timeout=None)`. The first argument must be `demo show` and the second the string `A,B`. The two lines below are two ways to write column G.
 
 ```text
 demo show,"prompt=A,B"
 demo show,"A,B"
 ```
 
-第一行的引号包住了整个关键字参数。Hub 解码时先去掉外层引号，再找等号。归档 Python 读取器只把引号外的等号当作关键字分隔符。两者都接受这行文字。前者给出 `prompt = A,B`，后者把第二个位置参数读成完整的 `prompt=A,B`。
+In the first line the quotes wrap the whole keyword argument. Hub decoding strips the outer quotes then looks for `=`. The archived Python reader treats only `=` outside quotes as a keyword separator. Both accept the line. The former yields `prompt = A,B`; the latter reads the second positional as the whole `prompt=A,B`.
 
-第二行在这个签名下能保留原意。要是中间还有一个被省略的参数，或 `prompt` 只能按名称填写，照搬第二行就可能换了位置。**验收时比较实际绑定的形参和值。**
+The second line keeps the intended meaning under this signature. If a middle argument were omitted, or `prompt` could only be filled by name, copying the second line could shift positions. **At acceptance, compare the actual bound formals and values.**
 
-### 从 13 个例子扩到 819 个短串
+### From 13 examples to 819 short strings
 
-先选 13 个值，分别按关键字和位置参数生成真实的合成工作簿，读回单元格，再用归档 Python 函数解析和绑定。另取 9 个字符，穷举长度 1 至 3 的所有组合。这组只走参数编解码，未逐份生成工作簿。字符是小写 a、数字 0、汉字「中」、逗号、等号、两种引号、反斜杠和半角空格。
+First take 13 values, build real synthetic workbooks as keyword and as positional arguments, read the cells back, then parse and bind with the archived Python function. Separately take 9 characters and enumerate every combination of length 1–3. That set only exercises argument encode/decode; it does not generate a workbook per item. The characters are lowercase a, digit 0, the Chinese character 「中」, comma, equals, both quote marks, backslash and a half-width space.
 
-|关键字写法的结果|完整工作簿 /13|短串 /819|
+|Keyword-form result|Full workbook /13|Short string /819|
 |---|---:|---:|
-|和要求相同|6|215|
-|能绑定，但值或形参不同|4|191|
-|Python 解析或绑定拒绝|2|216|
-|前一层没有生成可读结果|1|197|
+|Matches the requirement|6|215|
+|Binds, but value or formal differs|4|191|
+|Python parse or bind rejects|2|216|
+|Earlier layer produced nothing readable|1|197|
 
-用同一份预设答案核对两种写法，先保留已经正确的关键字写法，再从剩余样本中找出能正确绑定的位置写法。前一组额外找到 5 个，合计 11/13。短串额外找到 188 个，合计 403/819。其余 416 个只能说这两种写法没有得到可核实的结果。
+Checking both forms against the same preset answers, keep keyword forms that are already correct, then among the rest find positional forms that bind correctly. The first group finds 5 more for 11/13 total. Short strings find 188 more for 403/819. The remaining 416 only say that these two forms did not yield a verifiable result.
 
-这个数字是有参考答案时的事后上限。直接换成位置参数，短串中仍有 74 个能够生成却在下一层出错或被拒。真正要上线，还得证明参数按位置传递合法、运行时入口相同、默认值没有被补写，且相关权限和副作用保持不变。
+That number is a post-hoc upper bound when a reference answer exists. Switching straight to positional still leaves 74 short strings that generate yet fail or reject at the next layer. Shipping for real still needs proof that positional passing is legal, the runtime entry is the same, defaults were not filled in, and related permissions and side effects stay.
 
-### 两个可以说得更准确的结论
+### Two conclusions that can be stated more precisely
 
-我们还给第二个位置参数分别加上整段双引号和单引号，直接交给两个读取器。按原写法、位置写法、整段双引号、整段单引号的次序取首个能保留原意的结果，分别有 215、188、46、45 个。共 494/819。后两项是**假设的 G 列文字**，没有逐项生成工作簿，也没有改变当前写入器。这个差别决定了能否把数字当作产品能力。
+We also wrapped the second positional in full double quotes and full single quotes and handed both to the two readers. Taking the first form that keeps the intended meaning in the order original, positional, full double quotes, full single quotes gives 215, 188, 46 and 45. Together 494/819. The last two are **hypothetical column-G text**; no workbook was generated per item and the current writer was not changed. That difference decides whether the number can be treated as a product capability.
 
-剩下 325 个，能否证明没有任何写法？可以证明其中一类。
+Of the remaining 325, can we prove that no form works? One class can.
 
-**171 个目标含首尾空白。** 限定为普通单行 G 参数，按字符串传递，没有后续模板填充，不属于原样透传的方法。归档读取器对位置值和关键字值都会移除外层引号和首尾空白。它的字符串结果集合中不存在保留首尾空白的非空串。增加更多重试不会产生这些目标。其余 154 个只表明这四种写法未命中，不能说无解。
+**171 targets have leading or trailing whitespace.** Restricted to ordinary single-line G arguments, passed as strings, with no later template fill, and not a pass-through method. The archived reader strips outer quotes and leading/trailing whitespace from both positional and keyword values. Its string-result set has no non-empty string that keeps that whitespace. More retries will not produce those targets. The other 154 only show that these four forms missed; they are not proved unsolvable.
 
-**一个有条件的正面结论。** 设第二个参数允许按位置传递，目标是单行非空字符串。两个读取器对首尾清理都不改变它，串内没有单引号、反斜杠或等号。仅讨论两个固定版本的参数读法，假设字符能在传输中原样保留，不再进行插值。给整串加单引号，两个读取器都在引号外划分逗号，外层引号去掉后也没有会被当成关键字的等号，得到原串。819 个短串中满足这个条件的有 180 个，逐个核对均一致。这里的证明不涉及业务授权、Excel 能否写入或执行器的其他处理。
+**One conditional positive conclusion.** Suppose the second argument may be positional, and the target is a non-empty single-line string. Neither reader’s edge trimming changes it, and the string contains no single quote, backslash or equals. Discussing only the argument readings of two fixed versions, assume characters survive transmission and no interpolation follows. Wrapping the whole string in single quotes, both readers split commas outside quotes and, after stripping the outer quotes, see no `=` that would be treated as a keyword — they recover the original string. Of the 819 short strings, 180 meet this condition; each was checked and matched. The proof does not cover business authorization, whether Excel can write the value, or other executor handling.
 
-### 再挑战一次「没有写法」
+### Challenge “no form works” once more
 
-再试一次，在结束引号前加一个半角空格。对于末尾是反斜杠的一些值，这个空格让结束引号能被识别，解码时又被去掉。上面 325 个未决短串里又找到了 12 个能读对的值。如果我们早一步把未命中叫作无解，这 12 个值就足以推翻结论。
+Try again: add a half-width space before the closing quote. For some values that end in a backslash, that space lets the closing quote be recognized and is then stripped on decode. Among the 325 unresolved short strings above, 12 more values read correctly. Had we called every miss unsolvable one step earlier, those 12 would overturn the conclusion.
 
-为便于复算，最后一轮固定首个位置参数为 `demo show`，第二个参数的候选严格限定为以下 13 种构造。
+For recomputation, the last round fixes the first positional as `demo show` and strictly limits second-argument candidates to these 13 constructions.
 
-|构造|数量|
+|Construction|Count|
 |---|---:|
-|原字符串|1|
-|单引号或双引号包住原串，引号内部左、右侧各自选择不加空格或加一个半角空格|8|
-|关键字 prompt 后接等号和原串，等号两边分别选择不加空格或加一个半角空格|4|
+|Original string|1|
+|Single or double quotes around the original, with optional one half-width space on the left and/or right inside the quotes|8|
+|Keyword `prompt` then `=` and the original, with optional one half-width space on each side of `=`|4|
 
-程序对每个值检查全部 13 种构造。只有 Hub 解码和 Python 绑定都保留原始形参和值才算有解。819 个目标中有 506 个找到至少一种写法。其余 313 个按先后顺序归类，171 个带首尾空白，112 个含等号，30 个同时含两种引号。分类描述输入特征，没有断言每组都有同一个根因。
+The program checks all 13 constructions for each value. A solution exists only when both Hub decode and Python bind keep the original formal and value. Of 819 targets, 506 find at least one form. The other 313 are classified in order: 171 with leading/trailing whitespace, 112 containing `=`, 30 containing both quote kinds. The classes describe input features; they do not assert one root cause per group.
 
-这里可以证明的是这个有限空间中哪些组合有解。不能把 506 个当成已经由产品生成成功的参数，也不能从 313 个未命中推出其他编码、运行时输入或别的签名都没有解。对于上一节中那 171 个首尾空白目标，额外的无解依据来自读取操作本身。
+What can be proved is which combinations in this finite space have a solution. The 506 must not be treated as parameters the product already generated successfully, and the 313 misses do not prove that other encodings, runtime inputs or other signatures have no solution. For the 171 leading/trailing-whitespace targets in the previous section, the extra unsolvability basis comes from the read operation itself.
 
-## 二、一条永远拒绝的规则能通过多少负例
+## 2. How many negative cases can a rule that always rejects pass?
 
-我们用了 [Hub 公开主线快照](https://github.com/circle-platforms/circle-hub/commit/0dad6826784d13da219d1cfe444209e8b10e636f)附带的合成测试。先把动作、命令目录、执行契约和环境锁定，再写出 Excel，读回一份不动的原件和一份只改一个单元格的副本。
+We used the synthetic tests shipped with the [Hub public mainline snapshot](https://github.com/circle-platforms/circle-hub/commit/0dad6826784d13da219d1cfe444209e8b10e636f). Lock actions, command catalog, execution contract and environment first, then write Excel and read back one untouched original and one copy that changes a single cell.
 
-|检查对象|原件通过|错件被拒|两项同时满足|
+|Check target|Original passes|Bad copy rejected|Both|
 |---|---:|---:|---:|
-|八种签名形态|8/8|8/8|8/8|
-|九类动作块，公开快照|8/9|9/9|8/9|
-|九类动作块，本地候选|9/9|9/9|9/9|
+|Eight signature shapes|8/8|8/8|8/8|
+|Nine action blocks, public snapshot|8/9|9/9|8/9|
+|Nine action blocks, local candidate|9/9|9/9|9/9|
 
-八种签名形态覆盖设备指令、主机调用、断言、等待、密钥文件、证书文件、根证书与取格。每类另有一份非法计划。证书名和方法名均为合成数据，未加载证书或访问外部服务。两组实验有交集，不相加为 17 个独立业务场景。
+The eight signature shapes cover device commands, host calls, assertions, waits, key files, certificate files, root certificates and cell read. Each class also has an illegal plan. Certificate and method names are synthetic; no certificate was loaded and no external service was reached. The two experiments overlap; they do not add to 17 independent business scenarios.
 
-差异发生在 `RESTORE_FROM`。恢复动作需要目标和锁定的目录根。写入方会计算这两个参数，读回方当时拿着没有补充这两项的原始计划做比较。即使没有人动过工作簿，原件也会被判为不一致。
+The difference is in `RESTORE_FROM`. A restore action needs a target and a locked directory root. The writer computes both; the reader at the time compared against the original plan that did not supply those two fields. Even when nobody touched the workbook, the original was judged inconsistent.
 
-候选读回方从原始计划、命令目录与清单摘要再次推导恢复目标。核对仍然逐项比较实际参数。换掉恢复目标、换掉清单摘要或移除目录，检查都拒绝。这里的候选尚未部署。
+The candidate reader re-derives the restore target from the original plan, command catalog and inventory digest. Checking still compares actual arguments item by item. Changing the restore target, changing the inventory digest or removing the directory all reject. That candidate is not deployed.
 
-## 三、取到了值，却没有使用它
+## 3. A value was read and then not used
 
-一份归档执行器在取不到单元格时，用字符串 `cell-not-selected` 标记失败。调用前只要参数中含有这串文字，就跳过本次调用。恰好，这串文字也符合取格方法对合法数据的字符和长度要求。
+An archived executor marks a failed cell read with the string `cell-not-selected`. Before a call, if any argument contains that text, the call is skipped. That same text also meets the cell-read method’s character and length rules for legal data.
 
-我们把设备换成一个只记录调用次数的本地函数。取格函数与调用包装器来自[固定的历史提交](https://github.com/circle-platforms/circle-hub/blob/0abe2caa7a7549339a3faf964f407432b46e5a42/scripts/real/bed-side/cell_runtime.py#L423-L456)。
+We replaced the device with a local function that only counts calls. The cell-read function and call wrapper come from a [fixed historical commit](https://github.com/circle-platforms/circle-hub/blob/0abe2caa7a7549339a3faf964f407432b46e5a42/scripts/real/bed-side/cell_runtime.py#L423-L456).
 
-|输入|参考要求|归档逻辑|
+|Input|Reference requirement|Archived logic|
 |---|---|---|
-|普通文字、前导零、大小写对照、255 字符边界|四次都应调用|4/4 调用|
-|合法值恰好等于失败标记|应调用|未调用|
-|合法值中间包含失败标记|应调用|未调用|
-|超过长度、零行匹配、多行匹配、非法字符|四次都应停止依赖调用|4/4 停止|
+|Ordinary text, leading zero, case contrast, 255-character boundary|All four should call|4/4 calls|
+|Legal value exactly equal to the failure marker|Should call|Did not call|
+|Legal value containing the failure marker inside|Should call|Did not call|
+|Over length, zero-row match, multi-row match, illegal characters|All four should stop dependent calls|4/4 stopped|
 
-只改成全文相等比较，仍会漏掉第二行。换成一个更长的标记，只要它还属于合法数据域，仍能构造反例。
+Switching only to full-string equality still misses the second row. A longer marker that remains inside the legal data domain can still build a counterexample.
 
-参考实现用取值成功与否决定能否继续，再把成功的原值交给后续动作。十个构造样本全部符合预设要求。这个参考分支没有替换已安装的执行器。跨步骤保存时还要保留产生者与状态，只有依赖失败值的操作才应停止。独立操作和清理是否继续，由原任务的约定决定。
+The reference implementation uses whether the read succeeded to decide whether to continue, then hands the successful original value to later actions. All ten constructed samples meet the preset requirements. That reference branch did not replace the installed executor. Across steps, keep producer and status; only operations that depend on a failed value should stop. Whether independent operations and cleanup continue follows the original task’s contract.
 
-## 四、只改变量名，换址记录却变了
+## 4. Only the variable name changed — the relocate record changed too
 
-给两个明确声明的绑定同时填同一原地址。左侧操作的目标应为 `192.0.2.31`，右侧应为 `192.0.2.32`。执行参数里保留了两个目标，但现有换址表要求原地址和目标地址一一对应。
+Fill the same original address into two explicitly declared bindings at once. The left action’s target should be `192.0.2.31` and the right `192.0.2.32`. Execution arguments keep both targets, but the existing relocate table requires a one-to-one map from original address to target address.
 
-|合成对照|两个实参|登记的目标|
+|Synthetic contrast|Two actual arguments|Registered targets|
 |---|---|---|
-|左侧变量在排序中靠前|.31、.32|只有 .31|
-|右侧变量在排序中靠前|.31、.32|只有 .32|
-|两个绑定使用不同原地址|.31、.32|两者都保留|
+|Left variable sorts first|.31, .32|Only .31|
+|Right variable sorts first|.31, .32|Only .32|
+|Two bindings use different original addresses|.31, .32|Both kept|
 
-这是在确定性计划求值入口得到的差异。没有声称两份矛盾声明能通过正式审批。修订后的本地候选在两种命名下都指明冲突位置。同一目标反复引用仍然合法，未声明替换的正文仍然按原文保留。
+This difference appears at a deterministic plan-evaluation entry. It does not claim that two contradictory declarations would pass formal approval. The revised local candidate names the conflict site under both naming orders. Repeated references to the same target remain legal; payloads without a declared replacement stay as written.
 
-若任务本来就要求两个不同目标，旧的单值映射不能表达它。应保留每个使用点独立的声明，不能取排序靠前的一条盖过另一条。当前候选只是停止输出失真的单值声明，没有为全工程引入一对多映射。
+If the task requires two different targets, the old single-value map cannot express it. Keep an independent declaration per use site; do not let the earlier-sorted one overwrite the other. The current candidate only stops emitting a distorted single-value declaration; it does not introduce a one-to-many map for the whole project.
 
-## 五、这些结果能支持什么决定
+## 5. What decisions these results can support
 
-|想简化的地方|先保留哪项证据|会推翻简化的对照|
+|Simplification wanted|Evidence to keep first|Contrast that overturns it|
 |---|---|---|
-|省掉显式参数|它在当前版本、作用域和时刻下可以唯一确定的依据|相同键产生两份互斥的合法输出|
-|统一编解码|实际消费者看到的参数及角色|同一格在命令和字面断言中有不同读法|
-|省掉运行时依赖|产生步骤、存放位置、取用时机与失败状态|两次取值相同，产生步骤或可用状态不同|
-|缩减复核|能改变结论的冻结输入与独立期望|原件和错件同时被拒，或同时被放行|
+|Drop an explicit parameter|The basis on which it is uniquely determined under the current version, scope and time|The same key yields two mutually exclusive legal outputs|
+|Unify encode/decode|The arguments and roles the actual consumer sees|The same cell has different readings in a command and in a literal assertion|
+|Drop a runtime dependency|Producing step, storage place, take time and failure status|Two reads match while the producing step or availability differs|
+|Shrink review|Frozen inputs and independent expectations that can change the conclusion|Original and bad copy both rejected, or both accepted|
 
-已经能排除「只要一个解析器自洽，就可推广」的主张。历史资料能说明原来发生过什么。新任务还要核对版本、未见输入及实际执行效果。任何一项会改变判断的依据缺失，都要留在待验证范围内。
+We can already reject the claim that “one self-consistent parser is enough to generalize”. Historical material can say what happened before. New tasks still need version checks, unseen inputs and actual execution effects. Any missing basis that would change a judgment stays in the to-be-verified set.
 
-## 六、复核入口
+## 6. Recompute entry
 
-在本仓库根目录运行。第一组只需 Node.js 24，复算合成数据的分类计数和检查器测试。
+Run from this repository’s root. The first group needs only Node.js 24 and recomputes classification counts and checker tests on synthetic data.
 
 ```sh
 node practice/reproduce.mjs
 node --test tests/*.test.mjs
 ```
 
-下面的步骤需要自有、可信且已安装项目依赖的 Hub 源码。固定版本使用上文的主线修订。脚本会载入本地代码和合成夹具。该快照预计以状态 1 退出并列出 `RESTORE_FROM` 和 `ambiguous_mapping`，分别表示恢复动作原件读回失败和换址记录随改名变化。候选必须原件通过、错件被拒才能得到状态 0。仓库中没有替读者安装候选软件。[持续检查](../.github/workflows/check.yml)在每次推送时用公开的 circle-hub 在这两个修订上运行 `workbook.mjs` 与 `cell_probe.py`，要求得到上述结果。每周一还对 circle-hub 的主线运行一次，在任务摘要里说明这两项失败是否仍在。
+The steps below need Hub source you own, trust and have installed with project dependencies. Pin the mainline revision named above. The script loads local code and synthetic fixtures. That snapshot is expected to exit with status 1 and list `RESTORE_FROM` and `ambiguous_mapping`, for restore original read-back failure and relocate records that change with renaming. A candidate must pass the original and reject the bad copy to exit 0. This repository does not install candidate software for the reader. [Continuous check](../.github/workflows/check.yml) runs `workbook.mjs` and `cell_probe.py` against public circle-hub at those two revisions on every push and requires those results. Every Monday it also runs against circle-hub’s mainline and says in the job summary whether those two failures remain.
 
 ```sh
 node practice/workbook.mjs "$HUB_CHECKOUT"
 ```
 
-取格对照使用 Python 3.9 或更新版本和保有相应历史的本地 Git 仓库。脚本先核对两份公开源码的 SHA-256，只取所需的函数和类型。退出 0 表示复现了指定的两个反例以及参考分支的结果。
+The cell-read contrast uses Python 3.9 or newer and a local Git repository that holds the matching history. The script first checks SHA-256 of two public sources and takes only the needed functions and types. Exit 0 means it reproduced the two named counterexamples and the reference branch’s results.
 
 ```sh
 python3 -I -S -B practice/cell_probe.py "$HUB_CHECKOUT"
 ```
 
-参数差异实验还需要有权使用的原版本 Python 读取器。仓库没有分发它。脚本只加载核对过摘要的五个解析函数，在合成签名下绑定，不调用方法。生成样本时给出的目录必须可信。只在新的实验目录中写出 samples.json，保留之前的原件。缺少这份文件时，只能复算已公布的分类计数。
+The argument-difference experiment also needs an authorized original-version Python reader. This repository does not distribute it. The script loads only five parse functions whose digests were checked, binds under the synthetic signature and does not call methods. Directories given when generating samples must be trusted. Write samples.json only in a new experiment directory; keep prior originals. Without that file, only the published classification counts recompute.
 
 ```sh
 node practice/workbook.mjs "$HUB_CHECKOUT" --surface > samples.json
 python3 -I -S -B practice/compare_readers.py "$AUTHORIZED_READER" < samples.json
 ```
 
-[分类数据](results.json)中的 `readerPairs` 按两种写法的结果和出现次数分组。两列来自同一个输入。选择策略只能按行计数，不能把两列的正确数相加。实验没有使用新的模型回答或真实设备。
+In [classification data](results.json), `readerPairs` groups by result of the two forms and how often they appear. Both columns come from the same input. A selection strategy may only count by row; it must not add the two columns’ correct counts. The experiment used no new model answers and no real device.

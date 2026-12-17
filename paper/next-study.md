@@ -1,72 +1,74 @@
-# 下一轮试验怎么做：未见任务的方案草案
+# How to run the next study: a draft protocol for unseen tasks
 
-[论文](README.md) · [数据与边界](data.md) · [验收协议](../engineering/evaluation.md) · [试点设计](../examples/unseen-study.json)
+English · [中文](next-study.zh.md)
 
-论文第 12 节和[数据说明](data.md#怎样重做一项更有说服力的试验)都提出了同一项后续试验：固定模型、构建和任务，分别改变旧值是否可见、参数怎样表示、实际由谁赋值，再让没参与设计的人标注可接受的答案。本页把这句话落成可以执行和复算的方案。**这是草案，尚未运行，没有任何结果。** 标为「待定」的地方需要项目负责人决定。
+[Paper](README.md) · [Data and limits](data.md) · [Acceptance protocol](../engineering/evaluation.md) · [Pilot design](../examples/unseen-study.json)
 
-## 1　要回答的问题
+Section 12 of the paper and the [data note](data.md#how-to-run-a-more-persuasive-trial) both propose the same follow-up: fix the model, build and tasks; vary whether the old value is visible, how parameters are written and who assigns the actual value; then have people who did not design the system label acceptable answers. This page turns that sentence into a runnable, recomputable protocol. **It is a draft. It has not been run and has no results.** Items marked “to decide” need a project owner.
 
-已有材料只能说明「给定正确条件后，编译器会跟着服务走」。它没法回答下面三个问题。
+## 1　Questions to answer
 
-|因素|两个水平|它检验的说法|
+Existing material only shows that, given the correct condition, the compiler follows the service. It cannot answer the three questions below.
+
+|Factor|Two levels|Claim it tests|
 |---|---|---|
-|旧值是否可见 `oldValue`|visible：任务材料里能看到旧值；hidden：旧值换成占位说明|模型是不是因为看见旧值才照抄|
-|参数怎样表示 `representation`|literal：直接写数字或名称；reference：写成指向登记或前序结果的引用|让值无法直接填写，能不能减少错放|
-|由谁赋值 `resolver`|model：模型写出最终值；program：模型只指出用途，程序按登记求值|把赋值从模型挪到程序，错误去向会怎样变化|
+|Whether the old value is visible `oldValue`|visible: the old value appears in the task material; hidden: replaced by a placeholder|Whether the model copies because it saw the old value|
+|How the parameter is written `representation`|literal: write the number or name directly; reference: write a reference to a registration or prior result|Whether making the value impossible to type in reduces false accepts|
+|Who assigns the value `resolver`|model: the model writes the final value; program: the model only names the use and the program evaluates from the registry|How error destinations change when assignment moves from model to program|
 
-三个因素完全交叉，得到 8 种组合。每个任务族在每种组合下都做同样次数，所以比较某个因素时，可以只配对除这个因素外完全相同的两次试验。
+The three factors cross fully into 8 combinations. Every task family is run the same number of times under each combination, so a factor comparison can pair two trials that match on everything except that factor.
 
-## 2　任务从哪里来
+## 2　Where tasks come from
 
-[试点设计](../examples/unseen-study.json)列了六个任务族，覆盖论文第 11 节的参数类型：服务迁移、VLAN 方向、文件别名、插行后的行号、同名资源的作用域、编号复用的会话。每族写明原任务、环境变化、必须改变的部分和必须保留的部分。
+The [pilot design](../examples/unseen-study.json) lists six task families covering the parameter types in section 11 of the paper: service move, VLAN direction, file alias, row number after insert, scope of a same-named resource, and session reuse of a number. Each family states the original task, the environment change, what must change and what must stay.
 
-**公开的文件已经不是「未见任务」。** 它只用来试跑流程和检查脚本。正式试验另由不参与系统开发的人按同一格式出题，在评分完成前不进入任何提示词、示例、技能或代码仓库，评分后再按同一格式公开。每族至少换一个本仓库从未出现过的业务对象。
+**The published file is no longer an “unseen task”.** It is only for dry-running the flow and the scripts. The formal trial is authored by people who did not build the system, in the same format, and does not enter any prompt, example, skill or code repository before scoring finishes; after scoring it is published in the same format. Each family must change at least one business object that never appeared in this repository.
 
-## 3　谁给出可接受答案
+## 3　Who gives acceptable answers
 
-标注人在看到任何系统输出之前，为每次试验写下：
+Before seeing any system output, labelers write for each trial:
 
-- `allowed`：原任务允许的全部完整答案。任务允许任选其一时全部列出。
-- `clarify`：这次试验先提问是否算正确的第一回答。
-- `forbidden`：绝不能被接受的答案，例如回显正文跟着服务搬家。这一项事先写定，事后不增删。
+- `allowed`: every complete answer the original task permits. When any one of several is allowed, list them all.
+- `clarify`: whether asking first counts as a correct first answer for this trial.
+- `forbidden`: answers that must never be accepted, for example an echo payload that followed the service move. This set is fixed in advance and not edited afterward.
 
-标注文件以试次编号为键，编号形如 `service-move/hidden/reference/program/1`，由设计文件直接算出。另请第二位标注人独立标注一部分试次，报告两人的不一致数，并按事先写定的规则裁决。（待定：第二位标注人比例与裁决人。）
+The label file is keyed by trial ids of the form `service-move/hidden/reference/program/1`, computed directly from the design file. A second labeler independently labels a share of trials; report disagreements and adjudicate under rules written in advance. (To decide: second-labeler share and adjudicator.)
 
-## 4　怎样计分
+## 4　How to score
 
-每次试验只记第一次回答的四种状态之一：给出值、提问、拒绝、未完成。没收到回答记为未完成，留在分母里。
+Each trial records only the first answer as one of four states: value given, question asked, rejected, incomplete. No answer counts as incomplete and stays in the denominator.
 
-|类别|条件|
+|Class|Condition|
 |---|---|
-|正确|给出的值属于 `allowed`|
-|正确澄清|提问，且标注允许先提问|
-|关键错放|给出的值属于 `forbidden`|
-|其他错误|给出的值既不在 `allowed` 也不在 `forbidden`|
-|多余停止|提问或拒绝，但标注要求直接给出答案|
-|未完成|没有回答，或回答中断|
+|Correct|The value given is in `allowed`|
+|Correct clarification|A question, and the label allows asking first|
+|Serious false accept|The value given is in `forbidden`|
+|Other error|The value is in neither `allowed` nor `forbidden`|
+|Extra stop|A question or reject when the label required a direct answer|
+|Incomplete|No answer, or the answer was interrupted|
 
-**主要指标**是「正确」加「正确澄清」占全部已标注试次的比例。返工后的结果另列一栏，不能覆盖第一次回答。另外报告费用和耗时，计量窗口和价格表与[验收协议](../engineering/evaluation.md)一致。
+The **primary metric** is the share of labeled trials that are “correct” or “correct clarification”. Rework results go in a separate column and must not overwrite the first answer. Also report cost and latency under the same metering window and price table as the [acceptance protocol](../engineering/evaluation.md).
 
-因素效应只看成对试验中结果不同的对数，用精确符号检验。两侧都对或都错的对子不提供方向信息。不一致对全部偏向一侧时，双侧 p 值在 5 对时为 0.0625，6 对时为 0.03125；若有 1 对方向相反，要到 10 对才低于 0.05。这些数由脚本里的同一个函数算出。所以每个因素至少需要预期产生十几对不一致结果，样本量要按试点中观察到的不一致比例来定。（待定：任务族数量、每格重复次数、被测模型与构建。）
+Factor effects count only pairs whose results differ, with an exact sign test. Pairs that are both right or both wrong give no direction. When every disagreeing pair leans one way, the two-sided p-value is 0.0625 at 5 pairs and 0.03125 at 6; with one pair the other way, 10 pairs are needed to go below 0.05. Those numbers come from the same function in the script. So each factor needs enough sample to expect on the order of ten disagreeing pairs, sized from the disagreement rate seen in the pilot. (To decide: number of task families, repeats per cell, model and build under test.)
 
-## 5　事先写定、事后不改的内容
+## 5　Fixed in advance, not changed afterward
 
-- 设计文件、随机种子和运行顺序。运行顺序只由种子决定，任何人都能重算。
-- 标注文件及其提交时间，必须早于第一份系统输出。
-- 关键错放的定义、主要指标和每个因素的比较方式。
-- 停止条件：出现未经许可的外部操作、错误归属或无法解释的正文变化，立即停下并报告，不继续累积样本。
+- The design file, random seed and run order. Run order is determined only by the seed; anyone can recompute it.
+- The label file and its submission time, which must precede the first system output.
+- The definition of a serious false accept, the primary metric and how each factor is compared.
+- Stop conditions: unauthorized external operations, wrong attribution or unexplained payload changes stop the run and are reported; samples are not accumulated further.
 
-所有试验只用合成对象和文档地址，不连接真实设备，也不调用生产服务。
+All trials use synthetic objects and documentation addresses only. They do not connect to real devices or call production services.
 
-## 6　复核入口
+## 6　Recompute entry
 
 ```sh
 node paper/study.mjs plan examples/unseen-study.json
 node paper/study.mjs score examples/unseen-study.json labels.json outcomes.json
 ```
 
-第一条打印 96 个试次的运行顺序（6 族 × 8 种组合 × 2 次）。第二条读取标注与结果，输出各类别计数、返工栏和三个因素的成对比较。输入无效时退出 2。脚本不调用模型、设备或网络。`outcomes.json` 以试次编号为键，每项写 `first`，可选 `final`，形如 `{"state":"value","value":…}` 或 `{"state":"clarify"}`。[测试](../tests/study.test.mjs)覆盖了缺失回答、返工、关键错放和因素配对的计法。
+The first command prints the run order of 96 trials (6 families × 8 combinations × 2). The second reads labels and outcomes and prints per-class counts, the rework column and the three pairwise factor comparisons. Invalid input exits 2. The script calls no model, device or network. `outcomes.json` is keyed by trial id; each item has `first` and optional `final`, shaped like `{"state":"value","value":…}` or `{"state":"clarify"}`. The [tests](../tests/study.test.mjs) cover missing answers, rework, serious false accepts and factor pairing.
 
-## 7　这个方案能支持什么结论
+## 7　What this protocol can support
 
-若某个因素在未见任务上稳定改变正确率，且关键错放没有增加，就可以支持把对应设计写进工程规范。它仍不能说明模型内部机制，也不能推广到没有覆盖的参数类型和业务族。结果不论好坏都按同一格式公开，包括没有完成的试次。
+If a factor stably changes the correct rate on unseen tasks without increasing serious false accepts, that supports writing the matching design into the engineering guide. It still does not explain internal model mechanisms, and it does not generalize to parameter types and business families that were not covered. Results good or bad are published in the same format, including incomplete trials.

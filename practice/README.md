@@ -1,20 +1,22 @@
-# 改一个选址条件，文件请求会跟着服务走吗？
+# Change one address condition: does the file request follow the service?
 
-[研究论文](../paper/README.md) · [试验前写下的条件](../engineering/evaluation.md) · [脱敏结果](results.json) · [复算程序](reproduce.mjs)
+English · [中文](README.zh.md)
 
-两台接口地址一样合法，排序也很稳定。今天文件服务从 A 搬到 B，脚本仍然找 A。我们把原计划固定下来，沿着清单、参数、工作簿一路查，才看到程序在哪一步丢了这次搬迁。
+[Research paper](../paper/README.md) · [Conditions written before the trial](../engineering/evaluation.md) · [Deidentified results](results.json) · [Recompute program](reproduce.mjs)
 
-## 1　最早丢掉的信息
+Two interface addresses are equally legal, and the sort order is stable. Today the file service moves from A to B, yet the script still looks for A. We froze the original plan and traced inventory, parameters and the workbook until we saw where the program dropped the move.
 
-清单知道服务登记在哪个设备、哪个地址、哪个端口、使用哪种传输协议。原来的后端地址声明只要求一台服务器。编译时，普通接口与登记服务共同参加选址。两项服务对换端口后，候选地址及重复次数可以一模一样。
+## 1　The information lost first
 
-假设某个选择器只看这份投影。两侧输入相同，它给出的确定答案也相同。只要任务明确规定文件请求必须跟随唯一的 TCP 80 服务，两个目标就互斥。再调一次排序也不能同时答对。
+The inventory knows which device a service is registered on, which address and port, and which transport. The old backend-address declaration only required a server. At compile time, ordinary interfaces and registered services both took part in address selection. After two services swap ports, the candidate addresses and their duplicate counts can be identical.
 
-这个反例有前提。只要求任一合法接口时，原来的选择仍可能完全符合约定。我们没有把所有后端地址都改成强制查服务。
+Suppose a selector looks only at that projection. With the same input on both sides, its definite answer is the same too. Once the task requires the file request to follow the unique TCP 80 service, the two targets are mutually exclusive. Re-sorting cannot get both sides right.
 
-## 2　给后端绑定增加一个可选条件
+That counterexample has a premise. When any legal interface is enough, the old choice may still fully meet the contract. We did not force every backend address to look up a service.
 
-在本地实验分支中，地址声明沿用现有的设备、地址族和同网段约束。任务指定具体服务时，多给一项条件。以下是合成示例。
+## 2　An optional condition on backend binding
+
+On a local experiment branch, address declarations keep the existing device, address-family and same-segment constraints. When the task names a concrete service, one more condition is allowed. Synthetic example:
 
 ```json
 {
@@ -29,72 +31,72 @@
 }
 ```
 
-解析器先按设备、协议和端口取登记，再与这台设备实际拥有的接口求交，检查地址族、排除项和已声明的网段条件。使用接口自身的网段。重复登记同一地址只数一次。要求唯一时，没有符合条件的地址或有多个不同地址，都不能自行选出一个。没有声明服务时继续执行原有的接口选择规则。
+The parser first takes registrations by device, protocol and port, intersects them with the interfaces that device actually owns, then checks address family, exclusions and declared segment conditions. It uses each interface’s own segment. Duplicate registrations of the same address count once. When uniqueness is required, no matching address or several different addresses means no automatic choice. Without a declared service, the old interface-selection rules continue.
 
-还修正了一条容易把人带偏的诊断。变量已经声明但找不到对应服务，问题应落在服务条件上。另一处确实没声明的变量仍要定位到参数本身。
+One misleading diagnosis was also fixed. When a variable is declared but no matching service is found, the fault belongs on the service condition. Another use that truly never declared the variable still localizes to the parameter itself.
 
-## 3　用哪一批材料重新编译
+## 3　Which material was recompiled
 
-主线基线为 [Circle Hub 的公开修订](https://github.com/circle-platforms/circle-hub/commit/0dad6826784d13da219d1cfe444209e8b10e636f)。改动仅在隔离工作树实施。这里发布研究结果和复算工具，未向 Hub 发布新版本。
+The mainline baseline is [this public Circle Hub revision](https://github.com/circle-platforms/circle-hub/commit/0dad6826784d13da219d1cfe444209e8b10e636f). Changes ran only in an isolated worktree. This repository publishes the study results and recomputation tools; it does not ship a new Hub release.
 
-先用旧实验自己的编译器读回 12 条合成用例的 13 份匹配草稿。其中一条有两份等价草稿。重建旧工作簿后摘要相符。主线的生成器版本不同，旧审批不能直接套用。8 条计划的重组记录中，换址位置字段与旧版不同，保留这个差异。每个版本重新解析相同草稿，在独立的软件试验里给生成器提供新输入。没有把旧审批或旧派发回执当作新结果。
+First, the old experiment’s own compiler read back 13 matching drafts for 12 synthetic cases (one case had two equivalent drafts). Rebuilt old workbooks matched by digest. The mainline generator version differs, so old approvals do not transfer. In 8 plans’ recompose records, the relocate-position field differs from the old version; that difference is kept. Each version re-parses the same drafts and feeds the generator new input in an independent software trial. Old approvals or dispatch receipts were not treated as new results.
 
-每份工作簿有 14 个动作，其中 10 个读取文件，4 个用于回显。每次只变更文件服务所在的接口或服务登记。先在计划上检查完整命令、动作次序和判据，再从实际生成的工作簿回读行号和参数。除了应当变化的文件主机，路径、查询、正文和回显动作都要保持原样。
+Each workbook has 14 actions: 10 file reads and 4 echoes. Only the interface or service registration of the file service changes each time. Plans are checked for full commands, action order and criteria first; then row numbers and arguments are read back from the generated workbook. Aside from the file host that should change, path, query, payload and echo actions must stay the same.
 
-## 4　三个版本的比较
+## 4　Comparing three versions
 
-每组使用相同的 58 个备选地址。每一对都包含两份环境，参考答案先是 A，再是 B。两侧都正确才算命中一对。
+Each group uses the same 58 candidate addresses. Every pair has two environments; the reference answer is A then B. Both sides must be correct to count as a hit.
 
-|只改变的环境事实|主线，原声明|实验版，原声明|实验版，已给正确服务条件|
+|Environment fact changed only|Mainline, old declaration|Experiment, old declaration|Experiment, correct service condition|
 |---|---:|---:|---:|
-|文件服务从 A 搬到 B|0/58|0/58|58/58|
-|两份 TCP 服务交换端口|0/58|0/58|58/58|
-|相同端口的服务交换 TCP 和 UDP|0/58|0/58|58/58|
-|双侧命中|0/174|0/174|174/174|
-|逐侧命中|174/348|174/348|348/348|
-|只颠倒接口和登记顺序，执行参数不变|348/348|348/348|348/348|
+|File service moves from A to B|0/58|0/58|58/58|
+|Two TCP services swap ports|0/58|0/58|58/58|
+|Same-port services swap TCP and UDP|0/58|0/58|58/58|
+|Both-side hits|0/174|0/174|174/174|
+|Per-side hits|174/348|174/348|348/348|
+|Only reverse interface and registration order; execution arguments unchanged|348/348|348/348|348/348|
 
-每组的主线输出有 50 对两边都选 A，8 对两边都选 B。两组旧声明的选择逐项相同。加入正确服务条件后，174 对工作簿的命令均按要求改变。每组配置生成 348 份工作簿，按文件摘要去重分别是 9、9、59 份。这些环境来自同一套计划，不能当成 174 个独立业务场景。
+On the mainline, each group has 50 pairs that pick A on both sides and 8 that pick B on both. The two old-declaration selections match item by item. With the correct service condition, all 174 workbook pairs change commands as required. Each group configuration yields 348 workbooks; unique by file digest they are 9, 9 and 59. These environments come from one plan set and are not 174 independent business scenarios.
 
-软件试验直接向计划提供了服务条件。对照同时改变了程序的能力和它能看到的信息。它回答的是「已知正确服务时，编译器是否还会选错接口」。它没有测出模型独立理解服务要求的概率。正式接收方若还需要重新证明服务身份，必须保留原声明和对应快照，单看最后的地址不够。
+The software trial fed the service condition straight into the plan. The contrast changes both the program’s capability and what it can see. It answers whether the compiler still picks the wrong interface when the correct service is known. It does not measure how often a model independently understands a service requirement. If a formal receiver must re-prove service identity, keep the original declaration and matching snapshot; the final address alone is not enough.
 
-## 5　故意让条件写错
+## 5　Deliberately wrong conditions
 
-保留原来的正确目标，改给错误的服务条件。为隔离选址行为，此项只重放一条文件请求的参数求值，不生成另一套工作簿。
+Keep the original correct target and give a wrong service condition. To isolate address selection, this item only replays parameter evaluation for one file request; it does not generate another workbook set.
 
-|条件如何写错|选对|选错|无法确定|
+|How the condition is wrong|Right|Wrong|Unresolved|
 |---|---:|---:|---:|
-|只有一项服务，却要求别的端口|0|0|116|
-|存在第二项服务，指向另一端口|0|116|0|
-|存在第二项服务，指向另一传输协议|0|116|0|
+|Only one service, but another port is required|0|0|116|
+|A second service exists, pointing at another port|0|116|0|
+|A second service exists, pointing at another transport|0|116|0|
 
-后两组的 116 对全部随环境改变了地址，**每一次都跟错了服务**。检查「地址发生变化」会把这 116 对全算对。这就是为什么参考答案要来自独立的任务要求，不能从编写者提交的条件反推。
+All 116 pairs in the last two rows change address with the environment, and **every time they follow the wrong service**. Checking “the address changed” would score all 116 as correct. That is why the reference answer must come from an independent task requirement, not from the condition the author submitted.
 
-另测无登记、两个不同的合格地址、同地址重复登记、只有错误协议、只有错误端口五种边界。声明服务时仅重复登记组得到唯一值，其余四组保留未解问题。这个结果不证明设备离线。
+Five more boundaries were tested: no registration, two different qualifying addresses, duplicate registration of the same address, wrong protocol only, wrong port only. With a declared service, only the duplicate-registration group yields a unique value; the other four keep the problem unresolved. That result does not prove a device is offline.
 
-## 6　服务跟对了，还有什么会错
+## 6　When the service follows, what else can still fail
 
-选址试验保持了命令中的其他文字。要证明运行器也按原意接收，仍须核对解码后的形参、输出通道和运行时引用。后续[工作簿和取格试验](limits.md)在这三处找到了不同反例。它们不能算入选址的 174 对，也不能被 174 对成功抵消。
+The address trial keeps the other text in the command. To prove the runner also receives what was meant, decoded formals, output channels and runtime references still need checking. Later [workbook and cell-read trials](limits.md) found different counterexamples in those three places. They do not enter the address-selection 174 pairs, and the 174 successes do not cancel them.
 
-## 7　怎样复算
+## 7　How to recompute
 
-在仓库根目录使用 Node.js 24。
+From the repository root, with Node.js 24:
 
 ```sh
 node practice/reproduce.mjs
 ```
 
-默认从分类计数重建 A、B 对照，用[同一技能检查器](../skills/parameter-binding/scripts/check-pairs.mjs)重算成对结果。这里不会调用 Hub。文件摘要、完整工作簿和原始会话没有随脱敏版分发。不能靠这份计数表独立证明工作簿生成过程。
+By default it rebuilds the A/B contrasts from classification counts and recomputes pair results with the [same skill checker](../skills/parameter-binding/scripts/check-pairs.mjs). It does not call Hub. File digests, full workbooks and raw sessions are not distributed with the deidentified release. This count table alone cannot prove the workbook generation process.
 
-另有 32 对新生成的小型例子。它们组合两种地址族、两种传输协议、四个端口和两种干扰方式，同时保留一个带前导零的字符串。该项直接调用编译器的纯函数，覆盖到参数生成。主线与实验版的普通声明各为 0/32，实验版的指定服务声明为 32/32。
+There are also 32 newly generated small pairs. They combine two address families, two transports, four ports and two interference modes, and keep one string with a leading zero. That item calls the compiler’s pure function and covers argument generation. Ordinary declarations are 0/32 on mainline and experiment; the experiment’s declared-service form is 32/32.
 
-仅在拥有并信任对应源码时运行下列可选检查。程序会加载你提供的本地模块。`basic` 测试原声明，`qualified` 要求模块支持新条件。旧版不提供这个能力。单独从本库下载文档不会修改编译器。
+Run the optional checks only when you own and trust the matching source. The program loads the local module you provide. `basic` tests the old declaration; `qualified` requires the module to support the new condition. Old versions do not offer that capability. Downloading this documentation alone does not change the compiler.
 
 ```sh
 node practice/reproduce.mjs basic "$LOWERING_MODULE"
 node practice/reproduce.mjs qualified "$LOWERING_MODULE"
 ```
 
-在 Circle Hub 源码中，模块路径是 `packs/workflow/case-compile/functions/generated/skills/command-tools/plan-lowering/index.ts`。旧版不支持时，不能把新字段静默忽略当成兼容。
+In Circle Hub source, the module path is `packs/workflow/case-compile/functions/generated/skills/command-tools/plan-lowering/index.ts`. When an old version lacks support, silently ignoring the new field must not be treated as compatibility.
 
-这次没有请求新模型，没有下发到设备，也没有新的业务通过率。下一项最有价值的测量，是让编写者从原始描述中自己决定是否填写服务条件。把故意提供错误条件的样本一起保留，检查评审者能否指出具体依据错在何处。
+This run requested no new model, dispatched nothing to a device, and reports no new business pass rate. The next measurement of most value is whether authors decide for themselves, from the source description, whether to fill a service condition. Keep samples that deliberately supply a wrong condition, and check whether reviewers can point to where the basis is wrong.

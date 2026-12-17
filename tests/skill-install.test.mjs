@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 // The README tells users to install skills/parameter-binding on its own. Copy only that directory
 // and the example inputs, so a script that reaches back into the repository fails here.
-const repository = new URL('..', import.meta.url).pathname;
+const repository = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 test('the installed skill runs both checkers without the rest of the repository', (t) => {
   const home = mkdtempSync(join(tmpdir(), 'skill-'));

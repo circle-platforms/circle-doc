@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "参数绑定研究、工程规范与 parameter-binding 技能",
+  "description": "Research, engineering guide and parameter-binding skill for fixed formats and parameter binding",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

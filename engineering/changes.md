@@ -1,195 +1,197 @@
-# 加了一个功能，工程里究竟要改哪儿？
+# After adding a feature, what actually changes in the project?
 
-[流程规范](README.md) · [字段和算法](records.md) · [中英文表达](writing.md) · [变更评审技能](../skills/parameter-binding/references/changes.md)
+English · [中文](changes.zh.md)
 
-设备新增了「查看连接池」功能。编写助手说不支持。你现在应该补手册、改 MCP、改 Python，还是换模型？
+[Flow overview](README.md) · [Structure and algorithms](records.md) · [English instructions and Chinese disclosure](writing.md) · [Change review skill](../skills/parameter-binding/references/changes.md)
 
-先找一条由产品负责人确认的正确调用，问三个具体问题。当前构建的资料里有没有它？编写者实际收到了什么？把正确参数直接交给现有执行器，它能按要求做完并给出可判断的结果吗？
+The device gained a “view connection pool” feature. The authoring assistant says it is unsupported. Should you update the handbook, change MCP, change Python, or switch models?
 
-三个问题往往就能排除大半改动。**从第一处失真的地方修起，再沿着消费这份数据的入口检查下去。**
+First find one correct call confirmed by the product owner, then ask three concrete questions. Is it in the materials for the current build? What did the author actually receive? If you hand the correct parameters straight to the existing executor, can it finish as required and return a result that can be judged?
 
-本文按[已核对的 Hub 主线快照](https://github.com/circle-platforms/circle-hub/tree/0dad6826784d13da219d1cfe444209e8b10e636f)说明当前文件和操作。标有「建议」和「本地候选」的能力需要单独核实，不能直接当线上接口使用。所有发布、重部署、资源变更和设备操作均需在相应授权下进行。
+Those three questions often rule out most of the change. **Repair the first place the data is distorted, then follow every entry that consumes that data.**
 
-## 1　接到需求先查这张表
+This page describes the current files and operations against the [verified Hub mainline snapshot](https://github.com/circle-platforms/circle-hub/tree/0dad6826784d13da219d1cfe444209e8b10e636f). Capabilities marked “proposal” or “local candidate” need separate verification and must not be treated as live interfaces. Every release, redeployment, resource change and device operation requires the matching authorization.
 
-|看到的现象|先取一份什么证据|优先修改|先不用动|
+## 1　Check this table when a request arrives
+
+|What you see|Evidence to collect first|Change first|Leave alone for now|
 |---|---|---|---|
-|新命令在新构建可用，锁定目录里没有|设备构建、厂家定义、该构建的命令目录|有权维护的原始定义、同步配置或产品包生产器|模型、Excel、通用 MCP|
-|知识里有，编写助手没看到|同一身份下的读取结果、简报与模型实际收到的消息|知识路径、版本选择、检索、截断或披露|模型权重、执行器|
-|助手看到了两个都合法的对象，却常把目的和来源选反|原句、两项依据、首答和已知正确计划|动作与使用点的关联、任务简报、角色指令和示例|新增工具、新服务|
-|手写正确计划也过不了校验|签名、校验位置、收到值与允许值|判断是签名有误、参数角色漏登，还是校验器错误|提高模型思考强度|
-|校验通过，Excel 里实际参数变了|计划、单元格、双方解码出的形参和值|表格写入、模板、读取器及版本兼容|知识库、模型|
-|两个读取器都能读，实际调用做不到|执行器方法、依赖、权限、调用回执|执行器实现、环境能力或授权登记|增加提示词补偿|
-|服务迁移后仍选旧主机|清单中的登记、绑定结果、请求目标|环境数据、清单生成器或选址算法中最早丢信息的一层|把新地址写进技能|
-|需要读取实时状态，现有入口拿不到|数据归属、已有 API、调用者权限、需要的时效|现有连接器或组件的只读查询，确有独立职责时再建组件|把当前值写成长期知识|
-|同一请求重部署后重复执行|原请求号、接收回执、任务状态和恢复日志|派发、幂等键和状态恢复|重新生成用例|
-|调用已完成，判据无法区分好坏|正确响应和错件在现有检查下的结果|补观察通道、比较能力或独立判据|提高重试次数|
+|The new command works on the new build, but is missing from the locked catalog|Device build, vendor definition, command catalog for that build|Authorized original definitions, sync configuration or product-pack producer|Model, Excel, common MCP|
+|Knowledge has it, but the authoring assistant did not see it|Read results under the same identity, the brief and the message the model actually received|Knowledge path, version selection, retrieval, truncation or disclosure|Model weights, executor|
+|The assistant saw two equally legal objects, yet often swaps purpose and source|Original wording, both bases, first answer and a known-correct plan|Links between actions and use sites, task brief, role instructions and examples|New tools, new services|
+|Even a handwritten correct plan fails validation|Signature, validation site, received values versus allowed values|Decide whether the signature is wrong, a parameter role was never registered, or the validator is wrong|Raise model reasoning strength|
+|Validation passes, yet the actual Excel parameters changed|Plan, cells, formals and values decoded on both sides|Workbook write path, template, reader and version compatibility|Knowledge base, model|
+|Both readers can read it, but the real call cannot run|Executor method, dependencies, permissions, call receipt|Executor implementation, environment capability or authorization registration|Add prompt compensation|
+|After a service move it still picks the old host|Registration in the inventory, binding result, request target|The earliest layer that drops information among environment data, inventory producer or address selection|Write the new address into a skill|
+|A live status must be read, and no existing entry can supply it|Data ownership, existing APIs, caller permissions, required freshness|Read-only query on an existing connector or component; add a component only when the duty is truly separate|Write the current value into long-lived knowledge|
+|The same request runs again after redeployment|Original request id, acceptance receipt, task state and recovery logs|Dispatch, idempotency keys and state recovery|Regenerate the case|
+|The call finished, but the criterion cannot tell good from bad|Results of a correct response and a wrong artifact under the existing checks|Add an observation channel, comparison capability or independent criterion|Raise retry counts|
 
-表里写的是优先级。一个需求可能同时涉及几层。例如增加取格功能既需要 Python 真的能取到一格，也需要编译器知道取哪一格、放在哪里、取不到时停止哪些动作。
+The table states priority. One request may touch several layers at once. Adding cell selection, for example, needs Python that can actually take one cell, and a compiler that knows which cell, where to put it, and which later actions to stop when selection fails.
 
-### 一项变更要分给谁
+### Who should own a change
 
-|材料或能力|合适的维护位置|一个容易做错的决定|
+|Material or capability|Natural maintenance place|An easy wrong decision|
 |---|---|---|
-|某构建开始支持的语法、参数范围、功能许可|版本化的产品定义、命令树与对应手册。结构和文字各有来源。|把厂商变更写成模型记忆，另一个版本也照着用。|
-|该版本的使用经验与已核实的限制|有来源、适用条件和修订的知识条目。没有证据的经验先留作假设。|用经验条目代替签名、权限或执行证明。|
-|此刻的设备占用、登记、许可和实际构建|授权服务的实时读取与本次快照。|把今天的状态长期写进知识库或提示词。|
-|一次任务中谁是目标、哪个值不能动|原始描述、任务简报、使用点和带依据的判断。|把某个案例的选择写成全局默认。|
-|怎样传入、执行、取回、清理|函数契约、编译器、Python 实现和执行端测试。|靠提示词提醒模型不要触发执行器的已知错误。|
-|多成员共享的查询、预约和幂等操作|受权限控制的连接器或 MCP 组件，保留调用与效果证据。|让每个客户端各自维护一份共享资源状态。|
+|Syntax, parameter ranges and feature licenses that a build begins to support|Versioned product definitions, command trees and the matching handbooks. Structure and prose each have their own source.|Treat a vendor change as model memory and reuse it on another version.|
+|Usage experience and verified limits for that version|Knowledge entries with source, applicability and revision. Experience without evidence stays a hypothesis first.|Replace signatures, permissions or execution proof with experience entries.|
+|Device occupancy, registration, licenses and the actual build right now|Live reads from the authorization service and this run’s snapshot.|Write today’s state into long-lived knowledge or prompts.|
+|Who is the target in one task, and which value must not move|Original description, task brief, use sites and judgments with evidence.|Turn one case’s choice into a global default.|
+|How to pass, execute, retrieve and clean up|Function contracts, compiler, Python implementation and executor-side tests.|Rely on prompts to remind the model not to hit known executor bugs.|
+|Shared queries, bookings and idempotent operations across members|Permission-controlled connectors or MCP components that keep call and effect evidence.|Let every client keep its own copy of shared resource state.|
 
-可以从一个问题开始分工。**去掉模型，给同一版本一份已经核实的正确计划，还会不会失败？** 对有外部效果的计划，先用原记录或合成回放回答。没有执行授权时不要为了做这个判断而发送请求。
+Start the split with one question. **Without the model, given the same version and a verified correct plan, does it still fail?** For plans with external effects, answer from original records or a synthetic replay first. Without execution authorization, do not send a request just to make that judgment.
 
-## 2　什么时候动 LLM
+## 2　When to touch the LLM
 
-把「改 LLM」拆开讨论。工程师可以先做下面四个对照。
+Split “change the LLM” into parts. Engineers can run the four contrasts below first.
 
-|对照|只改变什么|结果如何决定下一步|
+|Contrast|Change only this|How the result sets the next step|
 |---|---|---|
-|手工给出正确计划|把模型编写暂时换成已知正确的计划，其他条件不动|仍然失败就查工程链。手工计划本身也需要独立依据。|
-|给出缺失事实|仍用原模型和原指令，补入对应构建的已核资料|恢复正确时，先查为什么检索和简报漏了内容。不能把答案塞进去当作模型已理解。|
-|换一种任务表述|材料、候选、输出结构和模型都不动，只改一处指令或一个例子|在未见用例上反复减少同类错误，且没有增加误拒，再采用该表述。|
-|换模型或推理设置|固定输入字节、工具、预算和判分。每轮只换模型、思考强度或采样中的一项|在独立业务族上比较首次完整交付、关键错放、必要澄清、费用与时间。没有稳定收益就保留原配置。|
+|Hand in a correct plan|Temporarily replace model authoring with a known-correct plan; leave every other condition fixed|If it still fails, inspect the engineering chain. The handwritten plan itself needs an independent basis.|
+|Supply the missing fact|Keep the original model and instructions; add verified materials for the matching build|If correctness returns, first ask why retrieval and the brief omitted the content. Do not treat stuffing the answer in as proof that the model understood.|
+|Rephrase the task|Leave materials, candidates, output shape and model fixed; change only one instruction or one example|Adopt the wording only after it repeatedly cuts the same class of error on unseen cases and does not raise false refusals.|
+|Change the model or reasoning settings|Freeze input bytes, tools, budget and scoring. Change only one of model, reasoning strength or sampling per round|Compare first complete delivery, critical misplacement, necessary clarification, cost and time on independent business families. Keep the prior setup unless the gain is stable.|
 
-**改常驻提示词**适用于反复出现的职责错误。例如编写者不断把动作保留当成判据等价。**改按需简报**适用于某构建、某次环境或某个参数上的事实。例如这一次只有一个文件端点符合条件。**改工具说明**适用于材料已经存在，但编写者总选错读取入口或混淆参数。**换模型**要等前三项和程序链都经过对照。微调还需要可授权使用的标注、留出集、稳定任务分布和回退方案。
+**Change a standing prompt** when the same duty error recurs—for example, the author keeps treating action retention as criterion equivalence. **Change an on-demand brief** for facts about one build, one environment or one parameter—for example, only one file endpoint qualifies this time. **Change a tool description** when the material already exists but the author keeps picking the wrong read entry or confusing parameters. **Switch models** only after the first three and the program chain have been contrasted. Fine-tuning further needs authorized labels, a held-out set, a stable task distribution and a rollback plan.
 
-没有任何模型能够从只剩同一个旧地址的记录中，保证猜对两个互斥的用户意图。此时补充能区分它们的证据，或者保留待确认项。Hub 校验和记录结果，模型调用留在客户端。独立评审不能用生成者自己的解释替代正确答案。
+No model can reliably guess which of two mutually exclusive user intents is right when the only remaining records share one old address. Add evidence that distinguishes them, or keep the item pending confirmation. Hub validates and records results; the model call stays in the client. Independent review must not replace the correct answer with the producer’s own explanation.
 
-## 3　设备增加功能模块
+## 3　The device gains a feature module
 
-以「查看连接池」为例。下列功能名称为合成示例。
+Take “view connection pool” as the example. The feature names below are synthetic.
 
-### 3.1　设备已有新命令，旧执行方式够用
+### 3.1　The device already has the new command, and the old execution path is enough
 
-1. 从产品发布资料取得适用构建、许可、命令签名、参数范围、访问级别、输出示例。若会改变配置，还要取得前置条件、逆操作和清理依据。
-2. 对照构建选用的原始 XML 或产品声明、生产后的命令目录、手册与实际简报。定义本身缺失就补定义。定义存在而导入漏掉则查生产器。目录已收录但当前账号不可见则先查访问权限。
-3. 在新构建验证命令出现、参数边界和合法反例，在旧构建验证没有提前开放。把同名重载、错误方向、缺必填项和应保留的非法输入都做成对照。
-4. 如果现有的设备命令方法已经能表达、执行并观察结果，就沿用它。不需要为每个新命令增加一个 Excel 函数，也不需要给 Hub 增加一个 MCP 工具。
+1. From product release materials, obtain the applicable build, license, command signature, parameter ranges, access level and output examples. If configuration can change, also obtain preconditions, the inverse operation and cleanup basis.
+2. Compare the raw XML or product declaration chosen for the build, the produced command catalog, the handbook and the actual brief. If the definition itself is missing, add the definition. If the definition exists but import dropped it, inspect the producer. If the catalog already includes it but the current account cannot see it, check access rights first.
+3. On the new build, verify that the command appears, parameter bounds hold and legal counterexamples behave; on the old build, verify it is not opened early. Build contrasts for same-name overloads, wrong direction, missing required fields and illegal input that must still be rejected.
+4. If the existing device-command method can already express, execute and observe the result, keep using it. Do not add one Excel function per new command, and do not add one MCP tool to Hub for each.
 
-**文件入口**　 以 [FAMX 产品包](https://github.com/circle-platforms/circle-hub/tree/0dad6826784d13da219d1cfe444209e8b10e636f/packs/product/famx)为例，先看 `product.json` 和 `functions/sync.ts` 的来源，再查 `functions/command-tree.ts`、`commands.ts`、`manual.ts` 和 `producers.ts` 的产物。其他产品从各自产品包进入。新增语法构造无法被所有产品共用的解析器表达时，才考虑修改 `packs/skill/command-tools/functions/modules/command-check/`。产品特有词义留在产品声明里。
+**File entry points.** Using the [FAMX product pack](https://github.com/circle-platforms/circle-hub/tree/0dad6826784d13da219d1cfe444209e8b10e636f/packs/product/famx) as an example, start from the sources of `product.json` and `functions/sync.ts`, then inspect the products of `functions/command-tree.ts`, `commands.ts`, `manual.ts` and `producers.ts`. Other products enter through their own product packs. Only when a new syntactic construction cannot be expressed by the shared parser across products should you consider changing `packs/skill/command-tools/functions/modules/command-check/`. Product-specific senses stay in the product declaration.
 
-**知识更新的边界。** 手册解释和版本适用条件可以用知识资料表达。结构化命令签名、权限、效果与值域由各自权威声明提供。知识回注需要锁定根、逐字依据和可读来源。回注记录本身不会修改原件或替执行器增加能力。
+**Bounds on knowledge updates.** Handbook explanations and version applicability can be expressed as knowledge materials. Structured command signatures, permissions, effects and value domains come from their authoritative declarations. Knowledge reinjection needs a locked root, verbatim basis and a readable source. Reinjection records themselves do not rewrite originals or add capability to the executor.
 
-### 3.2　功能需要先读取运行中生成的编号
+### 3.2　The feature must first read an identifier produced at runtime
 
-例如「找出符合条件的连接池，读取其中一项编号，再检查详情」。先查已登记的捕获、取格、寄存器和传值能力。若这些能力够用，只需编排现有动作。模型可以提出选行条件，不能在编译时把上一轮的编号填进去。
+For example: “find a matching connection pool, read one identifier from it, then inspect details.” First check registered capture, cell-selection, register and value-passing capabilities. If those suffice, only orchestrate existing actions. The model may propose row-selection conditions; it must not fill in the previous round’s identifier at compile time.
 
-若执行器只能返回整段文字，必须先决定它怎样取得可靠字段。固定表格按明确列、分隔符和选行条件处理。输出没有稳定结构时，先取得可信的结构化来源。不要为了让样例通过就选第一行。测试零行、两行、前导零、合法值等于失败标记和两次创建编号相同。取格失败时，只能按依赖和既有策略决定哪些步骤停止。
+If the executor can only return a whole text block, first decide how it will obtain reliable fields. Fixed tables use explicit columns, separators and row-selection conditions. When output has no stable structure, obtain a trustworthy structured source first. Do not pick the first row just to make a sample pass. Test zero rows, two rows, leading zeros, a legal value equal to the failure marker, and two consecutive identical identifiers. When cell selection fails, only the dependency graph and existing policy may decide which steps stop.
 
 **用户披露**　「当前构建已收录查看连接池的命令。执行器只能返回整张表，尚不能按用例要求取出唯一编号。」
 
 **模型输入**　`Use the selected build's command signature. Read the pool ID from the preceding observation. If the selection is not unique, report the missing discriminator. Do not reuse an ID from a previous run.`
 
-## 4　Excel 增加对象、动作或参数
+## 4　Excel gains an object, action or parameter
 
-先分清变化落在 E 列对象、F 列方法、G 列参数、H 列保存位置、I 列输入或检查次数中的哪一处。E 和 F 组成一次方法选择。H、I 的含义还取决于动作类型，不能统一当成普通形参。
+First locate whether the change lands in column E (object), F (method), G (parameters), H (save location), I (input) or check counts. E and F together make one method selection. The meanings of H and I also depend on the action type and must not be treated uniformly as ordinary formals.
 
-|具体变化|需要改的地方|完成条件|
+|Concrete change|What must change|Done when|
 |---|---|---|
-|同类设备再增加一个实例|环境设备清单、预订范围和实例映射。现有对象工厂能产生该实例时沿用它。|工作簿 E 列实际落在新实例上，旧实例仍能选，换顺序不串台。|
-|增加一种新对象|执行器对象创建、注册、依赖和许可，导出方法契约，再核对运行环境配置里的实例与容量。|对象存在、已授权、已开放、可实例化分别有证据。空环境与超容量均有明确结果。|
-|旧方法增加可选参数|Python 签名和默认行为、参数类型与角色、环境可传范围、G 编解码、IDE 展示。若只是漏登已有合法可选项，先补声明。|省略、空值、显式默认、非默认、非法值均有对照。不能为省一个参数丢掉原有选项。|
-|增加普通 F 方法|执行器已经实现时确认登记和开放。尚无实现时先开发 Python 方法或脚本，定义签名、输入来源、输出、失败与副作用。|模型能发现它，计划能表示它，真实读取器绑定到预期形参，结果能被独立判断。|
-|增加比较、取格、恢复等新动作语义|若旧方法可表达则组合。若需要新的跨步关系，联改动作结构、编译、回读、执行器和结果检查。|原件必须过，改错前序引用、方向、实际返回、次数或清理目标后必须能识别。|
-|准备增加 Excel 列|先证明现有列无法准确传值。确需新增时，模板、格式版本、写入、读取、执行器、兼容检查和导出一同设计。|旧版本能明确识别不兼容。不能让旧读取器悄悄忽略新列。|
+|Add another instance of the same device kind|Environment device inventory, booking scope and instance mapping. Reuse the existing object factory when it can produce the instance.|The workbook’s E column actually lands on the new instance; old instances remain selectable; reordering does not cross wires.|
+|Add a new object kind|Executor object creation, registration, dependencies and licenses; export the method contract; then verify instances and capacity in the runtime environment configuration.|Existence, authorization, enablement and instantiability each have evidence. Empty environments and over-capacity each have a clear result.|
+|Add an optional parameter to an old method|Python signature and default behavior, parameter types and roles, environment-passable range, G encode/decode, IDE display. If a legal optional was only never registered, add the declaration first.|Omission, null, explicit default, non-default and illegal values each have contrasts. Do not drop existing options to save one parameter.|
+|Add an ordinary F method|If the executor already implements it, confirm registration and enablement. If not, develop the Python method or script first, defining signature, input sources, output, failure and side effects.|The model can discover it, a plan can represent it, the real reader binds the expected formals, and the result can be judged independently.|
+|Add new action semantics such as compare, cell selection or restore|Compose with old methods when they can express it. When a new cross-step relation is required, jointly change action structure, compile, read-back, executor and result checks.|Intact originals must pass; wrong prior references, direction, actual returns, counts or cleanup targets must be detectable.|
+|Prepare to add an Excel column|First prove existing columns cannot pass the value accurately. When a new column is truly required, design the template, format version, write path, read path, executor, compatibility checks and export together.|Old versions must clearly recognize incompatibility. An old reader must not silently ignore the new column.|
 
-**按这个顺序查文件**　 Python 入口与实际方法在交付的验证程序及其框架中。先核对真实安装版本和来源摘要，不要从同名源码目录猜。检查本次绑定的 `runtime-contract@2`、`runtime-profile@1` 和 `test-bed-manifest@1`，再进入以下模块。
+**Inspect files in this order.** Python entry points and real methods live in the delivered verification program and its framework. First verify the real installed version and source digest; do not guess from a same-named source tree. Check the bound `runtime-contract@2`, `runtime-profile@1` and `test-bed-manifest@1` for this run, then enter the modules below.
 
-|要核对的行为|当前入口|
+|Behavior to verify|Current entry|
 |---|---|
-|执行器是否声明、认证并开放|[契约解析](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/packs/workflow/case-compile/functions/runtime-contract.ts)与同目录的 `profile.ts`、`typed-contract.ts`、`typed-authority.ts`|
-|计划怎样表示并绑定实参|`packs/workflow/case-compile/functions/` 下的 `slots.ts`、`binding.ts`、`blocks.ts`、`block-runtime.ts`、`cell-selection.ts`|
-|G 列编解码与模板|[工作簿写入技能](https://github.com/circle-platforms/circle-hub/tree/0dad6826784d13da219d1cfe444209e8b10e636f/packs/skill/runner-workbook/functions/modules/workbook-writer)中的 `g-syntax.ts`、`workbook-rows.ts`、`workbook-template.ts`。嵌入副本从源生成。|
-|生成与独立回读|`case-compile/functions/generate.ts`、`workbook.ts`，以及实际 Python 读取与调用入口|
-|编写者到底看到什么|`case-compile/tools/contract-lookup.ts`、`task-brief.ts`、`check-plan.ts`，再核对客户端实际发送的工具结果|
+|Whether the executor declares, authenticates and enables|[Contract parsing](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/packs/workflow/case-compile/functions/runtime-contract.ts) and, in the same directory, `profile.ts`, `typed-contract.ts`, `typed-authority.ts`|
+|How a plan represents and binds actual arguments|`slots.ts`, `binding.ts`, `blocks.ts`, `block-runtime.ts`, `cell-selection.ts` under `packs/workflow/case-compile/functions/`|
+|G-column encode/decode and templates|`g-syntax.ts`, `workbook-rows.ts`, `workbook-template.ts` in the [workbook writer skill](https://github.com/circle-platforms/circle-hub/tree/0dad6826784d13da219d1cfe444209e8b10e636f/packs/skill/runner-workbook/functions/modules/workbook-writer). Embedded copies are generated from the source.|
+|Generation and independent read-back|`case-compile/functions/generate.ts`, `workbook.ts`, plus the actual Python read and call entry|
+|What the author actually saw|`case-compile/tools/contract-lookup.ts`, `task-brief.ts`, `check-plan.ts`, then the tool results the client actually sent|
 
-发布执行器时分别核对程序文件摘要和可调用接口身份。修复内部实现也会改变程序字节，即便公开接口没有变。旧工作簿能否重用，以对应版本的兼容规则和实际回读为准。运行器负责注入的前序结果、凭据和明确禁止传入的选项，不能因为 Python 签名中出现了它们就交给模型填写。
+When releasing an executor, verify the program-file digest and the callable interface identity separately. Fixing an internal implementation also changes program bytes even when the public interface did not. Whether old workbooks can be reused follows that version’s compatibility rules and actual read-back. The runner injects prior results, credentials and options that are explicitly forbidden to pass in; those must not be handed to the model just because they appear in the Python signature.
 
 **用户披露**　「新方法已登记，但这次预订的环境还没有开放它。当前脚本不能调用该方法。」
 
 **模型输入**　`Use only methods enabled for this booking. Bind the selected method's arguments by role. Leave executor-supplied and prohibited fields unset. Compare the decoded arguments with the original request.`
 
-## 5　自动化环境更新了服务
+## 5　The automation environment updated a service
 
-文件服务从 A 搬到 B，A 仍然能访问。若编译器仍选 A，先沿着「实际登记 → 预订绑定的清单 → 编写者看到的事实 → 工作簿参数 → 接收端」查一次。下面两条路径需要分开。
+The file service moved from A to B; A remains reachable. If the compiler still picks A, walk once along “actual registration → inventory bound to the booking → facts the author saw → workbook parameters → receiver.” Keep the two paths below separate.
 
-### 5.1　清单已经能表达这项服务
+### 5.1　The inventory can already express this service
 
-核对服务所属设备、地址、协议、端口、有效范围以及设备实际提供服务的证据。按环境维护流程更新登记，重新读取供新运行使用的修订。若使用者只要求设备上任一合格接口，不要加上必须跟随特定服务的限制。
+Verify the service’s owning device, address, protocol, port, validity scope and evidence that the device actually provides the service. Update the registration through the environment maintenance flow, then re-read the revision that new runs will use. If the user only needs any qualified interface on the device, do not add a restriction that it must follow a specific service.
 
-**本地候选才有的能力**　 [选址试验](../practice/README.md)允许明确指定后端的 `service` 条件。公开基线不支持这项选择。即使清单中有服务，也要核对实际使用的编写工具是否读取该条件。不能把候选字段直接交给旧版本。
+**Capability that exists only as a local candidate.** The [address selection study](../practice/README.md) allows an explicit backend `service` condition. The public baseline does not support that choice. Even when the inventory has the service, verify whether the authoring tool actually in use reads that condition. Do not hand candidate fields straight to an old version.
 
-### 5.2　登记入口没有保存服务
+### 5.2　The registration entry does not store the service
 
-当前快照的[成员环境登记结构](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/packs/system/automation-platform/types.ts#L27-L36)与[清单生成器](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/packs/system/automation-platform/inventory-document.ts#L46-L63)是一条具体路径。生成器在这里写入 `services: []`。另一条来源可能直接提供有服务登记的清单。两者不能混用。
+In the current snapshot, the [member environment registration shape](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/packs/system/automation-platform/types.ts#L27-L36) and the [inventory producer](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/packs/system/automation-platform/inventory-document.ts#L46-L63) form one concrete path. The producer writes `services: []` here. Another source may supply an inventory that already has service registrations. The two must not be mixed.
 
-如果用户需要在成员环境里登记服务，建议按下列顺序扩展。
+If members need to register services in the member environment, extend in the following order.
 
-1. 环境组件明确谁能声明服务、谁能读，定义设备、传输协议、端口、地址及修订。地址必须符合来源契约，不能靠显示名猜身份。
-2. 同步检查组件的登记输入、读回、存储和清单生成。优先查 `packs/system/automation-platform/` 下的 `types.ts`、`store.ts`、`mcp-server.ts`、`inventory-document.ts` 和 `environment-documents.ts`。只有确实缺少入口的部分才动。
-3. 查 `hub/server/assemble/environments.ts` 怎样发布清单，以及 `hub/dispatch/environment-binding.ts`、`executors.ts` 怎样绑定到预订。用成员实际身份回读本次清单，核对其他成员的不可见范围。
-4. 查 `case-compile/functions/manifest.ts`、`bed.ts` 和 `packs/skill/command-tools/functions/modules/plan-lowering/index.ts`。如果最后一次选址已经丢掉协议和端口，补数据仍然不够。
-5. 只有在获准独立运行后，才用接收记录确认请求到了 B。请求正文仍是 A 时，要验证它没有被误换。分别测试未登记、多个不同地址、重复登记、互换端口、互换协议和调整列表顺序。
+1. The environment component must state who may declare a service and who may read it, and define device, transport protocol, port, address and revision. Addresses must match the source contract; identity must not be guessed from a display name.
+2. Synchronously check the component’s registration input, read-back, storage and inventory production. Prefer `types.ts`, `store.ts`, `mcp-server.ts`, `inventory-document.ts` and `environment-documents.ts` under `packs/system/automation-platform/`. Change only the parts that truly lack an entry.
+3. Check how `hub/server/assemble/environments.ts` publishes the inventory, and how `hub/dispatch/environment-binding.ts` and `executors.ts` bind it to a booking. Re-read this inventory under the member’s real identity, and verify other members’ invisible scopes.
+4. Check `case-compile/functions/manifest.ts`, `bed.ts` and `packs/skill/command-tools/functions/modules/plan-lowering/index.ts`. If the last address-selection step already dropped protocol and port, adding data alone is not enough.
+5. Only after independent operation is authorized, use receive records to confirm the request reached B. When the request body is still A, verify it was not swapped by mistake. Separately test unregistered, multiple distinct addresses, duplicate registrations, swapped ports, swapped protocols and list reordering.
 
-登记缺失不能证明服务不存在。若原规则允许沿用作者地址并披露，就照原规则处理。若任务明确要求唯一登记，则保留未能确定的使用点。应在来源处修订，不能直接修改已冻结的运行文件。
+A missing registration does not prove the service does not exist. If the original rule allows reusing the author’s address with disclosure, follow that rule. If the task requires a unique registration, keep the use site unresolved. Revise at the source; do not edit frozen run files directly.
 
 **用户披露**　「这次预订的清单里有两张服务器接口，没有文件服务的登记。尚不能确认下载请求应发到哪张接口。」
 
 **模型输入**　`A server interface alone does not establish a service endpoint. Use the registration bound to this run. Preserve literal data even when its spelling matches the old host.`
 
-## 6　Hub 或 MCP 服务重新部署
+## 6　Hub or an MCP service is redeployed
 
-先分清换了什么。部署完成、服务可发现、成员可用、已启动任务可继续，是四项不同的检查。
+First separate what changed. Deployment finished, the service is discoverable, members can use it, and started tasks can continue are four different checks.
 
-|变化|实际需要处理|验证和回退|
+|Change|What must actually be handled|Verification and rollback|
 |---|---|---|
-|相同版本重启，地址和权限不变|核对进程身份、健康状态、工作流版本、存储和未结束任务。无需为重启修改提示。|按原请求查询已发生的效果。缺回执时不能直接再派发。|
-|地址、证书、身份或访问范围变化|修改有权维护的连接配置、信任或授权绑定。核对客户端是否仍缓存旧连接。|用实际成员身份检查发现和只读调用，另测未授权身份。恢复旧的有效配置时不得扩大权限。|
-|工具名称不变，参数或返回语义变化|逐个查调用方、结构校验、文字消费者和重试规则。老消费者不能正确理解时，先设计兼容及版本切换。|旧客户端读新结果、新客户端读旧结果分别测试。必要时保持旧入口直至旧任务结束。|
-|工作流或技能内容更新|按包升级，核对实际安装版本、本地工具摘要、嵌入副本以及新旧运行使用的版本。|已锁定运行按原修订处理。修复已发布包时用新版本，不能覆盖旧内容。|
-|产品包或知识更新|核对产品、构建、知识路径、引用和新运行的实际输入。发布包后是否需同步取决于来源或生产器是否改变。|只影响无关目录时不要自行清空全部缓存。相关条目发生变化时检查实际输入比较结果。|
-|外部系统或执行程序更新|查连接器资源绑定、执行程序文件、接口标识、注册、预订和回传读取权限。|新版服务能访问，不代表旧工作簿兼容。实际读取器必须能正确绑定旧调用，否则保留旧程序或按新版本重编。|
+|Same version restart; address and permissions unchanged|Verify process identity, health, workflow version, storage and unfinished tasks. Do not change prompts for a restart.|Query effects that already happened for the original request. Without a receipt, do not redispatch.|
+|Address, certificates, identity or access scope changed|Change authorized connection configuration, trust or authorization bindings. Check whether clients still cache the old connection.|Check discovery and read-only calls under a real member identity; also test unauthorized identities. Restoring a prior valid configuration must not widen permissions.|
+|Tool name unchanged; parameter or return semantics changed|Inspect callers, structural validation, text consumers and retry rules one by one. When old consumers cannot understand correctly, design compatibility and version switching first.|Test old clients reading new results and new clients reading old results separately. Keep the old entry until old tasks finish when needed.|
+|Workflow or skill content updated|Upgrade by pack; verify the installed version, local tool digests, embedded copies and the versions used by old and new runs.|Locked runs keep the original revision. Fixes to published packs use a new version; do not overwrite old content.|
+|Product pack or knowledge updated|Verify product, build, knowledge path, citations and the actual input of new runs. Whether a pack release needs a sync depends on whether the source or producer changed.|Do not clear every cache on your own when only unrelated catalogs are affected. When related entries change, check actual input comparison results.|
+|External system or execution program updated|Check connector resource bindings, execution program files, interface identifiers, registration, booking and read-back permissions.|That a new service is reachable does not mean old workbooks are compatible. The real reader must bind old calls correctly; otherwise keep the old program or recompile for the new version.|
 
-当前工作流在同目录重新启动时会[比较输入](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/hub/runs/engine/inputs-now.ts)。**已启动的运行**和**在旧工作目录重新启动一次编译**是两件事。新旧输入改变时，检查是否已收起旧工作并开新运行，保留旧交付和实际效果。不能把目录里仍有 Excel 当作本次运行已经完成。
+When a current workflow restarts in the same directory, it [compares inputs](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/hub/runs/engine/inputs-now.ts). **A started run** and **restarting one compile in an old working directory** are two different things. When old and new inputs differ, check whether the old work was closed and a new run opened, and preserve old deliveries and actual effects. Do not treat an Excel file still in the directory as proof that this run finished.
 
-### MCP 放在哪里
+### Where MCP lives
 
-通用主端点 `/mcp` 有六项工具。给某产品增加一条命令，不需要给主端点再加一项工具。通用接口确实要变时，先查 `contracts/src/tools.ts`、相关所有者契约和调用方，再由生成器更新产物。
+The common main endpoint `/mcp` has six tools. Adding one command for a product does not require adding another tool on the main endpoint. When a common interface truly must change, inspect `contracts/src/tools.ts`, the related owner contracts and callers first, then let the generator update products.
 
-若现有环境组件能承担查询或登记，就改它自己的工具与权限。具有独立的状态、访问边界、外部副作用或发布生命周期时，再评估新组件。例如跨任务分配并回收共享资源，需要所有权、并发、超时和恢复。单纯把一行文字按已声明的分隔符拆开，用已有纯函数就够了。
+If an existing environment component can own the query or registration, change that component’s own tools and permissions. Evaluate a new component only when it has independent state, access boundaries, external side effects or a release lifecycle. For example, allocating and reclaiming shared resources across tasks needs ownership, concurrency, timeouts and recovery. Splitting one line of text on a declared separator is enough for an existing pure function.
 
-托管组件在 `/components/<id>/mcp` 提供自己的能力。查看[组件装配](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/hub/server/assemble/components.ts)、发现、授权、状态保存和审计。需要设备驱动、特定 Python 依赖或跳板机网络权限的代码留在执行端，不能把依赖塞进通用 Hub。
+Hosted components expose their own capabilities at `/components/<id>/mcp`. Inspect [component assembly](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/hub/server/assemble/components.ts), discovery, authorization, state persistence and audit. Code that needs a device driver, specific Python dependencies or jump-host network rights stays on the execution side; do not push those dependencies into the common Hub.
 
-### 发布前后要核对的几个位置
+### Places to verify before and after a release
 
-|内容|维护入口|常见遗漏|
+|Content|Maintenance entry|Common miss|
 |---|---|---|
-|重组和编写角色|`packs/workflow/case-compile/functions/subagent-roles.ts`、`tools/task-brief.ts`、`functions/authoring-brief.ts`|只改生成的 `agents/*.md`，或只改模板却没核对最终消息。|
-|内嵌技能|先改技能源模块与包版本，查所有消费者的 `embeds`，同步生成与清单。|只更新站点技能，工作流仍携带旧副本。|
-|编译包|`case-compile/pack-files.ts` 管版本，`tables/plan-ir-notes.json` 与对应结构提供字段说明。|手改 `pack.json` 或派生文档，下一次生成又被覆盖。|
-|系统连接器|系统包与已有资源绑定|只发布了系统包，资源还指向旧版。|
-|执行程序|真实程序仓库、安装包、`kit.json`、执行器登记与依赖，Hub 的分发入口在 `hub/server/assemble/program-kits.ts`。|只改本机镜像，没有证明环境安装和加载了哪一版。|
-|知识来源|产品包的来源、生产器、构建选取与知识树|只改说明文字，没有核对新运行能读到的结构与引文。|
+|Recompose and authoring roles|`packs/workflow/case-compile/functions/subagent-roles.ts`, `tools/task-brief.ts`, `functions/authoring-brief.ts`|Only edit generated `agents/*.md`, or only edit a template without checking the final message.|
+|Embedded skills|Change the skill source module and pack version first; check every consumer’s `embeds`; sync generation and manifests.|Only update the site skill while the workflow still carries an old copy.|
+|Compile pack|`case-compile/pack-files.ts` owns the version; `tables/plan-ir-notes.json` and the matching structures provide field notes.|Hand-edit `pack.json` or derived docs that the next generation overwrites.|
+|System connectors|System packs and existing resource bindings|The system pack was released, but resources still point at the old version.|
+|Execution programs|Real program repository, install package, `kit.json`, executor registration and dependencies; Hub’s distribution entry is `hub/server/assemble/program-kits.ts`.|Only change a local image without proving which version the environment installed and loaded.|
+|Knowledge sources|Product-pack sources, producers, build selection and knowledge tree|Only change prose without verifying the structure and citations a new run can read.|
 
-具体操作以[改包指南](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/docs/edit-pack.md)、[版本兼容说明](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/docs/compatibility.md)和[托管组件说明](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/docs/components/09-hosted-components-and-records.md)为准。本指南不执行这些操作。
+Concrete operations follow the [pack edit guide](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/docs/edit-pack.md), [compatibility notes](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/docs/compatibility.md) and [hosted component notes](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/docs/components/09-hosted-components-and-records.md). This guide does not perform those operations.
 
 **用户披露**　「服务已经恢复。上一轮有一份请求已受理，尚未取得结果。本轮没有重复发送。」
 
 **模型输入**　`Read the receipt for the original request before retrying. A restarted service does not establish that the earlier request had no effect. Keep the original run and artifact references separate from the new attempt.`
 
-### 变更通过评审以后，按什么顺序生效
+### After a change passes review, in what order does it take effect
 
-以下只描述顺序。当前评审不发布任务包，不同步线上知识，也不重启服务。
+The following describes order only. The current review does not publish task packs, sync live knowledge or restart services.
 
-1. **锁住旧行为。** 记录旧构建、接口、包、执行器和知识修订，以及一份正确样例、一份应该被拒的错件。给未完成任务保留原请求与回执。
-2. **先准备接收方。** 需要新方法时，先让执行端具备能力并能证明版本。需要新字段时，先让所有必经读取方识别它。遇到无法共存的契约版本，隔离新旧运行，明确切换时点。
-3. **再允许生成。** 更新已批准的登记、能力声明、环境配置和使用它们的包。重新生成内嵌模块，核对安装摘要。只在新运行能够消费新形状时，才向模型披露新选项。
-4. **从真实读者回读。** 用新运行检查实际锁定的输入。再用旧任务检查原回执和恢复路径。客户端能发现工具只证明可发现，还需核对结果内容和允许的操作。
-5. **未达标就停止扩大范围。** 撤销新能力的可见范围，按批准的版本恢复路径处理。已发布的包不能用同名版本覆盖。已发生的动作按原凭据核对，不能通过回退服务消除。
+1. **Lock the old behavior.** Record the old build, interface, packs, executor and knowledge revisions, plus one correct sample and one wrong artifact that must be rejected. Keep original requests and receipts for unfinished work.
+2. **Prepare the consumer first.** When a new method is required, make the execution side capable and prove the version first. When a new field is required, make every required reader recognize it first. For incompatible contract versions, isolate old and new runs and name the switch point.
+3. **Then allow generation.** Update approved registrations, capability declarations, environment configuration and packs that use them. Regenerate embedded modules and verify install digests. Disclose new options to the model only when new runs can consume the new shape.
+4. **Read back from real readers.** With a new run, check the inputs actually locked. With an old task, check the original receipt and recovery path. That a client can discover a tool proves discoverability only; still verify result content and allowed operations.
+5. **Stop widening scope when criteria are unmet.** Withdraw visibility of the new capability and follow the approved version recovery path. Published packs must not be overwritten under the same version name. Actions that already happened are checked against their original credentials; rolling back a service cannot erase them.
 
-## 7　给模型披露到什么程度
+## 7　How much to disclose to the model
 
-一条常驻指令只写跨任务的判断规则。某次环境的端口、当前候选、版本差异和失败证据随任务提供。完整手册按需读取。权限和拒绝条件由程序执行。把下列内容放入已有的任务简报和引用字段，无需增加一套传输格式。
+A standing instruction states only cross-task judgment rules. Ports for one environment, current candidates, version differences and failure evidence arrive with the task. Full handbooks are read on demand. Permissions and refusal conditions are enforced by the program. Put the following into existing task briefs and citation fields; do not add another transport format.
 
 ```text
 Task: [one decision and its scope]
@@ -201,105 +203,105 @@ Output: [existing schema and the evidence required for this choice]
 Stop when: [missing observation, explicit refusal or authorization boundary]
 ```
 
-程序已确定协议时，可以写 `The selected method fixes the transport. Choose only the service role supported by the source.` 如果程序没有这个保证，就删掉第一句。实际给模型看哪些字段，必须从宿主发出的消息核对。
+When the program has already fixed the protocol, you may write `The selected method fixes the transport. Choose only the service role supported by the source.` If the program does not guarantee that, delete the first sentence. Which fields the model actually sees must be verified from the message the host sent.
 
-成员只需要知道当前结果、受影响范围和确实需要他决定的事项。不要转发完整模型提示、密钥、受限对象身份、内部路径或无权查看的候选。状态改变才改变用词。能读到手册、允许调用、已受理、已发送、收到响应和正式通过分别说清楚。
+Members need only the current result, the affected scope and the decisions that truly require them. Do not forward full model prompts, secrets, restricted object identities, internal paths or candidates they are not allowed to see. Wording changes only when state changes. Being able to read a handbook, being allowed to call, accepted, sent, response received and formally passed are said separately.
 
-## 8　每次需求评审交这一张表
+## 8　Hand in this table for every requirement review
 
-下面填写的是一次假设的文件服务迁移，供团队直接改写。将建议、新版本已具备的能力和实际执行结果分开。没有回执的格子写「待验证」。
+The rows below fill a hypothetical file-service move for the team to rewrite. Keep proposals, capabilities already present in a new version and actual execution results apart. Write “pending verification” in cells without a receipt.
 
-|评审项|示例|
+|Review item|Example|
 |---|---|
-|用户要保持什么|下载请求跟随文件服务。查询值和正文逐字保留。|
-|第一个缺失的事实|成员登记能记录接口，生成的清单没有保存服务关系。|
-|这次改什么|若确认走这条入口，改环境组件的登记与清单生成，核对工作流是否消费服务条件。|
-|这次不动什么|文件操作本身、原始正文、主 MCP 工具集合、模型和比较方式。|
-|模型要知道什么|本次可读的端点、选择依据、仍缺的区分条件。没有端点时不能说服务不可用。|
-|正例与反例|搬迁、两端口互换、两个候选、未登记、只改正文、同角色改名。|
-|执行前提|隔离环境、范围、权限、运行身份、接收端和回退条件均已核实。|
-|验收与回退|逐项核对清单、实参、接收端和正文。若旧工作簿不兼容，停止扩大范围，保留旧运行并按批准方案回退。|
-|当前结论|设计评审完成。部署、执行、接收与正式判定均待验证。|
+|What the user must preserve|Download requests follow the file service. Query values and body stay literal.|
+|The first missing fact|Member registration can record interfaces; the produced inventory does not store service relations.|
+|What changes this time|If this entry is confirmed, change the environment component’s registration and inventory production, and verify whether the workflow consumes the service condition.|
+|What stays unchanged this time|The file operation itself, the original body, the main MCP tool set, the model and the comparison method.|
+|What the model must know|Readable endpoints for this run, the selection basis and any still-missing discriminator. Without an endpoint, do not say the service is unavailable.|
+|Positive and negative cases|Move, two ports swapped, two candidates, unregistered, body-only edit, same role renamed.|
+|Execution premises|Isolation environment, scope, permissions, run identity, receiver and rollback conditions are all verified.|
+|Acceptance and rollback|Check inventory, arguments, receiver and body item by item. If old workbooks are incompatible, stop widening scope, keep old runs and roll back per the approved plan.|
+|Current conclusion|Design review complete. Deployment, execution, receive and formal judgment remain pending verification.|
 
-改动涉及几层，就为每一层指定负责者和回读证据。编写者负责原意和引用，产品维护者负责声明，环境维护者负责登记，执行器维护者负责实参和效果，服务维护者负责访问与回执，独立验收者负责最终核对。一人可以承担多项工作，但不能从同一份候选输出同时推出正确答案和验证结果。
+When a change touches several layers, name an owner and a read-back evidence path for each. The author owns original intent and citations; the product maintainer owns declarations; the environment maintainer owns registration; the executor maintainer owns arguments and effects; the service maintainer owns access and receipts; the independent accepter owns final verification. One person may hold several roles, but must not derive both the correct answer and the verification result from the same candidate output.
 
-## 9　四项变更一起发生，哪些信息可以晚点读
+## 9　Four changes arrive together: which information can be read later
 
-假设设备新加了一项查询，Excel 执行器需要从结果里取一格。文件服务可能已搬家，Hub 重启前也可能已经接收过同一请求。评审会上有人提议，十几条记录都指向同一个地址，能否把服务位置从输入里删掉？
+Suppose the device added a new query, the Excel executor must take one cell from the result, the file service may already have moved, and Hub may already have accepted the same request before a restart. In review someone asks: a dozen records all point at the same address—can the service location be dropped from the input?
 
-把这次决定限定为「下一步应该做什么」。下面这张表是**合成规格**，各组合等权。重启前已受理的请求必须先查原回执。新请求先检查设备，再检查执行器。两者都可用时，才需要知道当前目标。
+Limit this decision to “what should happen next.” The table below is a **synthetic specification**; every combination has equal weight. A request already accepted before the restart must look up the original receipt first. A new request checks the device first, then the executor. Only when both are available does the current target need to be known.
 
-|要区分的条件|两种取值|依据从哪里取得|
+|Condition to distinguish|Two values|Where the basis comes from|
 |---|---|---|
-|设备功能|已确认缺少、可用|构建与适用条件|
-|取格方法|已确认缺少、可用|已登记且本次开放的执行能力|
-|请求|已受理待恢复、全新|原始请求身份及受理记录|
-|服务目标|A、B|有效的服务登记|
+|Device feature|Confirmed missing, available|Build and applicability|
+|Cell-selection method|Confirmed missing, available|Registered executor capabilities enabled for this booking|
+|Request|Accepted pending recovery, fresh|Original request identity and acceptance record|
+|Service target|A, B|Valid service registration|
 
-这里的「缺少」已有明确证据。读不到清单、没有权限或暂时查不到回执时，不允许把它填成「缺少」。真实流程还要单独检查这些未知状态。
+“Missing” here already has clear evidence. When the inventory cannot be read, permission is absent or a receipt is temporarily unavailable, do not fill it in as “missing.” Real flows must check those unknown states separately.
 
-### 一个会漏掉的错误
+### An error that is easy to miss
 
-故意让候选在需要读取服务时总选 A。它在 16 种情况下会答对 15 种。唯一错的是设备和取格方法都可用、请求全新、服务在 B 的组合。这一格正好是新功能上线、执行器升级和服务迁移同时发生后，用户第一次使用的路径。
+Deliberately make the candidate always pick A when the service must be read. It answers correctly in 15 of 16 cases. The only miss is the combination where the device and cell-selection method are both available, the request is fresh and the service is at B. That cell is exactly the path a user takes the first time after a new feature ships, the executor upgrades and the service moves together.
 
-把这个样本换成目标为 A 的重复记录，行数仍是 16。任取两个字段，四种搭配全都出现过。六对字段的 24 种两两组合无一遗漏。完整输入却只剩 15 种。检查器报告首个缺口 `[1,1,1,1]`，按表中各字段的候选顺序从 0 开始计数，正好就是四个条件都取第二项的场景。只看行数和两两覆盖，很容易放过这次错发。
+Replace that sample with a repeated record whose target is A; the row count is still 16. Take any two fields: all four pairings appear. None of the 24 pairwise combinations across the six field pairs is missing. The full input still covers only 15 kinds. The checker reports the first gap as `[1,1,1,1]`, counting from 0 in each field’s candidate order in the table—exactly the case where all four conditions take their second value. Looking only at row count and pairwise coverage easily lets this mis-send through.
 
-再把漏掉的 B 补回来，并把候选改成正确的 B，能证明可以删掉服务位置吗？仍然不能。两侧都答对，恰好说明它们需要两个不同答案。删掉服务位置后，剩余输入完全相同，再也无法分辨这两份请求。
+If you put the missing B back and change the candidate to the correct B, does that prove the service location can be dropped? Still no. Both sides answering correctly is exactly why they need two different answers. After dropping the service location, the remaining input is identical and the two requests can no longer be told apart.
 
-### 工程上更省事的做法
+### The cheaper engineering approach
 
-保留完整的决策依据，按分支取用。下面一列是这个例子中各字段被读取的次数。测试直接记录了字段访问，没有调用 Hub、模型或设备。
+Keep the full decision basis and read by branch. The column below counts how often each field is read in this example. The test recorded field access directly; it did not call Hub, a model or a device.
 
-|检查顺序|读取次数 /16|满足条件时当场做出的决定|
+|Check order|Reads /16|Decision made on the spot when the condition holds|
 |---|---:|---|
-|原请求状态|16|8 次先查原回执，不重新派发|
-|设备是否支持|8|4 次说明当前构建缺少功能|
-|执行器能否取格|4|2 次说明本次环境没有开放所需方法|
-|当前服务位置|2|1 次选 A，1 次选 B|
+|Original request state|16|8 times look up the original receipt first; do not redispatch|
+|Whether the device supports it|8|4 times state that the current build lacks the feature|
+|Whether the executor can select a cell|4|2 times state that this environment has not enabled the required method|
+|Current service location|2|1 time pick A, 1 time pick B|
 
-四个字段共 15 种至少删除一项的保留方式。全部枚举后，每一种都有冲突。按分支读取却能在 16 种输入上得到对应的参考决定。四项总共读取 30 次，若每次都读四项则是 64 次。这里统计的是合成记录上的字段访问，不能换算成线上查询、令牌或耗时的降幅。
+The four fields admit 15 ways to keep a subset that drops at least one field. After enumerating all of them, every way has a conflict. Branching reads, however, produce the matching reference decision on all 16 inputs. The four fields are read 30 times in total; reading all four every time would be 64. These counts are field accesses on synthetic records; they do not convert into a reduction of live queries, tokens or elapsed time.
 
-对这项需求，已受理的请求不必让模型重新规划。设备能力和取格能力已有结构化结论时，由程序直接使用。到最后两种情况，如果服务角色和端点都明确，程序就能选址。只有角色仍有歧义时，才把原话、候选差异和缺少的证据交给模型。
+For this requirement, an already-accepted request need not be replanned by the model. When device capability and cell-selection capability already have structured conclusions, the program uses them directly. In the last two cases, if the service role and endpoint are both clear, the program can select the address. Only when the role is still ambiguous does it hand the original wording, candidate differences and missing evidence to the model.
 
-**如何复核**　[16 行合成对照](../examples/change-matrix.json)保留了故意写错的 B。示例的 `request=resume` 表示已经知道原请求受理，服务名称 A 和 B 只是符号。运行以下命令预期返回状态 1，报告 8 组中的 1 组冲突。输出下标 14 和 15 指向最后两行。下标 15 的实际选择还违反了该行的原始要求。
+**How to recheck.** The [16-row synthetic contrast](../examples/change-matrix.json) keeps the deliberately wrong B. In the example, `request=resume` means the original request is already known to have been accepted; service names A and B are only symbols. Running the command below is expected to exit with status 1 and report 1 conflict among 8 groups. Output indexes 14 and 15 point at the last two rows. The actual choice at index 15 also violates that row’s original requirement.
 
 ```sh
 node skills/parameter-binding/scripts/check-reduction.mjs examples/change-matrix.json
 ```
 
-[对应测试](../tests/reduction.test.mjs)还检查漏掉一项却重复另一项、整组缺失、资料缺失和选择错误同时发生等情形。不能直接把这个例子的两值表套到另一条业务上。先写出那条业务允许的状态和例外，再决定哪些字段可以迟读。
+The [matching test](../tests/reduction.test.mjs) also checks cases where one item is dropped while another is repeated, a whole group is missing, and missing materials and wrong choices occur together. Do not apply this example’s two-value table directly to another business. First write the states and exceptions that business allows, then decide which fields may be read later.
 
-### 30 次到底是不是最少？
+### Is 30 really the minimum?
 
-只看这张表，可以给出一个确切答案。条件是每个输入等权，每次只读一个字段，每个字段代价相同，同一次决定期间数据固定，没有额外信息。任务只要求回答下一步。一个正确的算法每处理完 16 种输入，合计至少读取 30 次。
+Looking only at this table, there is an exact answer. Assume every input has equal weight, only one field is read at a time, every field has the same cost, data is fixed during one decision, and there is no extra information. The task only asks for the next step. A correct algorithm must read at least 30 times in total to finish all 16 inputs.
 
-证明可以从最后一步倒着看。设备和取格方法都可用的新请求有两种，区别只有 A 和 B。若在其中任一种情况下跳过服务位置，算法都会给这两种输入相同的答案，至少错一次。
+The proof works backward from the last step. There are two fresh requests where the device and cell-selection method are both available; they differ only in A versus B. If the algorithm skips the service location in either of those cases, it gives both inputs the same answer and is wrong at least once.
 
-对每个字段重复这个检查。把其他字段固定，只翻转这一个字段。如果正确答案必须改变，算法在这两种情况下都得读它。四项不可省的读取数分别为 16、8、4 和 2，加起来是 30。前面的分支策略恰好用到 30 次，所以达到了下限。[测试](../tests/reduction.test.mjs)还独立枚举了先读哪个字段、得到不同值以后各自再读什么，结果一致。
+Repeat that check for each field. Fix the others and flip only this field. If the correct answer must change, the algorithm must read it in both cases. The four unavoidable read counts are 16, 8, 4 and 2, which sum to 30. The branching strategy above uses exactly 30, so it meets the lower bound. The [test](../tests/reduction.test.mjs) also independently enumerates which field is read first and what is read next after each distinct value; the result matches.
 
-产品经理把需求改成「新请求一次列出设备与执行器全部缺项」，结论马上就变了。设备不支持功能时，还得查执行器。此前的策略在两个输入中漏报了第二项缺失。新下限是 16 + 8 + 8 + 2 = 34 次。
+If a product manager changes the requirement to “for a new request, list every missing item among device and executor capabilities,” the conclusion changes at once. When the device lacks the feature, the executor must still be checked. The prior strategy under-reports the second missing item on two inputs. The new lower bound is 16 + 8 + 8 + 2 = 34 reads.
 
-|要求交付的结果|满足要求的最少字段读取次数|可以结束检查的时刻|
+|Required deliverable|Minimum field reads that satisfy it|When checking may stop|
 |---|---:|---|
-|决定下一步|30|找到决定下一步所需的第一项依据|
-|新请求列全两个能力缺口|34|两个能力都核实后，若有缺项就结束|
-|拿到可执行许可|本表无法计算|还需要授权、预订有效性、请求状态等额外输入|
+|Decide the next step|30|As soon as the first basis needed to decide the next step is found|
+|For a new request, list both capability gaps completely|34|After both capabilities are verified; stop if either is missing|
+|Obtain executable authorization|This table cannot compute it|Authorization, booking validity, request state and other extra inputs are still required|
 
-如果四项事实来自同一份文档，读取一次就能得到全部内容。把它拆成多次 MCP 调用，反而可能增加等待。优先在已有快照内按需取字段。只有同口径的调用和耗时记录才能证明线上提速。
+If all four facts come from one document, one read can supply everything. Splitting that into several MCP calls may instead add waiting. Prefer taking fields on demand inside an existing snapshot. Only same-scope call and timing records can prove a live speedup.
 
-### 迟一点用字段，能不能迟一点再去服务器拿？
+### If a field can be used later, can it also be fetched from the server later?
 
-假设一次变更前设备和取格方法都可用，文件服务在 A。变更后设备不再支持这项功能，服务移到 B。如果先读取旧的设备能力，随后单独查最新的服务位置，就会得到「去 B 读取」。旧版本只允许去 A，新版本不允许发起这次读取。两次查询都可能返回真话，合起来却给出了两个版本都不允许的动作。
+Suppose that before a change the device and cell-selection method are both available and the file service is at A. After the change the device no longer supports the feature and the service moves to B. If you first read the old device capability and then separately look up the latest service location, you get “read at B.” The old version only allows going to A; the new version does not allow starting this read. Both queries may return the truth, yet together they produce an action neither version allows.
 
-从上表取出 8 种全新请求，让变更前后各自取遍这 8 种状态。假设两次读取之间只有一次整体切换，保留旧的设备与执行器能力，服务位置从新状态读。64 种有序组合的结果如下。
+Take the 8 fresh-request cases from the table above and let the before and after states each cover those 8. Assume there is only one wholesale switch between the two reads, keep the old device and executor capabilities, and read the service location from the new state. The 64 ordered combinations yield:
 
-|拼接后的决定|组合数|
+|Combined decision|Combination count|
 |---|---:|
-|前后两份状态都允许|22|
-|只有变更前允许|34|
-|只有变更后允许|2|
-|两份都不允许|6|
+|Allowed by both before and after states|22|
+|Allowed only before the change|34|
+|Allowed only after the change|2|
+|Allowed by neither|6|
 
-6 个反例的条件很具体。变更前两项能力都可用，目标可以是 A 或 B。变更后目标换到另一处，同时两项能力至少有一项消失。两种旧目标乘三种能力变化，恰好是 6。这里只枚举了合成状态，没有测量线上变更频率。即便某项决定只在旧版本成立，也不能据此推断它现在仍有执行许可。
+The 6 counterexamples have a specific shape. Before the change both capabilities are available and the target may be A or B. After the change the target moves to the other place and at least one of the two capabilities disappears. Two old targets times three capability changes is exactly 6. This enumerates synthetic states only; it does not measure live change frequency. Even when a decision held only under the old version, that does not prove it still has execution authorization now.
 
-评审时把这条边界写进需求。**计划用同一组相容的修订求值。执行前，按当前授权重新核对仍然有效的条件。** 如果来源支持锁定读取，后续字段继续从该修订读取。如果只能读最新值，比较相关来源的修订与依赖，无法确认相容时重取受影响的一组事实，或者说明尚未确定。不能把新地址塞回旧计划继续发送。重启前已有受理回执时，先按原请求恢复，不能借重算再发一次。
+Write this boundary into the requirement at review. **Evaluate a plan against one compatible set of revisions. Before execution, recheck conditions that must still hold under current authorization.** If the source supports locked reads, later fields continue from that revision. If only the latest value can be read, compare revisions and dependencies of the related sources; when compatibility cannot be confirmed, refetch the affected set of facts together, or state that it is still unresolved. Do not stuff a new address back into an old plan and send it. When an acceptance receipt already exists from before a restart, recover under the original request first; do not recompute in order to send again.
