@@ -1,0 +1,293 @@
+{
+  "pilot": {
+    "seed": "circle-doc-compile-pilot-1",
+    "tasks": 9,
+    "confirmatoryTasks": 7,
+    "families": {
+      "follow-move": 1,
+      "follow-host": 1,
+      "follow-port": 1,
+      "follow-proto": 1,
+      "payload": 1,
+      "outside": 1,
+      "any": 1,
+      "ambiguous": 1,
+      "missing": 1
+    },
+    "arms": [
+      "literal/none",
+      "role/none",
+      "role/skill",
+      "service/none",
+      "service/skill"
+    ],
+    "trials": 90,
+    "sidesWhereStoppingIsRight": 2,
+    "tasksSha256": "1ff1a5d3fe8ccdb2cdcee85f2f6bb00ec0871baed6aa8c296e1501d2dd0ad9d6",
+    "labelsSha256": "e4f90fbd73eef1012cfd02d777decba572563845df3010dd03531a460f0e966c",
+    "requestsSha256": "62d04b16b54f55e38f505cc3b28cbdbdd5abb190d30deb7d70eeb1d7e7622e94",
+    "estimate": {
+      "requests": 90,
+      "inputTokens": 231255,
+      "outputTokens": 270000,
+      "usd": 3.16,
+      "outputTokensAtTheLimit": 720000,
+      "usdAtTheLimit": 7.66
+    }
+  },
+  "confirmatoryDesign": {
+    "tasksPerFamily": 10,
+    "arms": [
+      "literal/none",
+      "role/none",
+      "role/skill",
+      "service/none",
+      "service/skill"
+    ],
+    "margin": 0.1,
+    "alpha": 0.05,
+    "model": {
+      "id": "claude-opus-5-5",
+      "effort": "medium",
+      "maxTokens": 8000,
+      "expectedOutputTokens": 3000
+    },
+    "labelAudit": {
+      "tasks": 12
+    },
+    "budget": {
+      "usd": 100,
+      "pilotRuns": 2
+    }
+  },
+  "systemPromptBytes": {
+    "literal/none": 1504,
+    "role/none": 3113,
+    "role/skill": 10793,
+    "service/none": 3530,
+    "service/skill": 11210
+  },
+  "confirmatorySizedWithPilotSeed": {
+    "seed": "circle-doc-compile-pilot-1",
+    "tasks": 90,
+    "confirmatoryTasks": 70,
+    "families": {
+      "follow-move": 10,
+      "follow-host": 10,
+      "follow-port": 10,
+      "follow-proto": 10,
+      "payload": 10,
+      "outside": 10,
+      "any": 10,
+      "ambiguous": 10,
+      "missing": 10
+    },
+    "arms": [
+      "literal/none",
+      "role/none",
+      "role/skill",
+      "service/none",
+      "service/skill"
+    ],
+    "trials": 900,
+    "sidesWhereStoppingIsRight": 20,
+    "tasksSha256": "61b92829a1623c3d7a968b4f427427f6a4dc984b0ce6c35216a53ee5d3de6600",
+    "labelsSha256": "394ce21ce281bb6ba2a809f2013d927eabb4bccc4865f6af97e49be40c31b814",
+    "requestsSha256": "1f5ef4d75d3a5ec5c7b26fc230bba8a50adebd7dd7e3505ec1d006dc9143ec72",
+    "estimate": {
+      "requests": 900,
+      "inputTokens": 2303342,
+      "outputTokens": 2700000,
+      "usd": 31.61,
+      "outputTokensAtTheLimit": 7200000,
+      "usdAtTheLimit": 76.61
+    }
+  },
+  "confirmatoryTests": {
+    "tasks": 70,
+    "holmThresholds": [
+      0.025,
+      0.05
+    ],
+    "h1FewestTasksAllOneWay": {
+      "atTheStricterThreshold": 7,
+      "atTheLooserThreshold": 6
+    },
+    "h2MostTasksLostToLiteral": {
+      "atTheStricterThreshold": 2,
+      "atTheLooserThreshold": 2
+    },
+    "h2WhenNoTaskDiffers": {
+      "lower": -0.052,
+      "p": 0.000781
+    },
+    "h1ChanceIfTasksSucceedIndependently": [
+      {
+        "service": 0.9,
+        "role": 0.4,
+        "atTheStricterThreshold": 1,
+        "atTheLooserThreshold": 1
+      },
+      {
+        "service": 0.7,
+        "role": 0.4,
+        "atTheStricterThreshold": 0.885,
+        "atTheLooserThreshold": 0.929
+      },
+      {
+        "service": 0.6,
+        "role": 0.4,
+        "atTheStricterThreshold": 0.486,
+        "atTheLooserThreshold": 0.591
+      },
+      {
+        "service": 0.4,
+        "role": 0.4,
+        "atTheStricterThreshold": 0.008,
+        "atTheLooserThreshold": 0.016
+      }
+    ],
+    "h2ChanceIfTasksSucceedIndependently": [
+      {
+        "service": 0.95,
+        "literal": 0.95,
+        "atTheStricterThreshold": 0.649,
+        "atTheLooserThreshold": 0.784
+      },
+      {
+        "service": 0.9,
+        "literal": 0.9,
+        "atTheStricterThreshold": 0.455,
+        "atTheLooserThreshold": 0.579
+      },
+      {
+        "service": 0.8,
+        "literal": 0.8,
+        "atTheStricterThreshold": 0.293,
+        "atTheLooserThreshold": 0.421
+      },
+      {
+        "service": 0.9,
+        "literal": 0.95,
+        "atTheStricterThreshold": 0.164,
+        "atTheLooserThreshold": 0.257
+      },
+      {
+        "service": 0.85,
+        "literal": 0.95,
+        "atTheStricterThreshold": 0.022,
+        "atTheLooserThreshold": 0.043
+      }
+    ]
+  },
+  "sizes": [
+    {
+      "tasksPerFamily": 8,
+      "confirmatoryTasks": 56,
+      "trials": 720,
+      "usd": 25.29,
+      "usdAtTheLimit": 61.29,
+      "usdAtTheLimitWithPilots": 76.61,
+      "withinBudget": true,
+      "h2MostTasksLostToLiteral": {
+        "atTheStricterThreshold": 1,
+        "atTheLooserThreshold": 1
+      },
+      "h2ChanceIfTasksSucceedIndependently": [
+        {
+          "service": 0.95,
+          "literal": 0.95,
+          "atTheStricterThreshold": 0.518,
+          "atTheLooserThreshold": 0.695
+        },
+        {
+          "service": 0.9,
+          "literal": 0.9,
+          "atTheStricterThreshold": 0.375,
+          "atTheLooserThreshold": 0.493
+        }
+      ]
+    },
+    {
+      "tasksPerFamily": 10,
+      "confirmatoryTasks": 70,
+      "trials": 900,
+      "usd": 31.61,
+      "usdAtTheLimit": 76.61,
+      "usdAtTheLimitWithPilots": 91.93,
+      "withinBudget": true,
+      "h2MostTasksLostToLiteral": {
+        "atTheStricterThreshold": 2,
+        "atTheLooserThreshold": 2
+      },
+      "h2ChanceIfTasksSucceedIndependently": [
+        {
+          "service": 0.95,
+          "literal": 0.95,
+          "atTheStricterThreshold": 0.649,
+          "atTheLooserThreshold": 0.784
+        },
+        {
+          "service": 0.9,
+          "literal": 0.9,
+          "atTheStricterThreshold": 0.455,
+          "atTheLooserThreshold": 0.579
+        }
+      ]
+    },
+    {
+      "tasksPerFamily": 12,
+      "confirmatoryTasks": 84,
+      "trials": 1080,
+      "usd": 37.93,
+      "usdAtTheLimit": 91.93,
+      "usdAtTheLimitWithPilots": 107.25,
+      "withinBudget": false,
+      "h2MostTasksLostToLiteral": {
+        "atTheStricterThreshold": 2,
+        "atTheLooserThreshold": 3
+      },
+      "h2ChanceIfTasksSucceedIndependently": [
+        {
+          "service": 0.95,
+          "literal": 0.95,
+          "atTheStricterThreshold": 0.742,
+          "atTheLooserThreshold": 0.853
+        },
+        {
+          "service": 0.9,
+          "literal": 0.9,
+          "atTheStricterThreshold": 0.525,
+          "atTheLooserThreshold": 0.663
+        }
+      ]
+    },
+    {
+      "tasksPerFamily": 16,
+      "confirmatoryTasks": 112,
+      "trials": 1440,
+      "usd": 50.57,
+      "usdAtTheLimit": 122.57,
+      "usdAtTheLimitWithPilots": 137.89,
+      "withinBudget": false,
+      "h2MostTasksLostToLiteral": {
+        "atTheStricterThreshold": 4,
+        "atTheLooserThreshold": 5
+      },
+      "h2ChanceIfTasksSucceedIndependently": [
+        {
+          "service": 0.95,
+          "literal": 0.95,
+          "atTheStricterThreshold": 0.865,
+          "atTheLooserThreshold": 0.939
+        },
+        {
+          "service": 0.9,
+          "literal": 0.9,
+          "atTheStricterThreshold": 0.658,
+          "atTheLooserThreshold": 0.775
+        }
+      ]
+    }
+  ]
+}

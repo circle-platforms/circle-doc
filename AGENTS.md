@@ -2,7 +2,7 @@
 
 ## Scope
 
-circle-doc is public. It holds a deidentified study (`paper/`, `practice/`), the engineering guide that follows from it (`engineering/`), synthetic examples (`examples/`), the `parameter-binding` skill (`skills/parameter-binding/`) and the scripts that recompute every published number. It holds no session, workbook, business original, private link, credential or local path, and nothing you add may bring one in. The rules shared across circle-platforms are in [the organization's CONTRIBUTING](https://github.com/circle-platforms/.github/blob/main/CONTRIBUTING.md); this repository's are in [CONTRIBUTING.md](CONTRIBUTING.md).
+circle-doc is public. It holds a deidentified study (`paper/`, `practice/`), the engineering guide that follows from it (`engineering/`), the practice for case compilation with its proofs, counts and pre-registered model study (`compile/`), synthetic examples (`examples/`), the `parameter-binding` skill (`skills/parameter-binding/`) and the scripts that recompute every published number. It holds no session, workbook, business original, private link, credential or local path, and nothing you add may bring one in. The rules shared across circle-platforms are in [the organization's CONTRIBUTING](https://github.com/circle-platforms/.github/blob/main/CONTRIBUTING.md); this repository's are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Commands
 
@@ -13,6 +13,7 @@ npm test                                              # tests/*.test.mjs and .gi
 node --test tests/reduction.test.mjs                  # one test file
 node paper/reproduce.mjs                              # paper tables and finite enumerations
 node practice/reproduce.mjs                           # compiler study counts
+node compile/laws.mjs [<circle-hub>]                  # compile/laws.json; with a checkout at the pinned revision, the Hub's own lowering too (needs npm ci there)
 node .github/checks/hub-snapshot.mjs <circle-hub>     # Hub probes at the pinned revisions (needs npm ci there)
 ```
 
@@ -22,7 +23,8 @@ node .github/checks/hub-snapshot.mjs <circle-hub>     # Hub probes at the pinned
 
 - Every number in prose comes from a JSON file in the repository and is recomputed by a script; change all three together and rerun the script. Never edit a count by hand.
 - Keep observed results, synthetic replays, model interpretations and engineering proposals apart. Report a skipped or unrun check as such.
-- Addresses use 192.0.2.0/24. The docs checks refuse other IPv4 addresses and absolute home paths.
+- Addresses use 192.0.2.0/24. `compile/` also writes an author's environment in 198.51.100.0/24 and addresses outside the bed in 203.0.113.0/24. The docs checks refuse other IPv4 addresses and absolute home paths.
+- `compile/prereg.md` lists the files the confirmatory seed is taken from. They are frozen once `compile/confirmatory.json` carries a seed: a later change to any of them replaces the seed and voids the answers collected under it, so do not edit them for style.
 - Documentation is in natural Chinese. The skill's model-facing text, identifiers and code comments are in precise English.
 - `skills/parameter-binding` is installed on its own: its files link only inside that directory, and its scripts must run from a copy of it.
 - `practice/limits.md` pins circle-hub revisions `0dad682` and `0abe2ca`. When circle-hub fixes `RESTORE_FROM` or `ambiguous_mapping`, update the page, the pinned revision and `.github/checks/hub-snapshot.mjs` together.
