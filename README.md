@@ -72,7 +72,7 @@ Install the whole [skills/parameter-binding](skills/parameter-binding) directory
 
 For a change review, you can also ask:
 
-> Please use $parameter-binding to review a file-service migration. First confirm whether the booking list can express a service, then list which layers change, which stay the same, what the model should know and what members will see. Review only; do not deploy or re-run.
+> Please use $parameter-binding to review a file-service migration. First confirm whether the booking list can express a service, then list which layers change, which stay the same, what the model should know and what users will see. Review only; do not deploy or re-run.
 
 ## Public scope
 

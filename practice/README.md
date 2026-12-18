@@ -39,7 +39,7 @@ One misleading diagnosis was also fixed. When a variable is declared but no matc
 
 The mainline baseline is [this public Circle Hub revision](https://github.com/circle-platforms/circle-hub/commit/0dad6826784d13da219d1cfe444209e8b10e636f). Changes ran only in an isolated worktree. This repository publishes the study results and recomputation tools; it does not ship a new Hub release.
 
-First, the old experiment’s own compiler read back 13 matching drafts for 12 synthetic cases (one case had two equivalent drafts). Rebuilt old workbooks matched by digest. The mainline generator version differs, so old approvals do not transfer. In 8 plans’ recompose records, the relocate-position field differs from the old version; that difference is kept. Each version re-parses the same drafts and feeds the generator new input in an independent software trial. Old approvals or dispatch receipts were not treated as new results.
+First, the old experiment’s own compiler read back 13 matching drafts for 12 synthetic cases (one case had two equivalent drafts). Rebuilt old workbooks matched by digest. The mainline generator version differs, so old approvals do not transfer. In 8 plans’ recompose records, the relocate-position field differs from the old version; that difference is kept. Each version re-parses the same drafts and feeds the generator new input in an independent software trial. Old approvals or dispatch receive records were not treated as new results.
 
 Each workbook has 14 actions: 10 file reads and 4 echoes. Only the interface or service registration of the file service changes each time. Plans are checked for full commands, action order and criteria first; then row numbers and arguments are read back from the generated workbook. Aside from the file host that should change, path, query, payload and echo actions must stay the same.
 
@@ -76,7 +76,7 @@ Five more boundaries were tested: no registration, two different qualifying addr
 
 ## 6　When the service follows, what else can still fail
 
-The address trial keeps the other text in the command. To prove the runner also receives what was meant, decoded formals, output channels and runtime references still need checking. Later [workbook and cell-read trials](limits.md) found different counterexamples in those three places. They do not enter the address-selection 174 pairs, and the 174 successes do not cancel them.
+The address trial keeps the other text in the command. To prove the executor also receives what was meant, decoded formals, output channels and runtime references still need checking. Later [workbook and cell-read trials](limits.md) found different counterexamples in those three places. They do not enter the address-selection 174 pairs, and the 174 successes do not cancel them.
 
 ## 7　How to recompute
 

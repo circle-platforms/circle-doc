@@ -8,32 +8,32 @@ A variable is called `server` in two files. Does that mean they point at the sam
 
 ## How fields are fixed
 
-The table gives a mappable minimum record. Field names are for new projects; existing protocols keep their names. Each row is information that must be findable, possibly by reference. Do not copy raw data again just to match an example. Choose storage fields and disclosure fields separately.
+The table gives a mappable minimum record. Field names are for new projects; existing protocols keep their names. Each row lists information that stays locatable, possibly by reference. Don't duplicate raw data just to mirror an example, because copies drift from their source. Choose storage fields and disclosure fields separately.
 
 |Record|Key fields and types|Producer and check conditions|
 |---|---|---|
 |Task scope|scopeId, revision, subjectRef, included[], excluded[], decisionRefs[]|Authorization entry parses scope; exclusions take part in the computation. User decisions cite original words.|
 |Original|sourceRef, digest, mediaType, encoding, revision|Reader is read-only and sealed. Fix bytes and encoding before segmenting.|
-|Citation|sourceRef, nodeId, span, unit, quote|Reader re-reads from the named revision. Span is start-inclusive, end-exclusive; state byte or character metering.|
+|Quotation|sourceRef, nodeId, span, unit, quote|Reader re-reads from the named revision. Span is start-inclusive, end-exclusive; state byte or character metering.|
 |Environment snapshot|snapshotRef, buildRef, manifestRef, profileRef, runtimeRef, validAt|Resource side provides. Check capability version, validity window and permission scope.|
 |Signature|grammarRef, signatureId, parameters[], options[], arity|Grammar provider parses fixed prefixes, options, repetition, overloads and native types. Record the applicable build.|
 |Action|actionId, sourceRefs[], predecessors[], order, repeat, expects[]|Model or author proposes; program checks existence, order and cycles. The same action may appear more than once.|
 |Parameter use site|actionId, callId, argumentPath, memberPath, sourceRef, nativeType|Parser locates. Path points at the actual first, then at an inner member. Command strings keep a rewriteable range.|
-|Use claim|useRef, role, evidenceRefs[], proposedBy, alternatives[]|Separate original words, rules and model opinion. Every basis must be locatable. Confidence must not rewrite the source.|
+|Use claim|useRef, role, evidenceRefs[], proposedBy, alternatives[]|Separate original words, rules and model opinion. Keep every basis locatable; don't let a confidence score rewrite the source.|
 |Candidate object|scopeRef, objectRef, producerRef, value, type, leaseRef|Inventory, history or a prior result provides. Same value may have different identities; merge only when evidence shows equivalence.|
-|Constraint|ruleRef, appliesTo[], relation, operands[], authorityRef|Explicit constraints must point at an original requirement or a valid contract. Check same, distinct, direction, scope and time separately.|
-|Binding|useRef, sourceRef, value, transformRef, snapshotRef|Parser evaluates; must recompute from the same source. Runtime values first record producing step and result field.|
+|Constraint|ruleRef, appliesTo[], relation, operands[], authorityRef|Point explicit constraints at an original requirement or a valid contract. Check same, distinct, direction, scope and time separately.|
+|Binding|useRef, sourceRef, value, transformRef, snapshotRef|Parser evaluates and can recompute from the same source. Runtime values first record producing step and result field.|
 |Call|signatureRef, objectRef, method, args[], options, unconsumed[]|Author gives; receiver parses and checks count, order, escaping and support.|
-|Criterion|actionRef, channel, relation, expectedRef, normalizationRef, counterexample|Author or reviewer gives. Fix the allowed equivalence before comparing. Missing criteria must not be replaced by a status code.|
+|Criterion|actionRef, channel, relation, expectedRef, normalizationRef, counterexample|Author or reviewer gives. Fix the allowed equivalence before comparing. Don't replace missing criteria with a status code, because a status code does not verify the required content.|
 |Review|candidateDigest, question, evidenceRefs[], reviewRef, finding|Check by duty. After plan, action set or criteria change, recompute the affected review scope.|
 |Artifact location|artifactDigest, sheet, row, column, cellType, useRef, decodedValue|Merger writes; independent reader reads the actual file. Record row conventions and the cell’s real type.|
 |Execution attempt|attemptRef, requestRef, artifactDigest, actionRef, effectRefs[], startedAt|Executor appends. Retries create new attempts; old attempts and effects stay queryable.|
 |Observation|observationRef, requestRef, channel, valueRef, observer, time|An authorized observer records. The program separates missing, empty result and observation failure.|
-|Judgment and accept|criterionRef, observationRefs[], verdict, basis, acceptedBy, receiptRef|Decider states the basis. When not accepted, do not invent an accepter identity or receipt.|
-|Disclosure|audience, scopeRef, factRefs[], missing[], actionRef|Render by reader permission. Actions come from structured decisions; wording changes must not change the flow.|
+|Judgment and accept|criterionRef, observationRefs[], verdict, basis, acceptedBy, receiptRef|Decider states the basis. When not accepted, don't invent an accepter identity or receipt, because unaccepted runs have no formal approval.|
+|Disclosure|audience, scopeRef, factRefs[], missing[], actionRef|Render by reader permission. Actions come from structured decisions so wording changes leave the flow unchanged.|
 |Metering|cohort, window, unit, numerator, denominator, exclusions[], rateRef|Statistics side fixes the denominator first. Separate tasks, model replies, actions and receives.|
 
-**About missing values.** A required field absent, an empty set passed explicitly, an observation that found zero rows, and no permission to read are four different things. Keep existing status definitions. Do not load every case into one empty array. For protected sources, ordinary readers must not infer existence from counts, paths or hints.
+**About missing values.** A required field absent, an empty set passed explicitly, an observation that found zero rows, and no permission to read are four different things. Keep existing status definitions. Don't collapse every case into one empty array, because each state calls for a different response. Keep counts, paths, and hints neutral so ordinary readers cannot infer whether a protected source exists.
 
 ## One binding example
 
@@ -53,11 +53,11 @@ The task requires looking up the file server’s TCP 80 endpoint in the service 
 }
 ```
 
-The neighbouring echo action uses `/body` as its place, sourced from the bytes the author required to send. Even when the two sites are equal today, keep two references. If the service endpoint changes address, the download action re-evaluates and the echo payload stays. If the request only allows any interface of a given server, do not attach a TCP 80 restriction on your own.
+The neighbouring echo action uses `/body` as its place, sourced from the bytes the author required to send. Even when the two sites are equal today, keep two references. If the service endpoint changes address, the download action re-evaluates and the echo payload stays. If the request allows any interface of a given server, don't attach a TCP 80 restriction on your own, because that rejects legal interfaces.
 
 ## Evaluation algorithm
 
-Compile the version’s command tree or function signatures into a queryable structure first. Fixed prefixes may use an existing prefix tree. Optional, repeating and mutually exclusive branches follow the grammar; space-splitting must not replace it. For each chosen signature, record where each argument value comes from by position. URI, sheet formula or JSON string recurse only when that field declares such syntax.
+Compile the version’s command tree or function signatures into a queryable structure first. Fixed prefixes can use an existing prefix tree. Optional, repeating, and mutually exclusive branches follow the grammar rather than space-splitting, which breaks quoted or nested arguments. For each chosen signature, record where each argument value comes from by position. URI, sheet formula or JSON string recurse only when that field declares such syntax.
 
 ```text
 resolve(request, snapshot, evidence):
@@ -75,7 +75,7 @@ resolve(request, snapshot, evidence):
         report unsupported observations separately from proven contradictions
 ```
 
-External inputs to this pseudocode include acceptable interpretations and original constraints. A model may propose interpretations; the program can only guarantee that listed interpretations meet the conditions. When the interpretation domain is not closed, an empty intersection only means current material is not enough for a shared plan. An unfinished search must not claim unsolvability.
+External inputs to this pseudocode include acceptable interpretations and original constraints. A model may propose interpretations; the program can only guarantee that listed interpretations meet the conditions. When the interpretation domain is not closed, an empty intersection only means current material is not enough for a shared plan. An unfinished search cannot claim unsolvability.
 
 ### When work can be split
 
@@ -91,7 +91,7 @@ Hitting one address does not prove unique identity. Duplicate registrations of t
 |Inventory and execution capability|Same frozen snapshot and valid config|Registry, access scope or executor changes|
 |Argument binding|Same use sites, evidence, candidate domain and constraints|Role, lease or prior-step output changes|
 |Review|Same duty, inputs and digest of reviewed content|Actions, expectations, criteria or bases rewritten|
-|Actual execution|Only facts of the original request|Another request needs its own receipt even if bytes match|
+|Actual execution|Only facts of the original request|Another request needs its own receive record even if bytes match|
 
 Cost of explicit enumeration depends on how many plans expand. For $n$ freely ordered actions each with $k$ optional sources, direct enumeration looks at at most $n!k^n$. Propagate constraints first and solve by independent component. When the budget is exhausted, keep the searched range, remaining candidates and stop reason. When one checkable counterexample can refute a universal claim, you need not run every combination.
 
@@ -126,7 +126,7 @@ node skills/parameter-binding/scripts/check-reduction.mjs examples/reduction.jso
 
 When every group’s samples pass, check whether a whole input combination never appeared. A simple array can only see existing rows. When a change has an explicit finite value set, declare each field’s `domains`, the `retain` set to keep and the observed `observations`. The tool computes group keys from complete inputs and reports total combinations, distinct inputs, duplicates and uncovered counts. When there is a gap, `firstMissingIndices` lists one unseen input’s indices into each field’s candidates.
 
-Missing material does not erase a known violation. If one row allows only A and measurement chose B, that row enters `violations` even when another row in the group has no criterion; the latter enters `missing`. A group summary must not replace per-row bases.
+Missing material does not erase a known violation. If one row allows only A and measurement chose B, that row enters `violations` even when another row in the group has no criterion; the latter enters `missing`. Keep per-row bases visible instead of replacing them with a group summary.
 
 When grouping, fix the question being answered. Asking only for the next step and listing every missing item yield different valid output sets. If a read spans an update, keep each input’s revision basis. Otherwise even fields that each come from a real record may never have formed one legal state together.
 
