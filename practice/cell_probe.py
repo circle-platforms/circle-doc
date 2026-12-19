@@ -22,7 +22,7 @@ def load_parts(repo, name, definitions, constants, **namespace):
         ["git", "-C", str(repo), "show", REVISION + ":scripts/real/bed-side/" + name]
     )
     if hashlib.sha256(data).hexdigest() != SOURCES[name]:
-        raise ValueError("源码摘要不符，停止核验。")
+        raise ValueError("源码摘要不符，停止验证。")
     nodes = []
     for item in ast.parse(data).body:
         if isinstance(item, (ast.ClassDef, ast.FunctionDef)) and item.name in definitions:
@@ -32,7 +32,7 @@ def load_parts(repo, name, definitions, constants, **namespace):
             if field in constants:
                 namespace[field] = ast.literal_eval(item.value)
     if len(nodes) != len(definitions) or not set(constants).issubset(namespace):
-        raise ValueError("缺少本次核验所需的定义。")
+        raise ValueError("缺少本次验证所需的定义。")
     # Never import the runner, create a device, or start a gateway.
     exec(compile(ast.Module(body=nodes, type_ignores=[]), name, "exec"), namespace)
     return SimpleNamespace(**{k: namespace[k] for k in definitions + constants})

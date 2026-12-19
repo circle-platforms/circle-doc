@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Research, engineering guide and parameter-binding skill for fixed formats and parameter binding",
+  "description": "Deidentified parameter-binding study, engineering and agent-message guide, and standalone parameter-binding skill",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

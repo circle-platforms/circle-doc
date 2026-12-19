@@ -4,7 +4,7 @@ English · [中文](README.zh.md)
 
 **The same IP must stay in the payload, yet change in the download URL. Which sentence should the compiler follow?**
 
-That question led us to study how far the model, the IDE and the executor can each decide. This repository keeps a public paper, an engineering guide and a skill you can install. Counts from the same underlying data appear once.
+That question led us to study how far the model, the IDE and the executor can each decide. This repository maintains a deidentified parameter-binding study, an engineering and agent-message guide (covering English model instructions and Chinese user disclosure), and a standalone `parameter-binding` skill with dependency-free replay and field-reduction checkers. Counts from the same underlying data appear once.
 
 |What you want|Start here|
 |---|---|
@@ -72,7 +72,7 @@ Install the whole [skills/parameter-binding](skills/parameter-binding) directory
 
 For a change review, you can also ask:
 
-> Please use $parameter-binding to review a file-service migration. First confirm whether the booking list can express a service, then list which layers change, which stay the same, what the model should know and what members will see. Review only; do not deploy or re-run.
+> Please use $parameter-binding to review a file-service migration. First confirm whether the booking list can express a service, then list which layers change, which stay the same, what the model should know and what users will see. Review only; do not deploy or re-run.
 
 ## Public scope
 

@@ -23,7 +23,7 @@ The second line keeps the intended meaning under this signature. If a middle arg
 
 ### From 13 examples to 819 short strings
 
-First take 13 values, build real synthetic workbooks as keyword and as positional arguments, read the cells back, then parse and bind with the archived Python function. Separately take 9 characters and enumerate every combination of length 1–3. That set only exercises argument encode/decode; it does not generate a workbook per item. The characters are lowercase a, digit 0, the Chinese character 「中」, comma, equals, both quote marks, backslash and a half-width space.
+First take 13 values, build real synthetic workbooks as keyword and as positional arguments, read the cells back, then parse and bind with the archived Python function. Separately take 9 characters and enumerate every combination of length 1–3. That set only exercises argument encode/decode; it does not generate a workbook per item. The characters are lowercase a, digit 0, the Chinese character “中”, comma, equals, both quote marks, backslash and a half-width space.
 
 |Keyword-form result|Full workbook /13|Short string /819|
 |---|---:|---:|

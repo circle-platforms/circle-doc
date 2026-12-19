@@ -206,7 +206,7 @@ Two isolated environments each ran the same 12 synthetic cases, 14 actions per p
 |File-host mapping recorded|6/8|8/8|
 |Actual parameters located from the record|0/8|8/8|
 |Server received the request|14/14|11/14|
-|Runner reported pass|10/12|8/12|
+|Executor reported pass|10/12|8/12|
 |Formal judgment still inconclusive|12/12|12/12|
 
 The candidate had two echo actions that used options the executor does not support; sending stopped before they ran, and one later step was never attempted. No device event of “wrong body judged pass” occurred. That is a counterexample in check design. The candidate left more locating information; single-round delivery outcomes did not improve. Versions also changed algorithms and wording at once, and quota interruptions occurred; causal credit cannot be split across each change.

@@ -54,7 +54,7 @@ The program also cross-checks the main trial table by protocol, state and strict
 |cohorts, distinctInputs|First answers, deduplicated requests|Size of the six trials. Cross-trial duplicate requests count once via inputGroups.|
 |order|Answers per scenario family|Pass counts for two order phrasings and the per-family deletion deltas.|
 |transfer|Originally correct deliveries|Array is correct, wrong, unresolved counts. Every strategy uses 136 as the denominator.|
-|trial|12 cases × 14 actions per version|Counts for host mapping, argument position, receive, runner and formal result.|
+|trial|12 cases × 14 actions per version|Counts for host mapping, argument position, receive, executor and formal result.|
 |controls|Paired request edits|caught is how often the bad fixture was blocked; matched also requires the original to pass. unique deduplicates originals and variants by host, path, query and body.|
 |assertions|Response position, candidate strings|1,530 in-position candidates; 406 after cross-position dedupe. Both bases agree on release; 310 candidates differ in reject reason.|
 |types|Filtered command signatures|How many local passes for the same signature written normally, reordered, missing an argument, or with an unresolved variable.|

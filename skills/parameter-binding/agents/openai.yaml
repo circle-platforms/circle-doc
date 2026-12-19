@@ -1,4 +1,4 @@
 interface:
-  display_name: "参数绑定与验证"
-  short_description: "评审设备、表格和服务扩展，定位参数、模型、组件的改动范围"
-  default_prompt: "请用 $parameter-binding 评审这项变更，列出要改和不必改的层、证据、提示与验收条件，先不执行。"
+  display_name: "参数绑定与变更评审"
+  short_description: "评审命令、表格与测试环境服务变更中的参数绑定，定位模型、目录、执行器与组件的改动范围"
+  default_prompt: "请用 $parameter-binding 评审这项变更，列出要改和不必改的层、绑定依据、英文模型指令、中文用户提示与验收条件，先不执行。"

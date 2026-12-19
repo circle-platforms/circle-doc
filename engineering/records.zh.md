@@ -4,13 +4,13 @@
 
 [流程总表](README.zh.md) · [IDE 的读写位置](ide.zh.md) · [可执行对照](../examples/service-move.json)
 
-一个变量叫 `server`，在两份文件中都叫这个名字。能据此认定它们指向同一台设备吗？只有作用域、声明和引用关系也能跟上，改名才安全。程序里的键应能回答「这一次、这个动作、这个位置、用了谁给的值」。
+一个变量叫 `server`，在两份文件中都叫这个名字。能据此认定它们指向同一台设备吗？只有作用域、声明和引用关系也能跟上，改名才安全。程序里的键应能回答“这一次、这个动作、这个位置、用了谁给的值”。
 
 ## 字段怎么定
 
 下表给出可映射的最小记录。字段名供新项目参考，已有协议保留原名。每一行列的是要找得到的信息，可以通过引用取得。不要为了满足示例把原始数据再复制一遍。存储与对外披露分别选字段。
 
-|记录|关键字段和类型|产生者与核验条件|
+|记录|关键字段和类型|产生者与检查条件|
 |---|---|---|
 |任务范围|scopeId、revision、subjectRef、included[]、excluded[]、decisionRefs[]|授权入口解析范围，排除项也参与计算。用户决定附原话引用。|
 |原件|sourceRef、digest、mediaType、encoding、revision|读取方只读封存。先固定字节和编码，后分段。|
@@ -23,9 +23,9 @@
 |候选对象|scopeRef、objectRef、producerRef、value、type、leaseRef|清单、历史或前序结果提供。同值可以拥有不同身份，只有证据表明等价才能合并。|
 |约束|ruleRef、appliesTo[]、relation、operands[]、authorityRef|明确约束须指向原始要求或有效契约。把同一、互异、方向、作用域和时间条件分别检查。|
 |绑定|useRef、sourceRef、value、transformRef、snapshotRef|解析器求值，能从同一来源重算。运行时值先记录产生步骤和结果字段。|
-|调用|signatureRef、objectRef、method、args[]、options、unconsumed[]|编写方给出，接收方解析并核对数量、次序、转义和支持情况。|
+|调用|signatureRef、objectRef、method、args[]、options、unconsumed[]|编写方给出，接收方解析并检查数量、次序、转义和支持情况。|
 |判据|actionRef、channel、relation、expectedRef、normalizationRef、counterexample|作者或评审给出。先确定允许的等价关系，再比较。缺少判据不能用状态码代替。|
-|审查|candidateDigest、question、evidenceRefs[]、reviewRef、finding|按职责核对。计划、动作集或判据变动后，重算受影响的审查范围。|
+|审查|candidateDigest、question、evidenceRefs[]、reviewRef、finding|按职责检查。计划、动作集或判据变动后，重算受影响的审查范围。|
 |产物位置|artifactDigest、sheet、row、column、cellType、useRef、decodedValue|合并器写出，独立读取实际文件。记录行号约定和单元格的真实类型。|
 |执行尝试|attemptRef、requestRef、artifactDigest、actionRef、effectRefs[]、startedAt|执行方追加。重试产生新尝试，旧尝试与效果继续可查。|
 |观察|observationRef、requestRef、channel、valueRef、observer、time|有权限的观察方记录。程序区分缺失、空结果和观察失败。|
@@ -91,9 +91,9 @@ resolve(request, snapshot, evidence):
 |清单与执行能力|同一冻结快照和有效配置|登记表、访问范围或执行器变化|
 |参数绑定|使用点、证据、候选域和约束相同|角色、租约或上一步输出变化|
 |审查|责任、输入与被审内容摘要相同|改写了动作、期望、判据或依据|
-|实际执行|只引用原请求的事实|另一次请求即使字节相同也需要自己的回执|
+|实际执行|只引用原请求的事实|另一次请求即使字节相同也需要自己的接收记录|
 
-显式枚举的成本取决于展开后有多少方案。对 $n$ 个可自由排列的动作，每个有 $k$ 个可选来源，直接枚举最多要看 $n!k^n$ 份。先传播约束，按独立分量求解。预算耗尽时保留已查范围、剩余候选和停止原因。只要一个可核对反例就能否定全称主张时，不必把所有组合跑完。
+显式枚举的成本取决于展开后有多少方案。对 $n$ 个可自由排列的动作，每个有 $k$ 个可选来源，直接枚举最多要看 $n!k^n$ 份。先传播约束，按独立分量求解。预算耗尽时保留已查范围、剩余候选和停止原因。只要一个可验证反例就能否定全称主张时，不必把所有组合跑完。
 
 ## 删掉一个字段前，先算一遍
 
@@ -113,10 +113,10 @@ $$
 |各行都有合法输出，整组没有共同选择|保留能区分这些输入的字段或延后决定。|
 |一行缺少允许结果的依据|保留缺口。如果其余已知输入已经冲突，仍可以反驳方案。|
 |整个组只见过一种输入一次|设计能让被删字段改变的对照。|
-|有共同选择却没实际测候选|只能写「存在共同选择」。|
+|有共同选择却没实际测候选|只能写“存在共同选择”。|
 |已测的候选始终选中共同结果|记录当前范围内相容。扩大适用范围要补独立样本或完整的定义域证明。|
 
-在仓库根目录运行下列例子。它刻意包含一组冲突和一组未知，退出码应为 1。按输出中的数组下标回看原样本。输入格式见[核对脚本说明](../skills/parameter-binding/references/replay.md#before-removing-a-field)。
+在仓库根目录运行下列例子。它刻意包含一组冲突和一组未知，退出码应为 1。按输出中的数组下标回看原样本。输入格式见[检查脚本说明](../skills/parameter-binding/references/replay.md#before-removing-a-field)。
 
 ```sh
 node skills/parameter-binding/scripts/check-reduction.mjs examples/reduction.json
@@ -124,7 +124,7 @@ node skills/parameter-binding/scripts/check-reduction.mjs examples/reduction.jso
 
 **先检查输入本身有没有丢信息。** 编号是文字就按文字传递。若在 JSON 读取时把两个大整数都舍入到同一个数，后面的比较只能得到假相等。同一个对象重复声明字段也会产生类似问题。两个本地检查器会检查原始 JSON，遇到重复字段或不能直接接受的数值写法就停止。已经被其他程序解析后丢失的位数或字段无法凭空恢复。
 
-当每组样本都通过时，再核对有没有整组输入从来没出现。简单数组只能查已有行。若变更有明确的有限取值集合，可声明每个字段的 `domains`、希望保留的 `retain` 和实际观察 `observations`。工具会从完整输入计算分组键，并分别报告组合总数、不同输入数、重复数和未覆盖数。存在缺口时，`firstMissingIndices` 依次列出一个未见输入在各字段候选中的下标。
+当每组样本都通过时，再检查有没有整组输入从来没出现。简单数组只能查已有行。若变更有明确的有限取值集合，可声明每个字段的 `domains`、希望保留的 `retain` 和实际观察 `observations`。工具会从完整输入计算分组键，并分别报告组合总数、不同输入数、重复数和未覆盖数。存在缺口时，`firstMissingIndices` 依次列出一个未见输入在各字段候选中的下标。
 
 缺资料不会抹掉已知违规。某一行只允许 A，实测却选了 B，即使同组另一行没有判据，前一行仍记入 `violations`，后一行记入 `missing`。一个组的汇总状态不能代替逐行依据。
 
