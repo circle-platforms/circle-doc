@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 function canonical(value) {
   if (typeof value === 'number' && (!Number.isSafeInteger(value) || Object.is(value, -0))) {
-    throw new Error('请把高精度数值、小数和带符号的零写成原始字符串。');
+    throw new Error('Encode high-precision numbers, decimals, and signed zero as raw strings.');
   }
   if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
   if (value && typeof value === 'object') {
@@ -31,7 +31,7 @@ function projectMatrix(matrix) {
     !Array.isArray(retain) ||
     !Array.isArray(observations)
   ) {
-    throw new InputError('请提供样本数组，或同时提供 domains、retain 和 observations。');
+    throw new InputError('Expected an array of sample rows or a matrix object with domains, retain, and observations.');
   }
   const names = Object.keys(domains);
   if (
@@ -40,7 +40,7 @@ function projectMatrix(matrix) {
     new Set(retain).size !== retain.length ||
     retain.some((k) => typeof k !== 'string' || !Object.hasOwn(domains, k))
   ) {
-    throw new InputError('retain 只能列出不重复的已声明字段，至少留出一个字段供删除检查。');
+    throw new InputError('retain must list unique declared domain fields and leave at least one field omitted for reduction analysis.');
   }
   let expected = 1;
   const axes = new Map();
@@ -51,10 +51,10 @@ function projectMatrix(matrix) {
       !values.length ||
       new Set(values.map(canonical)).size !== values.length
     )
-      throw new InputError('每个字段的候选值都要非空且不重复。');
+      throw new InputError('Each domain field must have a nonempty array of unique candidate values.');
     axes.set(name, new Map(values.map((v, i) => [canonical(v), i])));
     expected *= values.length;
-    if (!Number.isSafeInteger(expected)) throw new InputError('组合总数超出精确计数范围。');
+    if (!Number.isSafeInteger(expected)) throw new InputError('Declared domain product exceeds exact safe integer range.');
   }
   const inputs = new Set();
   const rows = observations.map((row, i) => {
@@ -67,7 +67,7 @@ function projectMatrix(matrix) {
       Object.keys(input).length !== names.length ||
       names.some((k) => !Object.hasOwn(input, k) || !axes.get(k).has(canonical(input[k])))
     ) {
-      throw new InputError('/observations/' + i + ' 应提供完整的域内输入，不能自行填写 key。');
+      throw new InputError('At /observations/' + i + ', provide a complete in-domain input object without a separate key field.');
     }
     const id = names.reduce((n, k) => n * axes.get(k).size + axes.get(k).get(canonical(input[k])), 0);
     inputs.add(id);
@@ -107,13 +107,13 @@ function verdict(group, distinct) {
 
 export function checkReduction(input) {
   const { rows, coverage } = Array.isArray(input) ? { rows: input } : projectMatrix(input);
-  if (!rows.length) throw new Error('需要非空的样本数组。');
+  if (!rows.length) throw new Error('Expected a nonempty array of sample rows.');
   const groups = new Map();
   for (const [index, row] of rows.entries()) {
     if (row === null || typeof row !== 'object' || !Object.hasOwn(row, 'key') || row.key === null)
-      throw new Error('/' + index + '/key 应列出作决定时已知的字段。');
+      throw new Error('At /' + index + '/key, provide the non-null fields visible at decision time.');
     if (row.allowed !== null && !Array.isArray(row.allowed))
-      throw new Error('/' + index + '/allowed 需要完整结果数组，缺少依据时填 null。');
+      throw new Error('At /' + index + '/allowed, expected an array of complete allowed outcomes, or null when unknown.');
     const key = canonical(row.key);
     if (!groups.has(key))
       groups.set(key, {
@@ -172,7 +172,7 @@ export function checkReduction(input) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   try {
-    if (process.argv.length !== 3) throw new Error('请指定一个 UTF-8 JSON 文件。');
+    if (process.argv.length !== 3) throw new Error('Provide one UTF-8 JSON file path.');
     const audit = checkReduction(readCases(process.argv[2]));
     console.log(JSON.stringify(audit, null, 2));
     if (audit.coverage?.missing || audit.counts.compatible_on_sample !== audit.groups)
@@ -181,7 +181,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     console.error(
       error instanceof InputError || (error.constructor === Error && !error.code)
         ? error.message
-        : '样本不可读或 JSON 格式不正确。',
+        : 'Input file is unreadable or contains malformed JSON.',
     );
     process.exitCode = 2;
   }

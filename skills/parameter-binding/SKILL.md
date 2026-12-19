@@ -1,6 +1,6 @@
 ---
 name: parameter-binding
-description: Design, implement, or review how a fixed grammar, command, template, spreadsheet, or tool call gets its variable arguments from source text, a resource inventory, or prior outputs. Use for ambiguous bindings, constraint checks, IDE feedback, and deciding whether a new feature, spreadsheet method, or service change needs model, catalog, tool, runtime, or component work. Trigger when the user says “评审参数绑定”, “为什么总是填旧 IP”, “改一个功能要动哪几层”, “服务迁移评审”, “这个参数能不能删掉”, or “检查表格参数绑定”. Skip ordinary text substitution with no question about meaning or provenance.
+description: Design, implement, or review how a fixed grammar, command, template, spreadsheet, or tool call binds variable arguments from source text, a resource inventory, or prior outputs. Use for ambiguous bindings, constraint checks, IDE feedback, agent-message and terminology reviews, and deciding whether a new feature, spreadsheet method, or test-environment service change needs model, catalog, tool, runtime, or component work. Triggers on Chinese phrases like “评审参数绑定”, “为什么总是填旧 IP”, “改一个功能要动哪几层”, “服务迁移评审”, “这个参数能不能删掉”, or “检查表格参数绑定”. Skip ordinary text substitution with no question about meaning or provenance.
 ---
 
 # Parameter binding
@@ -19,7 +19,7 @@ For a feature, object, method, environment change or redeployment, use [change r
 4. Use the existing types and parser first. Enforce only explicit constraints backed by applicable authority. Preserve allowed literals and disclose unresolved uses under the existing policy. Don't infer operational roles from keywords, variable names, or membership in an address range, because unrelated literals can share the same spelling or subnet.
 5. Ask a model to interpret only the remaining semantic choice. Require source evidence and a possible disconfirming observation. A model claim does not grant authority to execute or certify a result.
 
-For implementation choices, including ambiguity, dependent values, and testing negative inputs, see [design notes](references/design.md). For human messages and model instructions use [writing guidelines](references/writing.md).
+For implementation choices, including ambiguity, dependent values, and testing negative inputs, see [design notes](references/design.md). For Structured English model instructions, bilingual skill descriptions, and Chinese user-facing terminology and quotation rules, use [writing guidelines](references/writing.md).
 
 ## Validate the change
 
@@ -36,4 +36,4 @@ node scripts/check-pairs.mjs path/to/pairs.json
 node scripts/check-reduction.mjs path/to/decisions.json
 ```
 
-Report what changed, the affected use, the evidence for the decision, observed counts with denominators, remaining ambiguity, and the next observation that would change the conclusion. Separate historical evidence, synthetic replay, live effects, and accepted outcomes. Stop at the requested layer. Preserve prior effects and approvals when revising an artifact.
+Report what changed, the affected use, the evidence for the decision, observed counts with denominators, remaining ambiguity, and the next observation that would change the conclusion. Provide Structured English model instructions only when a semantic choice remains, and write Chinese user-facing disclosures with registered vocabulary and curved quotes `“”` per [writing guidelines](references/writing.md). Separate historical evidence, synthetic replay, live effects, and accepted outcomes. Stop at the requested layer. Preserve prior effects and approvals when revising an artifact.

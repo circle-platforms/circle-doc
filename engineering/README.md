@@ -84,7 +84,7 @@ An earlier guide split the work into 62 modules. The 20 steps above reorder by w
 |Case recompose|8|4|0|3|0|1|
 |Script authoring|17|5|1|6|3|2|
 |Script merge|6|6|0|0|0|0|
-|On-device validation|8|5|0|1|0|2|
+|Test execution|8|5|0|1|0|2|
 |Failure analysis and rework|7|2|2|1|0|2|
 |Delivery|6|1|2|2|1|0|
 |Total|62|30|6|15|4|7|

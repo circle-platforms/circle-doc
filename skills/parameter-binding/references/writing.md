@@ -1,6 +1,23 @@
 # Fixed instructions and disclosures
 
-Write internal names, comments, schema descriptions, and model-facing instructions in precise English. Write user-facing explanations in Chinese for Chinese projects. For skill frontmatter descriptions, state the purpose and trigger condition in English and append the Chinese trigger phrases users actually say (within 1,024 characters). Preserve exact quotes, protocol tokens, and existing machine-readable markers.
+Write every model-facing surface in precise Structured English: internal names, code comments, MCP tool, parameter, and schema descriptions, `SKILL.md` bodies, bundled skill `references/*.md`, skill CLI script diagnostics, subagent definitions (`agents/*.md`), task briefs, and quote-box headers (`· Ref ...`). Write user-facing and admin-facing surfaces in natural Chinese for Chinese projects: console UI, operator CLI output, human receipts, guides, delivery reports, and model-authored Chinese report fields (whose English schema description explicitly specifies that the value is written in Chinese using canonical user terms). For skill frontmatter `description` fields, state purpose and trigger conditions in English and append explicit Chinese trigger phrases (`Triggers on Chinese phrases like “...”`, within 1,024 characters). Preserve verbatim source quotes, CLI commands, device outputs, protocol tokens, and fixed parser markers (such as `供模型引用`) in their original language.
+
+## Terminology authority, quotes, and canonical Chinese terms
+
+Follow the priority hierarchy `Claude official Chinese docs (https://claude.com/docs) > product manual / OpenKM > existing contract vocabulary`. When a project maintains a generated contract vocabulary (such as `contracts/generated` `labelOf`), read enumerations, error codes, and UI labels exclusively from that single source—never hand-roll duplicate label tables, never coin informal shorthand, and never branch program logic on reader-facing prose.
+
+Use curved double quotes `“”` (and nested curved single quotes `‘’`) in Chinese prose, UI, receipts, and reports; retire corner brackets `「」` and `『』`. Address the reader directly as `您` in UI/guide prompts and use `用户` for third-person factual records and roles (retiring `成员` and `使用者`); use `管理员` for administrators.
+
+|Concept|Canonical Chinese term|Retired / avoid in user-facing prose|
+|---|---|---|
+|Test environment|`测试环境` / `测试环境状态`|`测试床`, `床位`, `主床`, `床闸`, `自动化测试环境` (`整套环境` instead of `整台`; technical ID `test-bed` stays in code/paths only)|
+|Executor|`执行器`|`运行器` (except pinned technical pack IDs like `runner-workbook`)|
+|Test case|`测试用例` / `测试用例的问题`|`原始用例` / `原始用例的问题` (use `用例原句` only for verbatim source text)|
+|Test execution & verdicts|`测试执行`; `未执行`, `没有得出结论`|`上机`, `上机验证`, `未运行`, `无结论`|
+|Deterministic check vs. review|`检查` / `验证` (programmatic); `审核` / `复核` (review)|`审校`, unmotivated `核对`/`核验`/`校验` drift|
+|Open issues & gaps|`未决问题`; `数据缺口` (UI short form `缺资料` only in defined slots)|`待定问题`|
+|Skill / workflow|`通用 skill` / `skill`, `工作流`|`通用技能`, `任务包` in end-user/model refusals|
+|Spaces vs. teams|`公共空间` (internal id `team`) vs. `团队`|Conflating the shared public space with created teams|
 
 |Situation|Model instruction|Example for a Chinese reader|
 |---|---|---|

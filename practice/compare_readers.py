@@ -28,7 +28,7 @@ def decoder(path):
 
 
 def command(line, prompt=None, timeout=None):
-    raise AssertionError("只核对参数，不执行操作。")
+    raise AssertionError("只检查参数，不执行操作。")
 
 
 def judge(read, cell, value):

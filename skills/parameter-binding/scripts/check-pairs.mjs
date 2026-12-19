@@ -7,27 +7,27 @@ const subset = (a, b) => a.every(value => contains(b, value));
 
 function evaluate(side, path) {
   if (!Array.isArray(side?.allowed) || !side.allowed.length) {
-    throw new Error(path + '/allowed 需要至少一个完整的允许结果。');
+    throw new Error('At ' + path + '/allowed, expected a nonempty array of allowed complete outcomes.');
   }
   const observation = side.observed;
   if (!['value', 'rejected', 'unobserved', 'unresolved'].includes(observation?.state)) {
-    throw new Error(path + '/observed/state 只接受 value、rejected、unobserved 或 unresolved。');
+    throw new Error('At ' + path + '/observed/state, expected one of value, rejected, unobserved, or unresolved.');
   }
   if (Object.hasOwn(observation, 'value') !== (observation.state === 'value')) {
-    throw new Error(path + '/observed 仅在状态为 value 时必须提供 value。');
+    throw new Error('At ' + path + '/observed, provide value if and only if state is value.');
   }
   if (observation.state !== 'value') return observation.state;
   return contains(side.allowed, observation.value) ? 'correct' : 'wrong';
 }
 
 export function compare(pairs) {
-  if (!Array.isArray(pairs) || pairs.length === 0) throw new Error('请提供非空的对照数组。');
+  if (!Array.isArray(pairs) || pairs.length === 0) throw new Error('Expected a nonempty JSON array of comparison pairs.');
   const seen = new Set();
   const sides = { correct: 0, wrong: 0, unresolved: 0, rejected: 0, unobserved: 0 };
   const results = pairs.map((pair, index) => {
     const path = '/' + index;
     if (typeof pair?.id !== 'string' || !pair.id.trim() || seen.has(pair.id)) {
-      throw new Error(path + '/id 应为非空、未重复的标识。');
+      throw new Error('At ' + path + '/id, expected a unique nonempty string identifier.');
     }
     seen.add(pair.id);
     const { left, right, relation } = pair;
@@ -35,14 +35,14 @@ export function compare(pairs) {
     const b = evaluate(right, path + '/right');
     if (relation === 'change') {
       if (left.allowed.some(v => contains(right.allowed, v))) {
-        throw new Error(path + ' 要求结果变化，但两侧允许结果有交集。');
+        throw new Error('At ' + path + ', relation is change, so left.allowed and right.allowed must be disjoint.');
       }
     } else if (relation === 'preserve') {
       if (!(subset(left.allowed, right.allowed) && subset(right.allowed, left.allowed))) {
-        throw new Error(path + ' 要求结果保持，但两侧允许结果集合不同。');
+        throw new Error('At ' + path + ', relation is preserve, so left.allowed and right.allowed must be equal sets.');
       }
     } else {
-      throw new Error(path + '/relation 只接受 change 或 preserve。');
+      throw new Error('At ' + path + '/relation, expected change or preserve.');
     }
     sides[a]++;
     sides[b]++;
@@ -59,7 +59,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     if (process.argv.length !== 3) throw new Error();
     input = readCases(process.argv[2]);
   } catch (error) {
-    console.error(error instanceof InputError ? error.message : '请指定一个可读取的 UTF-8 JSON 文件。');
+    console.error(error instanceof InputError ? error.message : 'Provide one readable UTF-8 JSON file path.');
     process.exitCode = 2;
   }
   if (!process.exitCode) {
