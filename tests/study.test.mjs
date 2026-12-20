@@ -3,8 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { agree, arms, minDiscordant, plan, powerCurve, rejectionBound, score, signTest, size } from '../paper/study.mjs';
+import { pagesChecker } from './figures.mjs';
 
 const design = JSON.parse(readFileSync(new URL('../examples/unseen-study.json', import.meta.url), 'utf8'));
+const check = pagesChecker({ read: (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'), pages: ['paper/next-study.md'] });
 
 test('every family meets every arm the same number of times', () => {
   const schedule = plan(design);
@@ -105,13 +107,12 @@ test('the discordant-pair thresholds quoted in the study draft are the ones the 
   assert.equal(signTest(0, 5), 0.0625);
   assert.equal(signTest(0, 6), 0.03125);
   assert.ok(signTest(1, 7) >= 0.05 && signTest(1, 8) < 0.05);
-  // Both language editions of the page quote the same thresholds.
-  const english = readFileSync(new URL('../paper/next-study.md', import.meta.url), 'utf8');
-  assert.match(english, /0\.0625 at 5 pairs and 0\.03125 at 6/);
-  assert.match(english, /with 1 pair the other way, 9 pairs are needed to go below 0\.05, and with 2 pairs the other way, 12/);
-  const chinese = readFileSync(new URL('../paper/next-study.zh.md', import.meta.url), 'utf8');
-  assert.match(chinese, /5 对时为 0\.0625，6 对时为 0\.03125/);
-  assert.match(chinese, /要到 9 对才低于 0\.05；有 2 对相反时要 12 对/);
+  // Both language editions of the page quote the same thresholds: each figure is read where the page marks it.
+  check('thresholds', {
+    'paper/next-study.md': {
+      figures: { p5: signTest(0, 5), five: 5, p6: signTest(0, 6), six: 6, oneOpposite: 1, needOne: minDiscordant(1, 0.05), alpha: 0.05, twoOpposite: 2, needTwo: minDiscordant(2, 0.05) },
+    },
+  });
   // The log-space branch agrees with the exact branch across the switch at 1000 pairs.
   const bounds = [998, 999, 1000, 1001, 1002].map((n) => rejectionBound(n, 0.05));
   for (let i = 1; i < bounds.length; i++) assert.ok(bounds[i] - bounds[i - 1] >= 0 && bounds[i] - bounds[i - 1] <= 1);

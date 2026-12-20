@@ -14,11 +14,13 @@ import { caseText, label, usePoints } from '../compile/lib/tasks.mjs';
 import { ADDRESS, DECLARERS, FIRST_ARMS, INTENT_ARM, INTENT_SYSTEM, MODES, deliverIntent, firstRequests, intentUserPrompt, placeholderCase, scoreFirst } from '../compile/explore/intent.mjs';
 import { CONDITIONS, REVISERS, feedback, firstPlans, reference, reviewRequests, scoreReview } from '../compile/explore/review.mjs';
 import { NEGATIVE, exploreTasks, negativeTasks } from '../compile/explore/tasks.mjs';
+import { codeSpans, linkTargets, pagesChecker } from './figures.mjs';
 
 const design = { seed: 'circle-doc-compile-explore-test', tasksPerFamily: 1, sources: ['own', 'oracle', 'copy', 'first', 'eager', 'wrongService'], conditions: CONDITIONS };
 const tasks = exploreTasks(design);
 const sides = tasks.flatMap((task) => ['a', 'b'].map((side) => [task, side]));
 const documentation = /^(192\.0\.2|198\.51\.100|203\.0\.113)\./;
+const check = pagesChecker({ read: (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'), pages: ['compile/prereg.md'] });
 
 test('the negative family: an address that is wrong on purpose stays as written on both beds', () => {
   const negative = negativeTasks(design.seed);
@@ -264,22 +266,26 @@ test('the review round: the score of a reviewer that repeats itself, and of one 
 });
 
 test('the pre-registration logs both comparisons under the names the code uses', () => {
-  // Both editions of the pre-registration carry the entry, each with the count words of its own language.
-  const editions = {
-    zh: { file: '../compile/prereg.zh.md', title: '增加两组探索性对照', numeral: { 3: '三', 4: '四' }, conditions: (word) => `随附的消息分${word}种`, modes: (word) => `按${word}种规则各读一遍` },
-    en: { file: '../compile/prereg.md', title: 'Two exploratory arms are added', numeral: { 3: 'three', 4: 'four' }, conditions: (word) => `one of ${word} accompanying messages`, modes: (word) => `read under ${word} rules` },
-  };
-  const entries = Object.values(editions).map(({ file, title, numeral, conditions, modes }) => {
-    const page = readFileSync(new URL(file, import.meta.url), 'utf8');
-    const entry = page.split('\n- ').find((item) => item.includes(title));
-    for (const name of [...CONDITIONS, ...MODES, ...FIRST_ARMS, 'compile/explore/', 'compile/anthropic.mjs', 'compile/lib/policies.mjs']) assert.ok(entry.includes(`\`${name}\``), `${file} ${name}`);
-    assert.ok(entry.includes(conditions(numeral[CONDITIONS.length])) && entry.includes(modes(numeral[MODES.length])), file);
-    return entry;
-  });
-  for (const entry of entries)
-  for (const model of ['haiku-5-5', 'sonnet-5-5']) {
+  // Both editions of the pre-registration carry the entry; its counts are marked and its names are code spans.
+  const models = ['haiku-5-5', 'sonnet-5-5'];
+  for (const model of models) {
     const design = JSON.parse(readFileSync(new URL(`../compile/results/explore-${model}/design.json`, import.meta.url), 'utf8'));
-    assert.ok(entry.includes(`results/explore-${model}/design.json`));
     assert.deepEqual([design.model.id, design.conditions, design.earlier], [`claude-${model}`, CONDITIONS, `../pilot-2-${model}/responses.jsonl`]);
   }
+  const named = [...CONDITIONS, ...MODES, ...FIRST_ARMS, 'compile/explore/', 'compile/anthropic.mjs', 'compile/lib/policies.mjs'];
+  check('explore', {
+    'compile/prereg.md': {
+      figures: { conditions: CONDITIONS.length, modes: MODES.length },
+      items: {
+        entry: (entry) => {
+          const spans = codeSpans(entry);
+          const targets = linkTargets(entry);
+          return [
+            ...named.filter((name) => !spans.includes(name)).map((name) => `does not name ${name}`),
+            ...models.filter((model) => !targets.includes(`results/explore-${model}/design.json`)).map((model) => `does not link the design of ${model}`),
+          ];
+        },
+      },
+    },
+  });
 });

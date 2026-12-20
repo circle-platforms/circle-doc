@@ -23,6 +23,7 @@ node .github/checks/hub-snapshot.mjs <circle-hub>     # Hub probes at the pinned
 ## Rules
 
 - Every number in prose comes from a JSON file in the repository and is recomputed by a script; change all three together and rerun the script. Never edit a count by hand.
+- The tests read a figure of a `compile/` page (and of `paper/next-study.md`) where the page marks it with a comment that a renderer does not show: `<!--n:topic.name-->` before the figure, `<!--table:topic.name-->` on the line before a table of figures, and `block`, `list` and `item` markers for the rest ([tests/figures.mjs](tests/figures.mjs)). A test names every marker of its topic on both language pages and the value each must read, and never matches a sentence, so the words around a figure are free. A figure added to such a page is marked in both languages and named in the test of its topic; a page gets no marker inside a heading or a code span.
 - Keep observed results, synthetic replays, model interpretations and engineering proposals apart. Report a skipped or unrun check as such.
 - Addresses use 192.0.2.0/24. `compile/` also writes an author's environment in 198.51.100.0/24 and addresses outside the test environment in 203.0.113.0/24. The docs checks refuse other IPv4 addresses and absolute home paths.
 - `compile/prereg.md` lists the files the confirmatory seed is taken from. They are frozen once `compile/confirmatory.json` carries a seed: a later change to any of them replaces the seed and voids the answers collected under it, so do not edit them for style.

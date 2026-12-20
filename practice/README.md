@@ -52,7 +52,7 @@ Each group uses the same 58 candidate addresses. Every pair has two environments
 |File service moves from A to B|0/58|0/58|58/58|
 |Two TCP services swap ports|0/58|0/58|58/58|
 |Same-port services swap TCP and UDP|0/58|0/58|58/58|
-|Both-side hits|0/174|0/174|174/174|
+|Both-side hits|0/<!--n:quoted.pairs-->174|0/<!--n:quoted.pairs-->174|<!--n:quoted.pairs-->174/<!--n:quoted.pairs-->174|
 |Per-side hits|174/348|174/348|348/348|
 |Only reverse interface and registration order; execution arguments unchanged|348/348|348/348|348/348|
 
