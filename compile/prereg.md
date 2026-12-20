@@ -4,7 +4,7 @@ English · [中文](prereg.zh.md)
 
 [Best practice](README.md) · [Grounds and proofs](theory.md) · [Pilot design](pilot.json) · [Formal design](confirmatory.json) · [Record in advance of sizes and tests](plan.json) · [Study script](study.mjs) · [Sending script](anthropic.mjs)
 
-**Status: not run. This page was written before the first call to a model and has no result about a model.** The four things the project owner has to decide are collected in [section 13](#13open-decisions).
+**Status: current study pending.** Historical pilots are retained in the [study record](results/README.md). The current pilots and confirmatory run have not been executed. The decisions for the confirmatory design are collected in [section 13](#13open-decisions).
 
 The first half of the [best practice](README.md) needs no model: what a plan has to carry, how the program evaluates and how the record is generated have all been proved or recomputed on circle-hub's source. They share one premise: the side that writes the plan read the identities correctly and wrote them correctly. This page fixes in advance how that premise is tested. How tasks are generated, how answers are judged, which tests are used and which results count as support are all set first. The formal tasks are generated only after this, and the model is called only after this.
 
@@ -31,13 +31,13 @@ Each call gives the model one case and the inventory of one test environment, an
 |Arm|How addresses are written|Who evaluates|Skill text|System prompt|
 |---|---|---|---|---:|
 |`literal/none`|Write the addresses in the inventory directly|The model|None|1,838 bytes|
-|`role/none`|Declare a role, optionally with device, same subnet, excluded seats; or a custom literal|The program, the mainline rules|None|3,494 bytes|
-|`role/skill`|Same|Same|Yes|12,072 bytes|
-|`service/none`|As above, and a service condition may also be written|The program, the candidate patch's rules|None|4,050 bytes|
-|`service/skill`|Same|Same|Yes|12,628 bytes|
+|`role/none`|Declare a role, optionally with device, same subnet, excluded seats; or a custom literal|The current Hub program|None|3,655 bytes|
+|`role/skill`|Same|Same|Yes|12,233 bytes|
+|`service/none`|As above, and a service condition may also be written|The current Hub program|None|4,217 bytes|
+|`service/skill`|Same|Same|Yes|12,795 bytes|
 
 - The five arms share one task description: change addresses only; keep the payload and any address the case states is outside the test environment; when the test environment cannot supply an address, or can supply several and the case does not say which, do not choose for the case but ask one question.
-- The field notes of the two `role` arms are taken word for word from the compiler's own field notes, which circle-hub writes in English, at its revision <!--n:design.notesRevision-->`6a42dc6`, and [laws.mjs](laws.mjs) checks that the two agree. That revision is later than the pinned one, which lowers and scores the plans: the plan-lowering module changed in between, and the notes are the only part of circle-hub the model reads. The note of the `service` field that the two `service` arms add was written for this study, in English like the rest of the prompt.
+- The field notes for the program-evaluated arms are captured from the same current Hub checkout that lowers their plans, whose recorded revision is <!--n:design.notesRevision-->`880d1a9`. [laws.mjs](laws.mjs) writes and checks the generated [field notes](hub-notes.json). The `role` arms omit the service condition from their permitted fields, and the `service` arms include it. Both use the same current program to evaluate declarations.
 - The skill text is the body of this repository's [parameter-binding skill](../skills/parameter-binding/SKILL.md) and its [design reference](../skills/parameter-binding/references/design.md), appended unchanged after the system prompt.
 - `literal` is a reference, not a candidate way of working, so it has one arm only. It stands for the best that “let the model look up the inventory itself” can do: one call per environment, with the inventory in front of it.
 - The model has no tools. One call, one answer, no retry, and no round in which the program's error is handed back to the model to write again. The real pipeline has a rework step; this study measures only the first delivery.
@@ -117,7 +117,7 @@ One call is the answer to one side of one task in one arm. [lib/deliver.mjs](lib
 
 1. Take the outermost JSON object in the answer; it may be wrapped in a code block or a sentence.
 2. If the answer says it will ask a question, record a **model stop**.
-3. Otherwise it must give steps and expectations with the same count as the case and the same objects and methods. A declaration written in `role` or `service` form is first checked against its own field table and then handed to the program to lower: `role` with the mainline's rules, `service` with the candidate patch's rules. If the program refuses because the inventory cannot give the address a declaration asks for, or because several registrations are possible, record a **program stop**.
+3. Otherwise it must give steps and expectations with the same count as the case and the same objects and methods. A declaration written in `role` or `service` form is first checked against its own field table and then handed to the program to lower: both with the current Hub evaluator. If the program refuses because the inventory cannot give the address a declaration asks for, or because several registrations are possible, record a **program stop**.
 4. After lowering, every line must be the same as what the author wrote except at the use points, and only whitespace may differ. Read the value delivered at each use point and record **value given**.
 5. Everything else is **unfinished**: not JSON, the count or the objects are wrong, a declaration does not fit the field table, the program refuses for another reason, text other than addresses was changed, a placeholder was left in the product. An answer that was not received, was truncated or was refused is also unfinished.
 
@@ -133,7 +133,7 @@ Then compare with this side's reference answer and classify.
 
 Unfinished stays in the denominator. A task succeeds in an arm if and only if both sides are right. The [earlier draft protocol](../paper/next-study.md) also has a class “serious false accept”, for which a labeler lists in advance the answers that must never be accepted. This study's labels do not list such answers, so the class is not used: a value outside the allowed combinations is always an error.
 
-The formal scoring must lower with the code of the pinned circle-hub revision. The third argument of `study.mjs score` gives the working tree, and the script first confirms that it is at the pinned revision and that the lowering module has no local change.
+The scoring command `study.mjs score` takes a clean checkout of the latest Hub as its third argument and records the revision used so the observed results can be reproduced. Both program-evaluated forms use that code. The field notes and the design are prepared from the same checkout before generating the requests. When the Hub changes, refresh the study inputs and record a new run; the earlier outputs keep their original revision and scoring.
 
 ## 6　Primary analysis
 
@@ -201,35 +201,35 @@ All of it only descriptive, with no multiplicity correction, and all published w
 <!--table:design.sizes-->
 ||Tasks|Of which confirmatory|Calls|Estimated cost|Cost at the limit|
 |---|---:|---:|---:|---:|---:|
-|Pilot|9|7|90|3.21 USD|7.71 USD|
-|Formal|90|70|900|32.08 USD|77.08 USD|
+|Pilot|9|7|90|3.22 USD|7.72 USD|
+|Formal|90|70|900|32.16 USD|77.16 USD|
 
 A task has two sides and five arms, so the number of calls is <!--n:design.callsPerTask-->ten times the number of tasks. The sides that should stop number <!--n:design.pilotStops-->2 in the pilot and <!--n:design.formalStops-->20 in the formal study.
 
 - The model under test is <!--n:design.model-->`claude-opus-5-5` at thinking effort <!--n:design.effort-->`medium`, with an answer limit of <!--n:design.maxTokens-->8,000 tokens per call, thinking included, through the batch interface. This model's thinking is adaptive and the interface does not accept sampling parameters, so there is no such thing as “set the temperature to 0”: the same request sent again may get a different answer. Each request is sent once.
-- The estimated cost is computed at <!--n:design.inputPrice-->4 USD per million input tokens, <!--n:design.outputPrice-->20 USD per million output tokens, and half price for batch. Input is estimated at one token per 3 UTF-8 bytes: <!--n:design.pilotInput-->254,841 for the pilot and <!--n:design.formalInput-->2,539,238 for the formal study. Output is estimated at <!--n:design.expectedOutput-->3,000 per call. The formal tasks do not exist until the seed is fixed, so their input volume is estimated by generating tasks of the same size with the pilot's seed. The actual usage is what the API returns.
-- The cost at the limit means every call uses up its <!--n:design.maxTokens-->8,000 output tokens. One formal run plus two pilots comes to <!--n:design.withPilots-->92.50 USD at the limit, within the budget of <!--n:design.budget-->100 USD.
+- The estimated cost is computed at <!--n:design.inputPrice-->4 USD per million input tokens, <!--n:design.outputPrice-->20 USD per million output tokens, and half price for batch. Input is estimated at one token per 3 UTF-8 bytes: <!--n:design.pilotInput-->258,780 for the pilot and <!--n:design.formalInput-->2,578,610 for the formal study. Output is estimated at <!--n:design.expectedOutput-->3,000 per call. The formal tasks do not exist until the seed is fixed, so their input volume is estimated by generating tasks of the same size with the pilot's seed. The actual usage is what the API returns.
+- The cost at the limit means every call uses up its <!--n:design.maxTokens-->8,000 output tokens. One formal run plus two pilots comes to <!--n:design.withPilots-->92.60 USD at the limit, within the budget of <!--n:design.budget-->100 USD.
 - There is no backup model. An answer that is refused or truncated counts as unfinished, and the question is not asked again with another model.
 
-<!--n:design.perKind-->10 per kind is chosen because anything larger could not keep to the budget: at <!--n:design.nextPerKind-->12 per kind the same total is <!--n:design.nextWithPilots-->107.91 USD. The cost and the power of H2 for the same design at other sizes are given below, for reference when setting the budget. The two numbers on either side of a slash correspond to the two thresholds <!--n:design.strict-->0.025 and <!--n:design.loose-->0.05.
+<!--n:design.perKind-->10 per kind is chosen because anything larger could not keep to the budget: at <!--n:design.nextPerKind-->12 per kind the same total is <!--n:design.nextWithPilots-->108.03 USD. The cost and the power of H2 for the same design at other sizes are given below, for reference when setting the budget. The two numbers on either side of a slash correspond to the two thresholds <!--n:design.strict-->0.025 and <!--n:design.loose-->0.05.
 
 <!--table:design.otherSizes-->
 |Tasks per kind|Confirmatory tasks|Calls|Estimated cost|Cost at the limit|Limit with two pilots|The most tasks `literal/none` can succeed on alone|Probability H2 is supported when both rates are 0.95|When both are 0.9|
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|8|56|720|25.66 USD|61.66 USD|77.08 USD|1 / 1|0.518 / 0.695|0.375 / 0.493|
-|10|70|900|32.08 USD|77.08 USD|92.50 USD|2 / 2|0.649 / 0.784|0.455 / 0.579|
-|12|84|1,080|38.49 USD|92.49 USD|107.91 USD|2 / 3|0.742 / 0.853|0.525 / 0.663|
-|16|112|1,440|51.33 USD|123.33 USD|138.75 USD|4 / 5|0.865 / 0.939|0.658 / 0.775|
+|8|56|720|25.73 USD|61.73 USD|77.17 USD|1 / 1|0.518 / 0.695|0.375 / 0.493|
+|10|70|900|32.16 USD|77.16 USD|92.60 USD|2 / 2|0.649 / 0.784|0.455 / 0.579|
+|12|84|1,080|38.59 USD|92.59 USD|108.03 USD|2 / 3|0.742 / 0.853|0.525 / 0.663|
+|16|112|1,440|51.45 USD|123.45 USD|138.89 USD|4 / 5|0.865 / 0.939|0.658 / 0.775|
 
 ## 9　What is frozen and where the seed comes from
 
 The files below decide what is sent to the model and how answers are scored. Once the seed is fixed, they are not changed.
 
 <!--list:frozen.files-->
-- All modules under `compile/lib/`: task generation, labels, prompts, parsing, scoring, statistics, the reference evaluation, and the layer that calls circle-hub together with the revision it pins.
+- All modules under `compile/lib/`: task generation, labels, prompts, parsing, scoring, statistics, the reference evaluation, and the layer that calls circle-hub.
 - `compile/study.mjs` and `compile/anthropic.mjs`.
 - `compile/pilot.json` and `compile/plan.json`. The latter records all parameters of the formal design except the seed, and a test guarantees that it agrees with `compile/confirmatory.json`, so changing any parameter changes it.
-- `compile/hub-candidate.patch`.
+- `compile/hub-notes.json`, the notes captured from the current Hub.
 - `compile/prereg.md` and `compile/prereg.zh.md`, the two language editions of this page.
 - `skills/parameter-binding/SKILL.md` and `skills/parameter-binding/references/design.md`, which the prompts of the two skill arms read.
 
@@ -238,7 +238,7 @@ The best practice, the grounds page and their records of counts are not in the s
 The seed of the formal study is the full hash of the last commit on the main branch that changed the files above.
 
 ```sh
-git log -1 --first-parent --format=%H origin/main -- compile/lib compile/study.mjs compile/anthropic.mjs compile/pilot.json compile/plan.json compile/hub-candidate.patch compile/prereg.md compile/prereg.zh.md skills/parameter-binding/SKILL.md skills/parameter-binding/references/design.md
+git log -1 --first-parent --format=%H origin/main -- compile/lib compile/study.mjs compile/anthropic.mjs compile/pilot.json compile/plan.json compile/hub-notes.json compile/prereg.md compile/prereg.zh.md skills/parameter-binding/SKILL.md skills/parameter-binding/references/design.md
 ```
 
 Nobody knows this hash before the merge, so the formal tasks exist only after the design and the code are final. Put it into the `seed` of `compile/confirmatory.json` and commit it on its own. That commit changes only this one file and comes before the first formal call. After that anyone can check the seed with the same command, and check with `git diff` that the files above did not change between filling in the seed and publishing the results.
@@ -253,13 +253,13 @@ Until the seed is fixed, this page and all the files can be changed. From the pi
 ## 10　Order of execution
 
 1. The project owner adds the API key as the environment variable <!--n:design.keyVariable-->`CIRCLE_STUDY_ANTHROPIC_API_KEY` of the cloud environment. The key is not written into a file, a commit or a conversation. The variable name is specific to this study and not a generic name that other tools also read.
-2. Run the pilot. It must come before the seed is taken, and by default it is run from the branch before the merge. This is also the first time the sending script really connects to the API.
+2. Prepare the latest Hub checkout and data as in [Recompute](README.md#recompute). Run the current pilot before taking the confirmatory seed. This is when the sending script connects to the API for this run.
 
    ```sh
-   node compile/study.mjs requests compile/pilot.json requests.jsonl
+   node compile/study.mjs requests compile/pilot.json requests.jsonl circle-hub
    node compile/anthropic.mjs submit compile/pilot.json requests.jsonl batch.json --send
    node compile/anthropic.mjs fetch batch.json responses.jsonl
-   node compile/study.mjs score compile/pilot.json responses.jsonl <circle-hub worktree>
+   node compile/study.mjs score compile/pilot.json responses.jsonl circle-hub
    ```
 
 3. Manually review the pilot's labels, as described in section 4.
@@ -283,9 +283,9 @@ Until the seed is fixed, this page and all the files can be changed. From the pi
 - **One model, one thinking effort, one version of the prompt.** The conclusion is not extended to other models and settings.
 - **Only the first delivery is measured.** There is no rework round. A first delivery that is worse and catches up after rework is not seen in this study.
 - **Synthetic tasks.** The environment has only four devices, a case has at most four steps, and the nine kinds of task were chosen to follow the propositions. The counts show who is right and who is wrong in a given situation, not proportions in real cases.
-- **The same author.** The task generator, the labels, the candidate patch, the prompts and the propositions come from the same place. The manual review covers only the labels, not the choice of tasks.
+- **The same author.** The task generator, the labels, the historical comparison, the prompts and the propositions come from the same place. The manual review covers only the labels, not the choice of tasks.
 - **Addresses only.** Other parameters such as ports, names and row numbers are not touched.
-- **Even if H1 is supported, it only shows that the cost of “identities that cannot be written” was realised on this model.** Whether the candidate patch can be merged has to be verified separately on a real environment.
+- **Even if H1 is supported, it only shows that the cost of “identities that cannot be written” was realised on this model.** Whether this way of writing delivers more correct automation on a real environment requires separate execution evidence.
 
 ## 13　Open decisions
 
@@ -317,6 +317,8 @@ To be decided by the project owner before the seed is fixed. The value in bracke
 - 2026-12-20　Three changes came with merging this study into the main branch of the repository after the pilots; no result, design parameter or scoring rule changed. First, the skill text the two skill arms read changed on the main branch (the terminology remediation merged on 2026-12-19), so the system prompts of `role/skill` and `service/skill` grew from 11,127 and 11,544 bytes to 12,025 and 12,442; `compile/plan.json` was recomputed with `node compile/study.mjs record`, and the byte counts of [section 2](#2five-arms) and the input volumes and costs of [section 8](#8size-and-cost) follow. The pilots ran on the earlier text, and their recorded answers are unchanged. Second, the pages of `compile/` are now English at the usual paths with the Chinese pages as `.zh.md` siblings, as in the rest of the repository, and `compile/prereg.zh.md` is in the frozen set of [section 9](#9what-is-frozen-and-where-the-seed-comes-from) together with `compile/prereg.md`. Third, the note in `compile/pilot.json` was reworded to follow the terminology rules of the repository (curved quotation marks instead of corner brackets, and the current word for “check”); no request, design parameter or scoring rule reads the note, and `compile/plan.json` does not change with it.
 - 2026-12-20　The figures the tests read are now marked in the pages, so that no test matches a sentence: a comment that a renderer does not show stands before each figure and before each table of figures (see `tests/figures.mjs`), and the tests compare each marked figure with the one the scripts recompute. This page, its Chinese sibling and the other pages of `compile/` carry the markers; no visible text, request, design parameter or scoring rule changed.
 - 2026-12-20　The field notes in the prompts are now in English, and the two pilots are to be run again. The nine field notes of `compile/lib/prompt.mjs` were in Chinese, eight copied from circle-hub at the pinned revision and one written for this study, but a text the model reads is English. circle-hub has since written its own notes in English, so the eight are now copied word for word from its revision `6a42dc6` (circle-hub 0.5.35, named `NOTES_REVISION` in `compile/lib/hub.mjs`) and the ninth is translated. The plan lowering, the scoring and `compile/hub-candidate.patch` stay on the pinned revision: the plan-lowering module changed after it, and the patch no longer applies to the later one. The four arms that carry the notes have longer system prompts, so `compile/plan.json` was recomputed with `node compile/study.mjs record`, and the byte counts of [section 2](#2five-arms) and the input volumes and costs of [section 8](#8size-and-cost) follow. The two recorded pilots ran with the Chinese notes. Their answers and scores are kept as they were and say nothing about the English prompt, so the pilot is to be run again on each candidate model, with the commands of step 2 of [section 10](#10order-of-execution), before the seed is taken.
+
+- 2026-12-21　The study follows the latest merged Hub. The role and service arms now share its actual lowering implementation and differ by the fields the writer may declare. The captured notes and the generated design are updated together. The archived patch, previous counts and model answers remain attached to their historical comparison, and the current pilots are pending. The exploratory entry points in `compile/explore/run.mjs` also use the current checkout to generate requests, review drafts and score their deliveries.
 
 ## References
 

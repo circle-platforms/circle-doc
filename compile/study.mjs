@@ -1,24 +1,22 @@
 // Run the compile study of compile/prereg.md up to, and after, the model. Standard library only.
 //   node compile/study.mjs plan <design.json> [<stand-in seed>]       what will be run, and the digests of the tasks and labels
-//   node compile/study.mjs requests <design.json> <requests.jsonl>    one request per trial, in the seeded order
+//   node compile/study.mjs requests <design.json> <requests.jsonl> <circle-hub>  one request per trial, in the seeded order
 //   node compile/study.mjs fake <design.json> <policy> <responses.jsonl>   answers of a stand-in policy (lib/policies.mjs)
-//   node compile/study.mjs score <design.json> <responses.jsonl> [<circle-hub>]
+//   node compile/study.mjs score <design.json> <responses.jsonl> <circle-hub>
 //   node compile/study.mjs usage <design.json> <responses.jsonl>      what the answers used and what that cost
 //   node compile/study.mjs sheet <design.json> <sheet.json> [<tasks>]  a blank label sheet for a reviewer who sees no answer;
 //                                                                     as many tasks as the design's labelAudit says, or all of them
 //   node compile/study.mjs agree <design.json> <sheet.json>            the filled sheet against the generated labels
 //   node compile/study.mjs record <confirmatory.json> <pilot.json> <plan.json>   the sizes compile/prereg.md quotes
-// Nothing here calls a model, a device or a network service. With a circle-hub checkout, score
-// lowers plans with the Hub's own code at the pinned revision; without one it uses lib/resolve.mjs,
-// which compile/laws.mjs holds to the same answers, and says so in the report.
+// Nothing here calls a model, a device or a network service. Scoring a current study requires the
+// trusted Hub checkout supplied by the researcher. Both bound arms use its actual lowering.
 // Exit 0: done. 2: input or usage error.
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { PINNED, loadHub } from './lib/hub.mjs';
+import { loadHub } from './lib/hub.mjs';
 import { policy } from './lib/policies.mjs';
-import { systemPrompt, userPrompt } from './lib/prompt.mjs';
-import { lower } from './lib/resolve.mjs';
+import { HUB_NOTES_PROVENANCE, matchesHubNotes, systemPrompt, userPrompt } from './lib/prompt.mjs';
 import { DesignError, labelsOf, nonInferiorityP, scoreInterval, schedule, score, signTest, tasksOf, validateDesign } from './lib/stats.mjs';
 import { FAMILIES, caseText, inventory, usePoints } from './lib/tasks.mjs';
 
@@ -49,7 +47,15 @@ const readLines = (file) => {
 };
 const writeLines = (file, rows) => writeFileSync(file, rows.map((row) => `${JSON.stringify(row)}\n`).join(''));
 const digest = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const reference = { main: (plan, bed) => lower(plan, bed, 'main'), candidate: (plan, bed) => lower(plan, bed, 'candidate') };
+export async function loadStudyHub(checkout) {
+  const hub = await loadHub(checkout);
+  if (!matchesHubNotes(hub.notes)) fail('Refresh the recorded field notes and study plan from this Hub before preparing or scoring the current study.');
+  return hub;
+}
+
+export const hubProvenance = (hub) => ({
+  revision: hub.head, moduleSha256: hub.moduleSha256, schemaSha256: hub.schemaSha256, notesSha256: hub.notesSha256,
+});
 
 export function requestsOf(design) {
   const tasks = tasksOf(validateDesign(design));
@@ -75,6 +81,7 @@ export function planOf(design) {
   const requests = requestsOf(design);
   return {
     seed: design.seed,
+    hubNotes: HUB_NOTES_PROVENANCE,
     tasks: tasks.length,
     confirmatoryTasks: tasks.filter((task) => task.confirmatory).length,
     families: Object.fromEntries(FAMILIES.filter((family) => tasks.some((task) => task.family === family.id)).map((family) => [family.id, tasks.filter((task) => task.family === family.id).length])),
@@ -248,10 +255,11 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       const record = { pilot: piloted, confirmatoryDesign: { tasksPerFamily, arms, margin, alpha, model, labelAudit, budget }, systemPromptBytes, confirmatorySizedWithPilotSeed: sized, confirmatoryTests: operating(design, sized.confirmatoryTasks), sizes };
       writeFileSync(rest[1], `${JSON.stringify(record, null, 2)}\n`);
       console.log(JSON.stringify({ written: rest[1] }, null, 2));
-    } else if (command === 'requests' && design && rest.length === 1) {
+    } else if (command === 'requests' && design && rest.length === 2) {
+      const hub = await loadStudyHub(rest[1]);
       const requests = requestsOf(design);
       writeLines(rest[0], requests);
-      console.log(JSON.stringify({ written: rest[0], ...estimate(design, requests) }, null, 2));
+      console.log(JSON.stringify({ written: rest[0], hub: hubProvenance(hub), requestsSha256: digest(requests), ...estimate(design, requests) }, null, 2));
     } else if (command === 'fake' && design && rest.length === 2) {
       const tasks = tasksOf(validateDesign(design));
       const byId = new Map(tasks.map((task) => [task.id, task]));
@@ -266,10 +274,10 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
         if (Object.hasOwn(responses, row.id)) fail(`${rest[0]} 里 ${row.id} 出现了两次。`);
         responses[row.id] = row.text;
       }
-      const hub = rest[1] ? await loadHub(rest[1]) : null;
-      if (hub && !hub.pinned) fail(`这份 circle-hub 在 ${hub.head}，不是固定的修订 ${PINNED}，或下沉模块有本地改动。`);
-      const { report } = score(design, responses, hub ? hub.lower : reference);
-      console.log(JSON.stringify({ lowering: hub ? `circle-hub ${hub.head}` : 'lib/resolve.mjs（未用 circle-hub 的代码；正式计分必须给出工作树）', ...report }, null, 2));
+      if (!rest[1]) fail('Scoring the current study requires a circle-hub checkout.');
+      const hub = await loadStudyHub(rest[1]);
+      const { report } = score(design, responses, hub.lower);
+      console.log(JSON.stringify({ lowering: `circle-hub ${hub.head}`, hub: hubProvenance(hub), currentRequestsSha256: planOf(design).requestsSha256, responsesSha256: createHash('sha256').update(readFileSync(rest[0])).digest('hex'), ...report }, null, 2));
     } else if (command === 'usage' && design && rest.length === 1) {
       console.log(JSON.stringify(usageOf(design, readLines(rest[0])), null, 2));
     } else if (command === 'sheet' && design && (rest.length === 1 || rest.length === 2)) {

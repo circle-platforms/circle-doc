@@ -593,12 +593,14 @@ test('the command line: plan, requests, stand-in answers, score, usage, sheet an
     return result.stderr;
   };
   assert.equal(ok('study.mjs', 'plan', file('design.json')).trials, 90);
-  assert.equal(ok('study.mjs', 'requests', file('design.json'), file('requests.jsonl')).requests, 90);
+  // The model request command now checks the current Hub; this pure test makes an in-memory
+  // request fixture to exercise the dry-run request parser without a Hub checkout.
+  refused('study.mjs', 'requests', file('design.json'), file('requests.jsonl'));
+  const fixture = requestsOf(JSON.parse(readFileSync(file('design.json'), 'utf8')));
+  writeFileSync(file('requests.jsonl'), fixture.map((row) => JSON.stringify(row)).join('\n') + '\n');
   assert.equal(readFileSync(file('requests.jsonl'), 'utf8').trim().split('\n').length, 90);
   assert.deepEqual(ok('study.mjs', 'fake', file('design.json'), 'oracle', file('responses.jsonl')), { written: file('responses.jsonl'), answers: 90, policy: 'oracle' });
-  const report = ok('study.mjs', 'score', file('design.json'), file('responses.jsonl'));
-  assert.ok(report.lowering.startsWith('lib/resolve.mjs'));
-  assert.deepEqual([report.trials, report.answered, report.arms['service/none'].bothSides, report.arms['literal/none'].bothSides], [90, 90, 9, 9]);
+  assert.match(refused('study.mjs', 'score', file('design.json'), file('responses.jsonl')), /circle-hub checkout/);
   // Stand-in answers carry no usage, so they used nothing.
   const used = ok('study.mjs', 'usage', file('design.json'), file('responses.jsonl'));
   assert.deepEqual([used.trials, used.answers, used.missing, used.inputTokens, used.cutOffAtTheLimit], [90, 90, 0, 0, 0]);

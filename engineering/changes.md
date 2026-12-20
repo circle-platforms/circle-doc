@@ -10,7 +10,7 @@ First find one correct call confirmed by the product owner, then ask three concr
 
 Those three questions often rule out most of the change. **Repair the first place the data is distorted, then follow every entry that consumes that data.**
 
-This page describes the current files and operations against the [verified Hub mainline snapshot](https://github.com/circle-platforms/circle-hub/tree/0dad6826784d13da219d1cfe444209e8b10e636f). Capabilities marked “proposal” or “local candidate” need separate verification and cannot be treated as live interfaces. Every release, redeployment, resource change and device operation requires the matching authorization.
+The file entry points in this guide follow the [public Hub mainline](https://github.com/circle-platforms/circle-hub/tree/main). For a particular investigation, record the actual revision and read the code at that revision. Verify the deployed version, applicable contract and environment before using any capability. Every release, redeployment, resource change and device operation requires the matching authorization.
 
 ## 1　Check this table when a request arrives
 
@@ -68,7 +68,7 @@ Take “view connection pool” as the example. The feature names below are synt
 3. On the new build, verify that the command appears, parameter bounds hold and legal counterexamples behave; on the old build, verify it is not opened early. Build contrasts for same-name overloads, wrong direction, missing required fields and illegal input that still needs to be rejected.
 4. If the existing device-command method can already express, execute and observe the result, keep using it. Don't add one Excel function per new command or one MCP tool to Hub for each, because generic command execution keeps the surface small.
 
-**File entry points.** Using the [FAMX product pack](https://github.com/circle-platforms/circle-hub/tree/0dad6826784d13da219d1cfe444209e8b10e636f/packs/product/famx) as an example, start from the sources of `product.json` and `functions/sync.ts`, then inspect the products of `functions/command-tree.ts`, `commands.ts`, `manual.ts` and `producers.ts`. Other products enter through their own product packs. Only when a new syntactic construction cannot be expressed by the shared parser across products should you consider changing `packs/skill/command-tools/functions/modules/command-check/`. Product-specific senses stay in the product declaration.
+**File entry points.** Using the [FAMX product pack](https://github.com/circle-platforms/circle-hub/tree/main/packs/product/famx) as an example, start from the sources of `product.json` and `functions/sync.ts`, then inspect the products of `functions/command-tree.ts`, `commands.ts`, `manual.ts` and `producers.ts`. Other products enter through their own product packs. Only when a new syntactic construction cannot be expressed by the shared parser across products should you consider changing `packs/skill/command-tools/functions/modules/command-check/`. Product-specific senses stay in the product declaration.
 
 **Bounds on knowledge updates.** Manual explanations and version applicability can be expressed as knowledge materials. Structured command signatures, permissions, effects and value domains come from their authoritative declarations. Knowledge reinjection needs a locked root, verbatim basis and a readable source. Reinjection records themselves do not rewrite originals or add capability to the executor.
 
@@ -99,9 +99,9 @@ First locate whether the change lands in column E (object), F (method), G (param
 
 |Behavior to verify|Current entry|
 |---|---|
-|Whether the executor declares, authenticates and enables|[Contract parsing](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/packs/workflow/case-compile/functions/runtime-contract.ts) and, in the same directory, `profile.ts`, `typed-contract.ts`, `typed-authority.ts`|
+|Whether the executor declares, authenticates and enables|[Contract parsing](https://github.com/circle-platforms/circle-hub/blob/main/packs/workflow/case-compile/functions/runtime-contract.ts) and, in the same directory, `profile.ts`, `typed-contract.ts`, `typed-authority.ts`|
 |How a plan represents and binds actual arguments|`slots.ts`, `binding.ts`, `blocks.ts`, `block-runtime.ts`, `cell-selection.ts` under `packs/workflow/case-compile/functions/`|
-|G-column encode/decode and templates|`g-syntax.ts`, `workbook-rows.ts`, `workbook-template.ts` in the [workbook writer skill](https://github.com/circle-platforms/circle-hub/tree/0dad6826784d13da219d1cfe444209e8b10e636f/packs/skill/runner-workbook/functions/modules/workbook-writer). Embedded copies are generated from the source.|
+|G-column encode/decode and templates|`g-syntax.ts`, `workbook-rows.ts`, `workbook-template.ts` in the [workbook writer skill](https://github.com/circle-platforms/circle-hub/tree/main/packs/skill/runner-workbook/functions/modules/workbook-writer). Embedded copies are generated from the source.|
 |Generation and independent read-back|`case-compile/functions/generate.ts`, `workbook.ts`, plus the actual Python read and call entry|
 |What the author actually saw|`case-compile/tools/contract-lookup.ts`, `task-brief.ts`, `check-plan.ts`, then the tool results the client actually sent|
 
@@ -119,13 +119,13 @@ The file service moved from A to B; A remains reachable. If the compiler still p
 
 Verify the service’s owning device, address, protocol, port, validity scope and evidence that the device actually provides the service. Update the registration through the environment maintenance flow, then re-read the revision that new runs will use. If the user only needs any qualified interface on the device, don't restrict it to follow a specific service, because other legal interfaces would be rejected.
 
-**Capability that exists only as a local candidate.** The [address selection study](../practice/README.md) allows an explicit backend `service` condition. The public baseline does not support that choice. Even when the inventory has the service, verify whether the authoring tool actually in use reads that condition. Don't hand candidate fields straight to an old version, because an unsupported reader can ignore or reject them.
+**Service-qualified selection.** The [earlier address selection study](../practice/README.md) tested an explicit backend `service` condition. The current public source declares the selector in [plan lowering](https://github.com/circle-platforms/circle-hub/blob/main/packs/skill/command-tools/functions/modules/plan-lowering/index.ts). Verify that the installed authoring tool reads the condition and that the inventory bound to the run contains the matching service. A version predating the selector may ignore or reject it.
 
 ### 5.2　The registration entry does not store the service
 
-In the current snapshot, the [user environment registration shape](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/packs/system/automation-platform/types.ts#L27-L36) and the [inventory producer](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/packs/system/automation-platform/inventory-document.ts#L46-L63) form one concrete path. The producer writes `services: []` here. Another source may supply an inventory that already has service registrations. Keep the two sources separate so they are not mixed.
+The [user environment registration shape](https://github.com/circle-platforms/circle-hub/blob/main/packs/system/automation-platform/types.ts) declares service ownership, address, protocol and port. The [inventory producer](https://github.com/circle-platforms/circle-hub/blob/main/packs/system/automation-platform/inventory-document.ts) copies the registered services into the generated manifest and uses an empty list when no service was declared. Read the inventory bound to the booking and verify actual service availability separately.
 
-If users need to register services in the user environment, extend in the following order.
+When a required service is missing from the registration or its form cannot express the requirement, investigate in the following order.
 
 1. Have the environment component declare who can register and read a service, along with device, transport protocol, port, address, and revision. Match addresses to the source contract; don't guess identity from a display name, because labels are not authoritative identifiers.
 2. Synchronously check the component’s registration input, read-back, storage and inventory production. Prefer `types.ts`, `store.ts`, `mcp-server.ts`, `inventory-document.ts` and `environment-documents.ts` under `packs/system/automation-platform/`. Change only the parts that truly lack an entry.
@@ -152,7 +152,9 @@ First separate what changed. Deployment finished, the service is discoverable, u
 |Product pack or knowledge updated|Verify product, build, knowledge path, references and the actual input of new runs. Whether a pack release needs a sync depends on whether the source or producer changed.|Don't clear every cache when only unrelated catalogs changed, because broad invalidation discards valid state. When related entries change, check actual input comparison results.|
 |External system or execution program updated|Check connector resource bindings, execution program files, interface identifiers, registration, booking and read-back permissions.|That a new service is reachable does not mean old workbooks are compatible. Verify that the real reader binds old calls correctly; otherwise keep the old program or recompile for the new version.|
 
-When a current workflow restarts in the same directory, it [compares inputs](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/hub/runs/engine/inputs-now.ts). **A started run** and **restarting one compile in an old working directory** are two different things. When old and new inputs differ, check whether the old work was closed and a new run opened, and preserve old deliveries and actual effects. Don't treat an Excel file still in the directory as proof that this run finished, because it can be left over from an earlier attempt.
+When a current workflow restarts in the same directory, it [compares inputs](https://github.com/circle-platforms/circle-hub/blob/main/hub/runs/engine/inputs-now.ts). **A started run** and **restarting one compile in an old working directory** are two different things. When old and new inputs differ, check whether the old work was closed and a new run opened, and preserve old deliveries and actual effects. Don't treat an Excel file still in the directory as proof that this run finished, because it can be left over from an earlier attempt.
+
+For a compile divided into scopes, the [schedule](https://github.com/circle-platforms/circle-hub/blob/main/packs/workflow/case-compile/functions/compile-schedule.ts) records completed deliveries and selects the current scope. The [workflow](https://github.com/circle-platforms/circle-hub/blob/main/packs/workflow/case-compile/workflows/compile-flow.js) can hand a redispatch request back to its main agent with the arguments for resuming. Check the sealed inputs, completed delivery receipts and the position that was resumed. Each finished scope and its actual execution remain part of the final delivery evidence.
 
 ### Where MCP lives
 
@@ -160,7 +162,7 @@ The common main endpoint `/mcp` has six tools. Adding one command for a product 
 
 If an existing environment component can own the query or registration, change that component’s own tools and permissions. Evaluate a new component only when it has independent state, access boundaries, external side effects or a release lifecycle. For example, allocating and reclaiming shared resources across tasks needs ownership, concurrency, timeouts and recovery. Splitting one line of text on a declared separator is enough for an existing pure function.
 
-Hosted components expose their own capabilities at `/components/<id>/mcp`. Inspect [component assembly](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/hub/server/assemble/components.ts), discovery, authorization, state persistence and audit. Code that needs a device driver, specific Python dependencies or jump-host network rights stays on the execution side; don't push those dependencies into the common Hub, because core Hub stays independent of execution-host drivers.
+Hosted components expose their own capabilities at `/components/<id>/mcp`. Inspect [component assembly](https://github.com/circle-platforms/circle-hub/blob/main/hub/server/assemble/components.ts), discovery, authorization, state persistence and audit. Code that needs a device driver, specific Python dependencies or jump-host network rights stays on the execution side; don't push those dependencies into the common Hub, because core Hub stays independent of execution-host drivers.
 
 ### Places to verify before and after a release
 
@@ -173,7 +175,7 @@ Hosted components expose their own capabilities at `/components/<id>/mcp`. Inspe
 |Execution programs|Real program repository, install package, `kit.json`, executor registration and dependencies; Hub’s distribution entry is `hub/server/assemble/program-kits.ts`.|Only change a local image without proving which version the environment installed and loaded.|
 |Knowledge sources|Product-pack sources, producers, build selection and knowledge tree|Only change prose without verifying the structure and quotations a new run can read.|
 
-Concrete operations follow the [pack edit guide](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/docs/edit-pack.md), [compatibility notes](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/docs/compatibility.md) and [hosted component notes](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/docs/components/09-hosted-components-and-records.md). This guide does not perform those operations.
+Concrete operations follow the [pack edit guide](https://github.com/circle-platforms/circle-hub/blob/main/docs/edit-pack.md), [compatibility notes](https://github.com/circle-platforms/circle-hub/blob/main/docs/compatibility.md) and [hosted component notes](https://github.com/circle-platforms/circle-hub/blob/main/docs/components/09-hosted-components-and-records.md). This guide does not perform those operations.
 
 **用户披露**　“服务已经恢复。上一轮有一份请求已受理，尚未取得结果。本轮没有重复发送。”
 

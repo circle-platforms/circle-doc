@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ARMS, HUB_NOTES, SERVICE_NOTE, systemPrompt, userPrompt } from '../compile/lib/prompt.mjs';
+import { ARMS, HUB_NOTES, SERVICE_NOTES, systemPrompt, userPrompt } from '../compile/lib/prompt.mjs';
 import { AUTHOR, BED, FAMILIES, OUTSIDE, asDocument, authorLine, caseText, denote, generate, inventory, label, usePoints } from '../compile/lib/tasks.mjs';
 
 const SEED = 'circle-doc-compile-test-1';
@@ -183,9 +183,9 @@ test('the arms differ in how addresses are written and in the skill text, and in
   const common = literal.slice(0, literal.indexOf('How to write addresses'));
   for (const text of [role, roleSkill, service, serviceSkill]) assert.ok(text.startsWith(common));
   assert.ok(common.includes('"handling": "clarify"'));
-  // The service arm is the role arm plus one field note.
+  // The service arm is the role arm plus the current service selector field notes.
   const added = service.split('\n').filter((line) => !role.split('\n').includes(line));
-  assert.deepEqual(added, [`- service: ${SERVICE_NOTE}`]);
+  assert.deepEqual(added, Object.entries(SERVICE_NOTES).map(([field, note]) => `- ${field.slice('address_bindings.*.'.length)}: ${note}`));
   assert.deepEqual(role.split('\n').filter((line) => !service.split('\n').includes(line)), []);
   // The skill arms are the plain arms plus the skill, word for word.
   assert.ok(roleSkill.startsWith(`${role}\n\n`) && serviceSkill.startsWith(`${service}\n\n`));
