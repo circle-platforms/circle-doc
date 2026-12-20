@@ -12,7 +12,7 @@ import { dirname, join, normalize } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { KEY_VARIABLE } from '../compile/anthropic.mjs';
-import { PINNED } from '../compile/lib/hub.mjs';
+import { NOTES_REVISION, PINNED } from '../compile/lib/hub.mjs';
 import { EDGES, PROBES, PROBE_BED } from '../compile/lib/probes.mjs';
 import { ARMS, skill } from '../compile/lib/prompt.mjs';
 import { GAMMA, tasksOf } from '../compile/lib/stats.mjs';
@@ -276,6 +276,8 @@ test('circle-hub at the pinned revision: the record, the guard and the check of 
   const { revision, candidatePatchSha256, candidateTests, notesMatch, conformance, sameAsReference, guard, record, replacementTableCheck } = laws.hub;
   assert.equal(revision, PINNED);
   assert.equal(candidatePatchSha256, createHash('sha256').update(readFileSync(join(root, 'compile/hub-candidate.patch'))).digest('hex'));
+  // laws.json records the revision the notes were compared with; a changed NOTES_REVISION needs node compile/laws.mjs <circle-hub> --write.
+  assert.equal(laws.hub.notesRevision, NOTES_REVISION);
   assert.equal(notesMatch, true);
   assert.deepEqual(Object.values(sameAsReference), Array(5).fill(true));
   assert.equal(conformance.same, conformance.comparisons);
@@ -284,6 +286,8 @@ test('circle-hub at the pinned revision: the record, the guard and the check of 
   assert.deepEqual(Object.keys(laws.probes), PROBES.map((probe) => probe.id));
   // The continuous check lowers with the Hub at the same revision.
   assert.ok(read('.github/workflows/check.yml').includes(`ref: ${PINNED}\n          path: circle-hub\n`));
+  // It also fetches the revision the field notes of the prompts are copied from: a checkout of the pinned revision alone does not hold it and laws.mjs exits 2.
+  assert.ok(read('.github/workflows/check.yml').includes(`fetch --no-tags --depth 1 origin ${NOTES_REVISION}\n`));
 
   // The replacement record, on plans both rule sets accept.
   const { main, candidate } = record;
@@ -327,6 +331,7 @@ test('circle-hub at the pinned revision: the record, the guard and the check of 
     [PRACTICE]: {
       figures: {
         revision: short,
+        notesRevision: NOTES_REVISION.slice(0, 7),
         patchTests: candidateTests.tests,
         deliveries: main.deliveries,
         twoAddresses: main.oneAuthorAddressTwoBedAddresses,
@@ -491,6 +496,7 @@ test('the pre-registration quotes the designs and the sizes recorded before any 
   assert.equal(plan.pilot.tasks, pilot.tasksPerFamily * FAMILIES.length);
 
   const prereg = {
+    notesRevision: NOTES_REVISION.slice(0, 7),
     kinds: FAMILIES.length,
     confirmatoryKinds: confirmatoryKinds.length,
     callsPerTask: arms.length * 2,

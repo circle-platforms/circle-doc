@@ -11,6 +11,11 @@ import { parseAddress, subnetOf } from './resolve.mjs';
 export const PINNED = '39fff84182ae42ecde127e58c60f24b2a6660d84';
 export const MODULE = 'packs/skill/command-tools/functions/modules/plan-lowering';
 export const NOTES = 'packs/workflow/case-compile/tables/plan-ir-notes.json';
+// The field notes of lib/prompt.mjs are copied from this later revision (circle-hub 0.5.35), where they are in
+// English, and not from PINNED. The plan-lowering module changed after PINNED: circle-hub now has a service-qualified
+// lowering of its own, so hub-candidate.patch no longer applies to it. The observations and the patch stay on PINNED;
+// only the notes the model reads are taken from here.
+export const NOTES_REVISION = '6a42dc6cbf928f6f3426d2614b1856808f8af7a9';
 export const PATCH = fileURLToPath(new URL('../hub-candidate.patch', import.meta.url));
 
 const ROOT = '0'.repeat(64);
@@ -74,6 +79,13 @@ const adapt = (lowerPlanIr) => (plan, bed) => {
 };
 
 const git = (cwd, ...args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
+
+// The field notes at NOTES_REVISION, read from the objects of a checkout, which need not have that commit checked out.
+// null when the checkout does not hold the commit.
+export function notesAt(checkout) {
+  const shown = git(resolve(checkout), 'show', `${NOTES_REVISION}:${NOTES}`);
+  return shown.status === 0 ? JSON.parse(shown.stdout).notes : null;
+}
 
 export async function loadHub(checkout) {
   const root = resolve(checkout);

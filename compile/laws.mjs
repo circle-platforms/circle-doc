@@ -3,7 +3,8 @@
 //   node compile/laws.mjs <circle-hub>         also the counts that read circle-hub's own code
 //   node compile/laws.mjs <circle-hub> --write  record them in compile/laws.json
 // The checkout must be the revision lib/hub.mjs pins, with its dependencies installed
-// (npm ci --ignore-scripts) for the one check that calls the Hub's plan checker. Nothing is written
+// (npm ci --ignore-scripts) for the one check that calls the Hub's plan checker, and it must hold the commit
+// NOTES_REVISION of lib/hub.mjs, from which the field notes of lib/prompt.mjs are compared. Nothing is written
 // to the checkout: the candidate is patched into a temporary copy of one module.
 // Exit 0: the counts equal compile/laws.json. 1: they differ. 2: usage, or a checkout that cannot be used.
 import { spawnSync } from 'node:child_process';
@@ -14,7 +15,7 @@ import { isDeepStrictEqual as equal } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { listedBackwards, mirror, moved, twin, withInterfaceOnEveryServer, withSecondRegistration, withUnrelatedServer } from './lib/beds.mjs';
 import { classify, deliver, succeeded } from './lib/deliver.mjs';
-import { NOTES, PATCH, PINNED, loadHub } from './lib/hub.mjs';
+import { NOTES_REVISION, PATCH, PINNED, loadHub, notesAt } from './lib/hub.mjs';
 import { POLICIES } from './lib/policies.mjs';
 import { PROBES, PROBE_BED, outcome, runEdges } from './lib/probes.mjs';
 import { HUB_NOTES } from './lib/prompt.mjs';
@@ -437,7 +438,8 @@ export async function withHub(checkout) {
   const hub = await loadHub(checkout);
   if (!hub.pinned) return { error: `这份 circle-hub 在 ${hub.head}，不是固定的修订 ${PINNED}，或下沉模块有本地改动。` };
   const tasks = generate(SEED, PER_FAMILY);
-  const notes = JSON.parse(readFileSync(join(hub.root, NOTES), 'utf8')).notes;
+  const notes = notesAt(hub.root);
+  if (!notes) return { error: `这份 circle-hub 里没有修订 ${NOTES_REVISION}，字段说明比对不了。` };
   const table = await tableCheck(hub.root);
   if (!table) return { error: 'circle-hub 的依赖没有安装（在它的目录里运行 npm ci --ignore-scripts），计划检查那一项跑不了。' };
   return {
@@ -445,6 +447,7 @@ export async function withHub(checkout) {
       revision: hub.head,
       candidatePatchSha256: createHash('sha256').update(readFileSync(PATCH)).digest('hex'),
       candidateTests: candidateTests(hub),
+      notesRevision: NOTES_REVISION,
       notesMatch: Object.entries(HUB_NOTES).every(([path, note]) => notes[path] === note),
       conformance: conformance(tasks, hub),
       sameAsReference: { ceilings: equal(ceilings(hub.lower), ceilings(reference)), behaviours: equal(behaviours(hub.lower), behaviours(reference)), symmetries: equal(symmetries(hub.lower), symmetries(reference)), probes: equal(probes(hub.lower), probes(reference)), edgeCases: equal(runEdges(hub.lower), runEdges(reference)) },

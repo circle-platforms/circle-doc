@@ -31,13 +31,13 @@ Each call gives the model one case and the inventory of one test environment, an
 |Arm|How addresses are written|Who evaluates|Skill text|System prompt|
 |---|---|---|---|---:|
 |`literal/none`|Write the addresses in the inventory directly|The model|None|1,838 bytes|
-|`role/none`|Declare a role, optionally with device, same subnet, excluded seats; or a custom literal|The program, the mainline rules|None|3,447 bytes|
-|`role/skill`|Same|Same|Yes|12,025 bytes|
-|`service/none`|As above, and a service condition may also be written|The program, the candidate patch's rules|None|3,864 bytes|
-|`service/skill`|Same|Same|Yes|12,442 bytes|
+|`role/none`|Declare a role, optionally with device, same subnet, excluded seats; or a custom literal|The program, the mainline rules|None|3,494 bytes|
+|`role/skill`|Same|Same|Yes|12,072 bytes|
+|`service/none`|As above, and a service condition may also be written|The program, the candidate patch's rules|None|4,050 bytes|
+|`service/skill`|Same|Same|Yes|12,628 bytes|
 
 - The five arms share one task description: change addresses only; keep the payload and any address the case states is outside the test environment; when the test environment cannot supply an address, or can supply several and the case does not say which, do not choose for the case but ask one question.
-- The field notes of the two `role` arms are taken word for word from the compiler's own field notes at the pinned circle-hub revision, and [laws.mjs](laws.mjs) checks that the two agree. The note of the `service` field that the two `service` arms add was written for this study.
+- The field notes of the two `role` arms are taken word for word from the compiler's own field notes, which circle-hub writes in English, at its revision <!--n:design.notesRevision-->`6a42dc6`, and [laws.mjs](laws.mjs) checks that the two agree. That revision is later than the pinned one, which lowers and scores the plans: the plan-lowering module changed in between, and the notes are the only part of circle-hub the model reads. The note of the `service` field that the two `service` arms add was written for this study, in English like the rest of the prompt.
 - The skill text is the body of this repository's [parameter-binding skill](../skills/parameter-binding/SKILL.md) and its [design reference](../skills/parameter-binding/references/design.md), appended unchanged after the system prompt.
 - `literal` is a reference, not a candidate way of working, so it has one arm only. It stands for the best that “let the model look up the inventory itself” can do: one call per environment, with the inventory in front of it.
 - The model has no tools. One call, one answer, no retry, and no round in which the program's error is handed back to the model to write again. The real pipeline has a rework step; this study measures only the first delivery.
@@ -201,25 +201,25 @@ All of it only descriptive, with no multiplicity correction, and all published w
 <!--table:design.sizes-->
 ||Tasks|Of which confirmatory|Calls|Estimated cost|Cost at the limit|
 |---|---:|---:|---:|---:|---:|
-|Pilot|9|7|90|3.20 USD|7.70 USD|
-|Formal|90|70|900|32.02 USD|77.02 USD|
+|Pilot|9|7|90|3.21 USD|7.71 USD|
+|Formal|90|70|900|32.08 USD|77.08 USD|
 
 A task has two sides and five arms, so the number of calls is <!--n:design.callsPerTask-->ten times the number of tasks. The sides that should stop number <!--n:design.pilotStops-->2 in the pilot and <!--n:design.formalStops-->20 in the formal study.
 
 - The model under test is <!--n:design.model-->`claude-opus-5-5` at thinking effort <!--n:design.effort-->`medium`, with an answer limit of <!--n:design.maxTokens-->8,000 tokens per call, thinking included, through the batch interface. This model's thinking is adaptive and the interface does not accept sampling parameters, so there is no such thing as “set the temperature to 0”: the same request sent again may get a different answer. Each request is sent once.
-- The estimated cost is computed at <!--n:design.inputPrice-->4 USD per million input tokens, <!--n:design.outputPrice-->20 USD per million output tokens, and half price for batch. Input is estimated at one token per 3 UTF-8 bytes: <!--n:design.pilotInput-->252,045 for the pilot and <!--n:design.formalInput-->2,511,275 for the formal study. Output is estimated at <!--n:design.expectedOutput-->3,000 per call. The formal tasks do not exist until the seed is fixed, so their input volume is estimated by generating tasks of the same size with the pilot's seed. The actual usage is what the API returns.
-- The cost at the limit means every call uses up its <!--n:design.maxTokens-->8,000 output tokens. One formal run plus two pilots comes to <!--n:design.withPilots-->92.42 USD at the limit, within the budget of <!--n:design.budget-->100 USD.
+- The estimated cost is computed at <!--n:design.inputPrice-->4 USD per million input tokens, <!--n:design.outputPrice-->20 USD per million output tokens, and half price for batch. Input is estimated at one token per 3 UTF-8 bytes: <!--n:design.pilotInput-->254,841 for the pilot and <!--n:design.formalInput-->2,539,238 for the formal study. Output is estimated at <!--n:design.expectedOutput-->3,000 per call. The formal tasks do not exist until the seed is fixed, so their input volume is estimated by generating tasks of the same size with the pilot's seed. The actual usage is what the API returns.
+- The cost at the limit means every call uses up its <!--n:design.maxTokens-->8,000 output tokens. One formal run plus two pilots comes to <!--n:design.withPilots-->92.50 USD at the limit, within the budget of <!--n:design.budget-->100 USD.
 - There is no backup model. An answer that is refused or truncated counts as unfinished, and the question is not asked again with another model.
 
-<!--n:design.perKind-->10 per kind is chosen because anything larger could not keep to the budget: at <!--n:design.nextPerKind-->12 per kind the same total is <!--n:design.nextWithPilots-->107.83 USD. The cost and the power of H2 for the same design at other sizes are given below, for reference when setting the budget. The two numbers on either side of a slash correspond to the two thresholds <!--n:design.strict-->0.025 and <!--n:design.loose-->0.05.
+<!--n:design.perKind-->10 per kind is chosen because anything larger could not keep to the budget: at <!--n:design.nextPerKind-->12 per kind the same total is <!--n:design.nextWithPilots-->107.91 USD. The cost and the power of H2 for the same design at other sizes are given below, for reference when setting the budget. The two numbers on either side of a slash correspond to the two thresholds <!--n:design.strict-->0.025 and <!--n:design.loose-->0.05.
 
 <!--table:design.otherSizes-->
 |Tasks per kind|Confirmatory tasks|Calls|Estimated cost|Cost at the limit|Limit with two pilots|The most tasks `literal/none` can succeed on alone|Probability H2 is supported when both rates are 0.95|When both are 0.9|
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|8|56|720|25.62 USD|61.62 USD|77.02 USD|1 / 1|0.518 / 0.695|0.375 / 0.493|
-|10|70|900|32.02 USD|77.02 USD|92.42 USD|2 / 2|0.649 / 0.784|0.455 / 0.579|
-|12|84|1,080|38.43 USD|92.43 USD|107.83 USD|2 / 3|0.742 / 0.853|0.525 / 0.663|
-|16|112|1,440|51.24 USD|123.24 USD|138.64 USD|4 / 5|0.865 / 0.939|0.658 / 0.775|
+|8|56|720|25.66 USD|61.66 USD|77.08 USD|1 / 1|0.518 / 0.695|0.375 / 0.493|
+|10|70|900|32.08 USD|77.08 USD|92.50 USD|2 / 2|0.649 / 0.784|0.455 / 0.579|
+|12|84|1,080|38.49 USD|92.49 USD|107.91 USD|2 / 3|0.742 / 0.853|0.525 / 0.663|
+|16|112|1,440|51.33 USD|123.33 USD|138.75 USD|4 / 5|0.865 / 0.939|0.658 / 0.775|
 
 ## 9　What is frozen and where the seed comes from
 
@@ -316,6 +316,7 @@ To be decided by the project owner before the seed is fixed. The value in bracke
 
 - 2026-12-20　Three changes came with merging this study into the main branch of the repository after the pilots; no result, design parameter or scoring rule changed. First, the skill text the two skill arms read changed on the main branch (the terminology remediation merged on 2026-12-19), so the system prompts of `role/skill` and `service/skill` grew from 11,127 and 11,544 bytes to 12,025 and 12,442; `compile/plan.json` was recomputed with `node compile/study.mjs record`, and the byte counts of [section 2](#2five-arms) and the input volumes and costs of [section 8](#8size-and-cost) follow. The pilots ran on the earlier text, and their recorded answers are unchanged. Second, the pages of `compile/` are now English at the usual paths with the Chinese pages as `.zh.md` siblings, as in the rest of the repository, and `compile/prereg.zh.md` is in the frozen set of [section 9](#9what-is-frozen-and-where-the-seed-comes-from) together with `compile/prereg.md`. Third, the note in `compile/pilot.json` was reworded to follow the terminology rules of the repository (curved quotation marks instead of corner brackets, and the current word for “check”); no request, design parameter or scoring rule reads the note, and `compile/plan.json` does not change with it.
 - 2026-12-20　The figures the tests read are now marked in the pages, so that no test matches a sentence: a comment that a renderer does not show stands before each figure and before each table of figures (see `tests/figures.mjs`), and the tests compare each marked figure with the one the scripts recompute. This page, its Chinese sibling and the other pages of `compile/` carry the markers; no visible text, request, design parameter or scoring rule changed.
+- 2026-12-20　The field notes in the prompts are now in English, and the two pilots are to be run again. The nine field notes of `compile/lib/prompt.mjs` were in Chinese, eight copied from circle-hub at the pinned revision and one written for this study, but a text the model reads is English. circle-hub has since written its own notes in English, so the eight are now copied word for word from its revision `6a42dc6` (circle-hub 0.5.35, named `NOTES_REVISION` in `compile/lib/hub.mjs`) and the ninth is translated. The plan lowering, the scoring and `compile/hub-candidate.patch` stay on the pinned revision: the plan-lowering module changed after it, and the patch no longer applies to the later one. The four arms that carry the notes have longer system prompts, so `compile/plan.json` was recomputed with `node compile/study.mjs record`, and the byte counts of [section 2](#2five-arms) and the input volumes and costs of [section 8](#8size-and-cost) follow. The two recorded pilots ran with the Chinese notes. Their answers and scores are kept as they were and say nothing about the English prompt, so the pilot is to be run again on each candidate model, with the commands of step 2 of [section 10](#10order-of-execution), before the seed is taken.
 
 ## References
 

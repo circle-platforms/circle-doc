@@ -166,7 +166,7 @@
 
 上面的结论都假设身份已经定对，或者只谈程序这一半。写法变丰富以后模型会不会用，把求值交给程序会不会让第一次交付更容易错，附一份 skill 文本有没有用，这三件事要靠试验。
 
-[预注册](prereg.zh.md)写定了<!--n:design.arms-->五组对照、<!--n:design.kinds-->九类任务、计分方式和两个主要假设。先跑一个 <!--n:design.pilotCalls-->90 次调用的试点，再跑 <!--n:design.formalCalls-->900 次调用的正式试验，费用估计分别是 <!--n:design.pilotCost-->3.20 美元和 <!--n:design.formalCost-->32.02 美元；即使每次调用都用满输出上限，也不超过 <!--n:design.pilotLimit-->7.70 美元和 <!--n:design.formalLimit-->77.02 美元。试验需要一个模型接口的密钥，目前还没有运行。
+[预注册](prereg.zh.md)写定了<!--n:design.arms-->五组对照、<!--n:design.kinds-->九类任务、计分方式和两个主要假设。先跑一个 <!--n:design.pilotCalls-->90 次调用的试点，再跑 <!--n:design.formalCalls-->900 次调用的正式试验，费用估计分别是 <!--n:design.pilotCost-->3.21 美元和 <!--n:design.formalCost-->32.08 美元；即使每次调用都用满输出上限，也不超过 <!--n:design.pilotLimit-->7.71 美元和 <!--n:design.formalLimit-->77.08 美元。试验需要一个模型接口的密钥，目前还没有运行。
 
 试验里的用例把每个地址的身份都写明了。模型能不能从含糊的原文里读出身份，是更难的一步，这个试验没有覆盖。
 
@@ -194,7 +194,7 @@
 node compile/laws.mjs
 ```
 
-要连 circle-hub 自己的代码一起重算，取它的固定修订，装好依赖，把工作树的路径给脚本。脚本只读这份工作树，候选补丁打在临时目录里的一份副本上。
+要连 circle-hub 自己的代码一起重算，取它的固定修订，装好依赖，把工作树的路径给脚本。脚本只读这份工作树，候选补丁打在临时目录里的一份副本上。模型读到的字段说明，它从 circle-hub 的修订 <!--n:hub.notesRevision-->`6a42dc6` 里读，完整克隆里有这个修订。
 
 <!--block:hub.reproduce-->
 ```sh

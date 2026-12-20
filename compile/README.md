@@ -166,7 +166,7 @@ What it does not include: the four rows in the table above marked “Same as the
 
 The conclusions above all assume that the identities have been fixed correctly, or only concern the program half. Whether a model uses the richer way of writing, whether handing evaluation to the program makes the first delivery more likely to be wrong, and whether attaching a skill text helps: these three need a study.
 
-The [pre-registration](prereg.md) fixes <!--n:design.arms-->five arms, <!--n:design.kinds-->nine kinds of task, how scoring works and two primary hypotheses. A pilot of <!--n:design.pilotCalls-->90 calls comes first, then a formal run of <!--n:design.formalCalls-->900 calls, with estimated costs of <!--n:design.pilotCost-->3.20 USD and <!--n:design.formalCost-->32.02 USD; even with every call using up its output limit they would not exceed <!--n:design.pilotLimit-->7.70 USD and <!--n:design.formalLimit-->77.02 USD. The study needs a model-API key and has not been run.
+The [pre-registration](prereg.md) fixes <!--n:design.arms-->five arms, <!--n:design.kinds-->nine kinds of task, how scoring works and two primary hypotheses. A pilot of <!--n:design.pilotCalls-->90 calls comes first, then a formal run of <!--n:design.formalCalls-->900 calls, with estimated costs of <!--n:design.pilotCost-->3.21 USD and <!--n:design.formalCost-->32.08 USD; even with every call using up its output limit they would not exceed <!--n:design.pilotLimit-->7.71 USD and <!--n:design.formalLimit-->77.08 USD. The study needs a model-API key and has not been run.
 
 The cases in the study state the identity of every address. Whether a model can read identities out of vague text is the harder step, and this study does not cover it.
 
@@ -194,7 +194,7 @@ Node.js 24 standard library only. The first command below does not need circle-h
 node compile/laws.mjs
 ```
 
-To recompute together with circle-hub's own code, take its pinned revision, install the dependencies and give the script the path of the working tree. The script only reads that tree, and applies the candidate patch to a copy in a temporary directory.
+To recompute together with circle-hub's own code, take its pinned revision, install the dependencies and give the script the path of the working tree. The script only reads that tree, and applies the candidate patch to a copy in a temporary directory. It also reads the field notes the model sees from circle-hub's revision <!--n:hub.notesRevision-->`6a42dc6`, which a full clone holds.
 
 <!--block:hub.reproduce-->
 ```sh

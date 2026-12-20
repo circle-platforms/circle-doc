@@ -5,7 +5,9 @@ name: Check
 # with the tests, the docs checks and the skill installed on its own. The "Hub probes" job checks out the public
 # circle-hub at the revisions practice/limits.md pins and requires the result that page documents. The "Compile laws"
 # job checks out circle-hub at the revision compile/lib/hub.mjs pins and requires its plan lowering, with and without
-# compile/hub-candidate.patch, to return what compile/laws.json records. The reader comparison
+# compile/hub-candidate.patch, to return what compile/laws.json records. It also fetches the later revision that
+# compile/lib/hub.mjs names as NOTES_REVISION and requires the field notes of compile/lib/prompt.mjs to be word for
+# word those of circle-hub there. The reader comparison
 # (practice/compare_readers.py) needs a reader this repository does not distribute and runs nowhere here.
 # Every Monday the "circle-hub main" job runs the same probes against circle-hub's main and writes to the job summary
 # whether the two documented failures are still there. It never fails for that reason: it is a reminder, not a gate.
@@ -86,6 +88,8 @@ jobs:
       - name: Install the Hub's dependencies without running their scripts
         run: npm ci --ignore-scripts
         working-directory: circle-hub
+      - name: Fetch the commit the field notes are copied from
+        run: git -C circle-hub fetch --no-tags --depth 1 origin 6a42dc6cbf928f6f3426d2614b1856808f8af7a9
       - run: node compile/laws.mjs ../circle-hub
         working-directory: circle-doc
 
