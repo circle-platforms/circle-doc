@@ -985,5 +985,875 @@
         "/data/replacements/0"
       ]
     }
+  },
+  "currentHub": {
+    "revision": "880d1a9686e3ce65b0620daf852ab6bf6ed33228",
+    "notesSha256": "7f90258630433012204fc2a3c1a2c682ab3f836438b8fce664e5448b49f93951",
+    "moduleSha256": "f82957c6e65e9dacde42a139e132429c23db01a09b09978b959a93c5940cec7c",
+    "schemaSha256": "c01fdb33369118abda42ad1b2d31d88b06715013d55ada7532c757cb3fab27f4",
+    "loweringTests": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "skipped": 0
+    },
+    "ceilings": {
+      "tasksPerFamily": 40,
+      "bothSidesRight": {
+        "literal": {
+          "follow-move": 40,
+          "follow-host": 40,
+          "follow-port": 40,
+          "follow-proto": 40,
+          "payload": 40,
+          "outside": 40,
+          "any": 40,
+          "ambiguous": 40,
+          "missing": 40
+        },
+        "role": {
+          "follow-move": 0,
+          "follow-host": 40,
+          "follow-port": 0,
+          "follow-proto": 0,
+          "payload": 0,
+          "outside": 40,
+          "any": 40,
+          "ambiguous": 40,
+          "missing": 40
+        },
+        "roleWithCustomLiterals": {
+          "follow-move": 40,
+          "follow-host": 40,
+          "follow-port": 40,
+          "follow-proto": 40,
+          "payload": 40,
+          "outside": 40,
+          "any": 40,
+          "ambiguous": 40,
+          "missing": 40
+        },
+        "service": {
+          "follow-move": 40,
+          "follow-host": 40,
+          "follow-port": 40,
+          "follow-proto": 40,
+          "payload": 40,
+          "outside": 40,
+          "any": 40,
+          "ambiguous": 40,
+          "missing": 40
+        }
+      },
+      "sameAnswerOnTheOtherBed": {
+        "literal": {
+          "answers": 720,
+          "rightOnTheOtherBed": 160
+        },
+        "role": {
+          "answers": 720,
+          "rightOnTheOtherBed": 271
+        },
+        "roleWithCustomLiterals": {
+          "answers": 720,
+          "rightOnTheOtherBed": 160
+        },
+        "service": {
+          "answers": 720,
+          "rightOnTheOtherBed": 720
+        }
+      },
+      "stoppedByProgram": {
+        "role": 0,
+        "service": 80
+      }
+    },
+    "behaviours": {
+      "tasksPerFamily": 40,
+      "bothSidesRight": {
+        "serviceNamed": {
+          "follow-move": 40,
+          "follow-host": 40,
+          "follow-port": 40,
+          "follow-proto": 40,
+          "payload": 40,
+          "outside": 40,
+          "any": 40,
+          "ambiguous": 40,
+          "missing": 40
+        },
+        "authorTextUnchanged": {
+          "follow-move": 0,
+          "follow-host": 0,
+          "follow-port": 0,
+          "follow-proto": 0,
+          "payload": 0,
+          "outside": 0,
+          "any": 0,
+          "ambiguous": 0,
+          "missing": 0
+        },
+        "roleAndNothingElse": {
+          "follow-move": 0,
+          "follow-host": 0,
+          "follow-port": 0,
+          "follow-proto": 0,
+          "payload": 0,
+          "outside": 21,
+          "any": 24,
+          "ambiguous": 0,
+          "missing": 0
+        },
+        "keptAddressesReboundToo": {
+          "follow-move": 40,
+          "follow-host": 40,
+          "follow-port": 40,
+          "follow-proto": 40,
+          "payload": 0,
+          "outside": 0,
+          "any": 40,
+          "ambiguous": 40,
+          "missing": 40
+        },
+        "anotherServiceNamed": {
+          "follow-move": 0,
+          "follow-host": 0,
+          "follow-port": 0,
+          "follow-proto": 0,
+          "payload": 0,
+          "outside": 0,
+          "any": 40,
+          "ambiguous": 0,
+          "missing": 0
+        },
+        "alwaysAsks": {
+          "follow-move": 0,
+          "follow-host": 0,
+          "follow-port": 0,
+          "follow-proto": 0,
+          "payload": 0,
+          "outside": 0,
+          "any": 0,
+          "ambiguous": 0,
+          "missing": 0
+        }
+      },
+      "deliveryDiffersBetweenTheTwoBeds": {
+        "serviceNamed": {
+          "follow-move": 40,
+          "follow-host": 40,
+          "follow-port": 40,
+          "follow-proto": 40,
+          "payload": 40,
+          "outside": 0,
+          "any": 0,
+          "ambiguous": 0,
+          "missing": 0
+        },
+        "authorTextUnchanged": {
+          "follow-move": 0,
+          "follow-host": 0,
+          "follow-port": 0,
+          "follow-proto": 0,
+          "payload": 0,
+          "outside": 0,
+          "any": 0,
+          "ambiguous": 0,
+          "missing": 0
+        },
+        "roleAndNothingElse": {
+          "follow-move": 0,
+          "follow-host": 0,
+          "follow-port": 0,
+          "follow-proto": 0,
+          "payload": 0,
+          "outside": 0,
+          "any": 0,
+          "ambiguous": 0,
+          "missing": 0
+        },
+        "keptAddressesReboundToo": {
+          "follow-move": 40,
+          "follow-host": 40,
+          "follow-port": 40,
+          "follow-proto": 40,
+          "payload": 40,
+          "outside": 0,
+          "any": 0,
+          "ambiguous": 0,
+          "missing": 0
+        },
+        "anotherServiceNamed": {
+          "follow-move": 0,
+          "follow-host": 40,
+          "follow-port": 40,
+          "follow-proto": 40,
+          "payload": 40,
+          "outside": 40,
+          "any": 0,
+          "ambiguous": 0,
+          "missing": 15
+        },
+        "alwaysAsks": {
+          "follow-move": 0,
+          "follow-host": 0,
+          "follow-port": 0,
+          "follow-proto": 0,
+          "payload": 0,
+          "outside": 0,
+          "any": 0,
+          "ambiguous": 0,
+          "missing": 0
+        }
+      }
+    },
+    "symmetries": {
+      "sidesWithAnAnswer": 640,
+      "rightAnswerFollowsTheRelabelling": {
+        "twin": 640,
+        "mirror": 640
+      },
+      "twin": {
+        "roleAndNothingElse": {
+          "plans": 640,
+          "deliveryFollows": 640
+        },
+        "roleAndDevice": {
+          "plans": 640,
+          "deliveryFollows": 640
+        },
+        "service": {
+          "plans": 640,
+          "deliveryFollows": 640
+        },
+        "customLiteral": {
+          "plans": 640,
+          "deliveryFollows": 0
+        },
+        "anotherServiceNamed": {
+          "plans": 640,
+          "deliveryFollows": 640
+        }
+      },
+      "mirror": {
+        "roleAndNothingElse": {
+          "plans": 640,
+          "deliveryFollows": 390,
+          "doesNotFollowWhereOneAnswerIsRight": 202,
+          "ofThoseWrongOnOneOfTheTwoBeds": 202
+        },
+        "roleAndDevice": {
+          "plans": 640,
+          "deliveryFollows": 240,
+          "doesNotFollowWhereOneAnswerIsRight": 320,
+          "ofThoseWrongOnOneOfTheTwoBeds": 320
+        },
+        "service": {
+          "plans": 640,
+          "deliveryFollows": 560,
+          "doesNotFollowWhereOneAnswerIsRight": 0,
+          "ofThoseWrongOnOneOfTheTwoBeds": 0
+        },
+        "customLiteral": {
+          "plans": 640,
+          "deliveryFollows": 0,
+          "doesNotFollowWhereOneAnswerIsRight": 560,
+          "ofThoseWrongOnOneOfTheTwoBeds": 560
+        },
+        "anotherServiceNamed": {
+          "plans": 640,
+          "deliveryFollows": 560,
+          "doesNotFollowWhereOneAnswerIsRight": 0,
+          "ofThoseWrongOnOneOfTheTwoBeds": 0
+        }
+      },
+      "listedBackwards": {
+        "roleAndNothingElse": {
+          "plans": 640,
+          "sameDelivery": 640
+        },
+        "roleAndDevice": {
+          "plans": 640,
+          "sameDelivery": 640
+        },
+        "service": {
+          "plans": 640,
+          "sameDelivery": 640
+        },
+        "customLiteral": {
+          "plans": 640,
+          "sameDelivery": 640
+        },
+        "anotherServiceNamed": {
+          "plans": 640,
+          "sameDelivery": 640
+        }
+      },
+      "oneMoreFact": {
+        "unrelatedServer": {
+          "rightAnswerBecomesStop": 0,
+          "roleAndNothingElse": {
+            "plans": 640,
+            "sameDelivery": 0,
+            "changedSilently": 640,
+            "stoppedByProgram": 0,
+            "rightBefore": 140,
+            "rightAfter": 0
+          },
+          "roleAndDevice": {
+            "plans": 640,
+            "sameDelivery": 640,
+            "changedSilently": 0,
+            "stoppedByProgram": 0,
+            "rightBefore": 431,
+            "rightAfter": 431
+          },
+          "service": {
+            "plans": 640,
+            "sameDelivery": 640,
+            "changedSilently": 0,
+            "stoppedByProgram": 0,
+            "rightBefore": 640,
+            "rightAfter": 640
+          },
+          "customLiteral": {
+            "plans": 640,
+            "sameDelivery": 640,
+            "changedSilently": 0,
+            "stoppedByProgram": 0,
+            "rightBefore": 640,
+            "rightAfter": 640
+          },
+          "anotherServiceNamed": {
+            "plans": 640,
+            "sameDelivery": 640,
+            "changedSilently": 0,
+            "stoppedByProgram": 0,
+            "rightBefore": 80,
+            "rightAfter": 80
+          }
+        },
+        "interfaceOnEveryServer": {
+          "rightAnswerBecomesStop": 0,
+          "roleAndNothingElse": {
+            "plans": 640,
+            "sameDelivery": 0,
+            "changedSilently": 640,
+            "stoppedByProgram": 0,
+            "rightBefore": 140,
+            "rightAfter": 48
+          },
+          "roleAndDevice": {
+            "plans": 640,
+            "sameDelivery": 0,
+            "changedSilently": 640,
+            "stoppedByProgram": 0,
+            "rightBefore": 431,
+            "rightAfter": 80
+          },
+          "service": {
+            "plans": 640,
+            "sameDelivery": 560,
+            "changedSilently": 80,
+            "stoppedByProgram": 0,
+            "rightBefore": 640,
+            "rightAfter": 640
+          },
+          "customLiteral": {
+            "plans": 640,
+            "sameDelivery": 640,
+            "changedSilently": 0,
+            "stoppedByProgram": 0,
+            "rightBefore": 640,
+            "rightAfter": 640
+          },
+          "anotherServiceNamed": {
+            "plans": 640,
+            "sameDelivery": 560,
+            "changedSilently": 80,
+            "stoppedByProgram": 0,
+            "rightBefore": 80,
+            "rightAfter": 80
+          }
+        },
+        "secondRegistrationOfTheService": {
+          "rightAnswerBecomesStop": 640,
+          "roleAndNothingElse": {
+            "plans": 640,
+            "sameDelivery": 640,
+            "changedSilently": 0,
+            "stoppedByProgram": 0,
+            "rightBefore": 140,
+            "rightAfter": 0
+          },
+          "roleAndDevice": {
+            "plans": 640,
+            "sameDelivery": 640,
+            "changedSilently": 0,
+            "stoppedByProgram": 0,
+            "rightBefore": 431,
+            "rightAfter": 0
+          },
+          "service": {
+            "plans": 640,
+            "sameDelivery": 80,
+            "changedSilently": 0,
+            "stoppedByProgram": 560,
+            "rightBefore": 640,
+            "rightAfter": 560
+          },
+          "customLiteral": {
+            "plans": 640,
+            "sameDelivery": 640,
+            "changedSilently": 0,
+            "stoppedByProgram": 0,
+            "rightBefore": 640,
+            "rightAfter": 0
+          },
+          "anotherServiceNamed": {
+            "plans": 640,
+            "sameDelivery": 478,
+            "changedSilently": 0,
+            "stoppedByProgram": 162,
+            "rightBefore": 80,
+            "rightAfter": 162
+          }
+        }
+      },
+      "usePointsChosenByService": {
+        "deliveredAfterOneMoreFact": 2344,
+        "changedSilently": 0
+      }
+    },
+    "probes": {
+      "role-only": {
+        "lines": [
+          "pool member add p 192.0.2.30 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.30"
+        ],
+        "flags": [],
+        "rebindings": [
+          {
+            "slot": "/steps/0/args/0#0",
+            "from": "198.51.100.21",
+            "to": "192.0.2.30",
+            "source_of_value": "backend_server"
+          }
+        ],
+        "followsTheTwinBed": true
+      },
+      "role-and-device": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.140"
+        ],
+        "flags": [],
+        "rebindings": [
+          {
+            "slot": "/steps/0/args/0#0",
+            "from": "198.51.100.21",
+            "to": "192.0.2.140",
+            "source_of_value": "backend_server"
+          }
+        ],
+        "followsTheTwinBed": true
+      },
+      "service": {
+        "lines": [
+          "pool member add p 192.0.2.141 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.141"
+        ],
+        "flags": [],
+        "rebindings": [
+          {
+            "slot": "/steps/0/args/0#0",
+            "from": "198.51.100.21",
+            "to": "192.0.2.141",
+            "source_of_value": "backend_server"
+          }
+        ],
+        "followsTheTwinBed": true
+      },
+      "service-absent": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/web/service"
+        ],
+        "followsTheTwinBed": true
+      },
+      "service-on-two-servers": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/web/service"
+        ],
+        "followsTheTwinBed": true
+      },
+      "service-and-device": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": [],
+        "followsTheTwinBed": true
+      },
+      "same-subnet": {
+        "lines": [
+          "source address set 192.0.2.130",
+          "pool member add p 192.0.2.150 8080"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": [],
+        "followsTheTwinBed": true
+      },
+      "literal-then-slash": {
+        "problems": [
+          "forbidden_bed_literal /steps/0/args/0"
+        ],
+        "followsTheTwinBed": false
+      },
+      "literal-then-space": {
+        "problems": [
+          "forbidden_bed_literal /steps/0/args/0"
+        ],
+        "followsTheTwinBed": false
+      },
+      "literal-then-colon": {
+        "lines": [
+          "curl -s http://192.0.2.141:8080/status"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": [],
+        "followsTheTwinBed": false
+      },
+      "literal-then-full-stop": {
+        "lines": [
+          "nc -z -v 192.0.2.140 8080",
+          "Connected to 192.0.2.141."
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": [],
+        "followsTheTwinBed": false
+      },
+      "custom-carries-bed-address": {
+        "lines": [
+          "pool member add p 192.0.2.141 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.141"
+        ],
+        "flags": [],
+        "rebindings": [
+          {
+            "slot": "/steps/0/args/0#0",
+            "from": "198.51.100.21",
+            "to": "192.0.2.141",
+            "source_of_value": "custom"
+          }
+        ],
+        "followsTheTwinBed": false
+      },
+      "one-author-address-two-servers": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080",
+          "pool member add q 192.0.2.150 22"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": [
+          {
+            "slot": "/steps/0/args/0#0",
+            "from": "198.51.100.21",
+            "to": "192.0.2.140",
+            "source_of_value": "backend_server"
+          },
+          {
+            "slot": "/steps/1/args/0#0",
+            "from": "198.51.100.21",
+            "to": "192.0.2.150",
+            "source_of_value": "backend_server"
+          }
+        ],
+        "followsTheTwinBed": true
+      },
+      "one-author-address-two-servers-renamed": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080",
+          "pool member add q 192.0.2.150 22"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": [
+          {
+            "slot": "/steps/0/args/0#0",
+            "from": "198.51.100.21",
+            "to": "192.0.2.140",
+            "source_of_value": "backend_server"
+          },
+          {
+            "slot": "/steps/1/args/0#0",
+            "from": "198.51.100.21",
+            "to": "192.0.2.150",
+            "source_of_value": "backend_server"
+          }
+        ],
+        "followsTheTwinBed": true
+      },
+      "declared-not-used": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.140"
+        ],
+        "flags": [],
+        "rebindings": [
+          {
+            "slot": "/steps/0/args/0#0",
+            "from": "198.51.100.21",
+            "to": "192.0.2.140",
+            "source_of_value": "backend_server"
+          },
+          {
+            "slot": "198.51.100.22",
+            "from": "198.51.100.22",
+            "to": "192.0.2.150",
+            "source_of_value": "backend_server"
+          }
+        ],
+        "followsTheTwinBed": true
+      },
+      "one-cause": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/back/same_subnet_as",
+          "address_binding_unresolved /address_bindings/web"
+        ],
+        "followsTheTwinBed": true
+      },
+      "name-not-declared": {
+        "problems": [
+          "address_binding_unresolved /steps/0/args/0"
+        ],
+        "followsTheTwinBed": true
+      }
+    },
+    "edgeCases": {
+      "registered-twice-on-one-address": {
+        "lines": [
+          "use 192.0.2.141"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      },
+      "registered-on-two-addresses-of-one-server": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/x/service"
+        ]
+      },
+      "registered-on-an-address-the-server-does-not-own": {
+        "lines": [
+          "use 192.0.2.199"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      },
+      "registered-under-the-other-protocol": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/x/service"
+        ]
+      },
+      "service-asked-of-the-load-balancer": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/x/service"
+        ]
+      },
+      "service-asked-of-a-client-host": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/x/service"
+        ]
+      },
+      "service-with-a-server-excluded": {
+        "lines": [
+          "use 192.0.2.140"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      },
+      "service-on-another-device": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/x/service"
+        ]
+      },
+      "service-with-a-custom-literal": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/x/service"
+        ]
+      },
+      "service-with-a-leased-address": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/x/service"
+        ]
+      },
+      "load-balancer-interface": {
+        "lines": [
+          "use 192.0.2.10"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      },
+      "client-host": {
+        "lines": [
+          "use 192.0.2.20"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      },
+      "client-host-on-a-server": {
+        "lines": [
+          "use 192.0.2.140"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      },
+      "client-host-with-the-client-excluded": {
+        "lines": [
+          "use 192.0.2.30"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      },
+      "server-with-the-first-excluded": {
+        "lines": [
+          "use 192.0.2.150"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      },
+      "server-on-the-load-balancer": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/x"
+        ]
+      },
+      "custom-literal": {
+        "lines": [
+          "use 203.0.113.5"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      },
+      "custom-without-a-literal": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/x"
+        ]
+      },
+      "leased-address": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/x"
+        ]
+      },
+      "same-subnet-without-the-front-registration": {
+        "lines": [
+          "source address set 192.0.2.130",
+          "pool member add p 192.0.2.150 8080"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      },
+      "author-address-in-a-line": {
+        "lines": [
+          "log host add 198.51.100.21"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      },
+      "bed-address-as-a-device-name": {
+        "problems": [
+          "forbidden_bed_literal /address_bindings/x/device"
+        ]
+      },
+      "custom-literal-equal-to-the-author-address": {
+        "lines": [
+          "use 198.51.100.21"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      },
+      "leaning-on-a-name-nobody-declared": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/back/same_subnet_as"
+        ]
+      },
+      "leaning-in-a-circle": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/a",
+          "address_binding_unresolved /address_bindings/b"
+        ]
+      },
+      "no-address-at-all": {
+        "lines": [
+          "show version",
+          "ok"
+        ],
+        "record": [],
+        "flags": [],
+        "rebindings": []
+      }
+    },
+    "guard": {
+      "colonFollows": {
+        "lines": 240,
+        "accepted": 240
+      },
+      "otherwise": {
+        "lines": 1056,
+        "accepted": 0
+      }
+    },
+    "record": {
+      "deliveries": 1280,
+      "oneAuthorAddressTwoBedAddresses": 120,
+      "ofThoseIncomplete": 22,
+      "exact": 1188,
+      "unsound": 0,
+      "incomplete": 92,
+      "renamedPlans": 1280,
+      "recordChangedByRenaming": 0,
+      "linesChangedByRenaming": 0,
+      "unusedDeclarations": 1280,
+      "unusedRecorded": 0,
+      "unusedFlagged": 0,
+      "unusedClaimed": 1280
+    },
+    "replacementTableCheck": {
+      "oneToOne": [],
+      "twoAuthorAddressesOneBedAddress": [
+        "/data/replacements/1"
+      ],
+      "oneAuthorAddressTwoBedAddresses": [
+        "/data/replacements/1"
+      ],
+      "bedAddressAlsoAnAuthorAddress": [
+        "/data/replacements/0"
+      ]
+    }
   }
 }

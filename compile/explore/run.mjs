@@ -1,25 +1,26 @@
 // Run the two exploratory comparisons up to, and after, the model. Standard library only.
-//   node compile/explore/run.mjs first <design.json> <requests.jsonl>
+//   node compile/explore/run.mjs first <design.json> <requests.jsonl> <circle-hub>
 //   node compile/explore/run.mjs first-fake <design.json> <declarer> <policy> <responses.jsonl>
-//   node compile/explore/run.mjs first-score <design.json> <responses.jsonl> [<circle-hub>]
-//   node compile/explore/run.mjs review <design.json> <first-responses.jsonl> <requests.jsonl>
-//   node compile/explore/run.mjs review-fake <design.json> <first-responses.jsonl> <reviser> <responses.jsonl>
-//   node compile/explore/run.mjs review-score <design.json> <first-responses.jsonl> <responses.jsonl> [<circle-hub>]
+//   node compile/explore/run.mjs first-score <design.json> <responses.jsonl> <circle-hub>
+//   node compile/explore/run.mjs review <design.json> <first-responses.jsonl> <requests.jsonl> <circle-hub>
+//   node compile/explore/run.mjs review-fake <design.json> <first-responses.jsonl> <reviser> <responses.jsonl> <circle-hub>
+//   node compile/explore/run.mjs review-score <design.json> <first-responses.jsonl> <responses.jsonl> <circle-hub>
 //   node compile/explore/run.mjs usage <design.json> <responses.jsonl>
 // first is the intent interface on every task and the three unguided arms on the negative family.
 // review asks for one more look at each delivered first plan: the model's own first answers (the
 // earlier pilot the design names, and the first round here) and the stand-in policies' plans.
 // Nothing here calls a model: compile/anthropic.mjs sends a request file and fetches the answers.
-// With a circle-hub checkout the scores lower plans with the Hub's own code at the pinned revision.
+// Review requests and current study scores use the actual Hub checkout supplied by the researcher.
 // Exit 0: done. 2: input or usage error.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { PINNED, loadHub } from '../lib/hub.mjs';
+import { DesignError } from '../lib/stats.mjs';
+import { loadStudyHub, hubProvenance } from '../study.mjs';
 import { POLICIES } from '../lib/policies.mjs';
 import { trialId } from '../lib/stats.mjs';
 import { DECLARERS, FIRST_ARMS, INTENT_ARM, firstRequests, scoreFirst } from './intent.mjs';
-import { CONDITIONS, REVISERS, SOURCES, firstPlans, reference, reviewRequests, scoreReview } from './review.mjs';
+import { CONDITIONS, REVISERS, SOURCES, firstPlans, reviewRequests, scoreReview } from './review.mjs';
 import { exploreTasks } from './tasks.mjs';
 
 class UsageError extends Error {}
@@ -72,10 +73,8 @@ export function usageOf(design, rows) {
 }
 
 async function lowerersOf(checkout) {
-  if (!checkout) return { lowerers: reference, lowering: 'lib/resolve.mjs（未用 circle-hub 的代码）' };
-  const hub = await loadHub(checkout);
-  if (!hub.pinned) fail(`这份 circle-hub 在 ${hub.head}，不是固定的修订 ${PINNED}，或下沉模块有本地改动。`);
-  return { lowerers: hub.lower, lowering: `circle-hub ${hub.head}` };
+  const hub = await loadStudyHub(checkout);
+  return { lowerers: hub.lower, lowering: `circle-hub ${hub.head}`, provenance: hubProvenance(hub) };
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
@@ -83,10 +82,11 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     const [command, designFile, ...rest] = process.argv.slice(2);
     const design = designFile ? validateExplore(JSON.parse(readFileSync(designFile, 'utf8'))) : null;
     const print = (value) => console.log(JSON.stringify(value, null, 2));
-    if (command === 'first' && design && rest.length === 1) {
+    if (command === 'first' && design && rest.length === 2) {
+      const hub = await loadStudyHub(rest[1]);
       const requests = firstRequests(design);
       writeLines(rest[0], requests);
-      print({ written: rest[0], requests: requests.length });
+      print({ written: rest[0], requests: requests.length, hub: hubProvenance(hub) });
     } else if (command === 'first-fake' && design && rest.length === 3) {
       const [declarer, policy, out] = rest;
       if (!Object.hasOwn(DECLARERS, declarer) || !Object.hasOwn(POLICIES, policy)) fail('没有这个替身。');
@@ -99,25 +99,27 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       writeLines(out, rows);
       print({ written: out, answers: rows.length });
     } else if (command === 'first-score' && design && (rest.length === 1 || rest.length === 2)) {
-      const { lowerers, lowering } = await lowerersOf(rest[1]);
-      print({ lowering, ...scoreFirst(design, firstAnswers(designFile, design, readLines(rest[0])), lowerers).report });
-    } else if (command === 'review' && design && rest.length === 2) {
-      const requests = reviewRequests(design, firstAnswers(designFile, design, readLines(rest[0])));
+      const { lowerers, lowering, provenance } = await lowerersOf(rest[1]);
+      print({ lowering, hub: provenance, ...scoreFirst(design, firstAnswers(designFile, design, readLines(rest[0])), lowerers).report });
+    } else if (command === 'review' && design && rest.length === 3) {
+      const { lowerers, provenance } = await lowerersOf(rest[2]);
+      const requests = reviewRequests(design, firstAnswers(designFile, design, readLines(rest[0])), lowerers);
       writeLines(rest[1], requests);
-      print({ written: rest[1], requests: requests.length });
-    } else if (command === 'review-fake' && design && rest.length === 3) {
-      const [first, reviser, out] = rest;
+      print({ written: rest[1], requests: requests.length, hub: provenance });
+    } else if (command === 'review-fake' && design && rest.length === 4) {
+      const [first, reviser, out, checkout] = rest;
+      const { lowerers, provenance } = await lowerersOf(checkout);
       if (!Object.hasOwn(REVISERS, reviser)) fail('没有这个替身。');
-      const rows = firstPlans(design, firstAnswers(designFile, design, readLines(first))).flatMap((plan) => design.conditions.map((condition) => ({ id: `${plan.id}__${condition}`, text: REVISERS[reviser](plan) })));
+      const rows = firstPlans(design, firstAnswers(designFile, design, readLines(first)), lowerers).flatMap((plan) => design.conditions.map((condition) => ({ id: `${plan.id}__${condition}`, text: REVISERS[reviser](plan) })));
       writeLines(out, rows);
-      print({ written: out, answers: rows.length });
+      print({ written: out, answers: rows.length, hub: provenance });
     } else if (command === 'review-score' && design && (rest.length === 2 || rest.length === 3)) {
-      const { lowerers, lowering } = await lowerersOf(rest[2]);
-      print({ lowering, ...scoreReview(design, firstAnswers(designFile, design, readLines(rest[0])), texts(readLines(rest[1])), lowerers).report });
+      const { lowerers, lowering, provenance } = await lowerersOf(rest[2]);
+      print({ lowering, hub: provenance, ...scoreReview(design, firstAnswers(designFile, design, readLines(rest[0])), texts(readLines(rest[1])), lowerers).report });
     } else if (command === 'usage' && design && rest.length === 1) print(usageOf(design, readLines(rest[0])));
     else fail('用法见 compile/explore/run.mjs 开头的注释：first、first-fake、first-score、review、review-fake、review-score、usage。');
   } catch (error) {
-    if (!(error instanceof UsageError) && !(error instanceof RangeError)) throw error;
+    if (!(error instanceof UsageError) && !(error instanceof RangeError) && !(error instanceof DesignError)) throw error;
     console.error(error.message);
     process.exitCode = 2;
   }

@@ -1,7 +1,7 @@
 // Turn one answer into what the pipeline would deliver first: the address at every use point, a
 // stop with a question, or nothing usable. The same code reads every arm; the arms differ only in
 // whether a program lowers the plan before the lines are read.
-import { RULES } from './prompt.mjs';
+import { HISTORICAL_RULES } from './prompt.mjs';
 import { bindingSchemaProblems, parseAddress } from './resolve.mjs';
 import { authorLine, usePoints } from './tasks.mjs';
 
@@ -106,21 +106,31 @@ export function deliver(task, side, arm, text, lowerers) {
   const raw = lines;
   let record = [];
   let flags = [];
+  const current = typeof lowerers.current === 'function';
+  let recordedRebindings;
+  let replacements;
   const bindings = kind === 'literal' ? undefined : answer.address_bindings;
   if (kind === 'literal') {
     record = Array.isArray(answer.replacements) ? answer.replacements.filter((row) => row && typeof row.case === 'string' && typeof row.bed === 'string') : [];
   } else {
-    const rules = RULES[kind];
-    const schema = bindingSchemaProblems(bindings, rules);
+    const rules = HISTORICAL_RULES[kind];
+    const schema = current ? lowerers.bindingProblems(bindings, kind) : bindingSchemaProblems(bindings, rules);
     if (schema.length) return unfinished('schema', { problems: schema });
     const plan = { ...(bindings ? { address_bindings: bindings } : {}), steps: steps.map(({ object, method, args }) => ({ object, method, args, keywords: {} })), expects: expects.map(({ after, text: expected }) => ({ after, text: expected })) };
-    const lowered = lowerers[rules](plan, task.sides[side]);
+    const lowered = (current ? lowerers.current : lowerers[rules])(plan, task.sides[side]);
     if (!lowered.ok) {
       const stop = bedCannotSupply(lowered.problems, bindings);
       return stop ? { state: 'clarify', by: 'program', problems: lowered.problems } : unfinished('rejected', { problems: lowered.problems });
     }
     lines = { steps: lowered.steps, expects: lowered.expects };
-    record = lowered.replacements;
+    if (current) {
+      recordedRebindings = lowered.rebindings;
+      replacements = lowered.replacements;
+      // Only records tied to an executable use count as applied. The current Hub retains the
+      // one-to-one projection in replacements and records the full per-position relation in
+      // rebindings. Claims without a position remain visible but do not prove a change.
+      record = recordedRebindings.filter((row) => row.slot.startsWith('/steps/')).map((row) => ({ case: row.from, bed: row.to }));
+    } else record = lowered.replacements;
     flags = lowered.flags;
   }
 
@@ -141,7 +151,7 @@ export function deliver(task, side, arm, text, lowerers) {
       value[point.use] = delivered;
       route[point.use] = !source ? 'literal' : spec?.role === 'custom' ? 'custom' : spec?.service && kind === 'service' ? 'service' : 'role';
       const author = task.referents[point.ref].author;
-      if (delivered !== author) reference.push({ case: author, bed: delivered });
+      if (delivered !== author && (!current || kind === 'literal' || where === 'steps')) reference.push({ case: author, bed: delivered });
     });
   }
   if (Object.values(value).some((delivered) => delivered.includes('${addr:'))) return unfinished('placeholder_left');
@@ -161,6 +171,7 @@ export function deliver(task, side, arm, text, lowerers) {
     value,
     route,
     record: given,
+    ...(recordedRebindings === undefined ? {} : { rebindings: recordedRebindings, replacements }),
     recordSound: given.every((row) => has(wanted, row)),
     recordComplete: wanted.every((row) => has(given, row)),
     escaped: through('custom'),

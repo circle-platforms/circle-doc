@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parseAnswer } from '../compile/lib/deliver.mjs';
-import { PINNED } from '../compile/lib/hub.mjs';
+// Provenance of the stored historical scores; never used to select the current evaluator.
+const HISTORICAL_REVISION = '39fff84182ae42ecde127e58c60f24b2a6660d84';
 import { ARMS } from '../compile/lib/prompt.mjs';
 import { lower } from '../compile/lib/resolve.mjs';
 import { score, validateDesign } from '../compile/lib/stats.mjs';
@@ -38,7 +39,8 @@ test('a pilot on a candidate model differs from compile/pilot.json in the model 
     assert.deepEqual([rest, settings], [pilotRest, pilotSettings]);
     assert.notEqual(id, pilotId);
     assert.equal(price.batchFactor, pilotPrice.batchFactor);
-    assert.equal(planOf(design).requestsSha256, planOf(pilot).requestsSha256);
+    assert.equal(planOf(design).tasksSha256, planOf(pilot).tasksSha256);
+    assert.equal(planOf(design).labelsSha256, planOf(pilot).labelsSha256);
   }
 });
 
@@ -54,7 +56,7 @@ test('every run: the stored score and usage are what the code computes from the 
     // The stored report was lowered by the Hub's own code at the pinned revision. The reference
     // implementation gives the same report on these answers, which is what lets a test recompute it.
     const { lowering, ...stored } = json(`compile/results/${run}/score.json`);
-    assert.equal(lowering, `circle-hub ${PINNED}`);
+    assert.equal(lowering, `circle-hub ${HISTORICAL_REVISION}`);
     assert.deepEqual(stored, JSON.parse(JSON.stringify(score(design, textsOf(rows), reference).report)), run);
   }
 });

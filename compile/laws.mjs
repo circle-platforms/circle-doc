@@ -2,23 +2,21 @@
 //   node compile/laws.mjs                      the counts that need nothing but this repository
 //   node compile/laws.mjs <circle-hub>         also the counts that read circle-hub's own code
 //   node compile/laws.mjs <circle-hub> --write  record them in compile/laws.json
-// The checkout must be the revision lib/hub.mjs pins, with its dependencies installed
-// (npm ci --ignore-scripts) for the one check that calls the Hub's plan checker, and it must hold the commit
-// NOTES_REVISION of lib/hub.mjs, from which the field notes of lib/prompt.mjs are compared. Nothing is written
-// to the checkout: the candidate is patched into a temporary copy of one module.
+// The supplied clean Hub checkout is read and its actual source is used. It needs the installed
+// dependencies for the plan check. Its revision and digests describe this observation; none is
+// prescribed in advance. The historical comparison remains in the existing recorded data.
 // Exit 0: the counts equal compile/laws.json. 1: they differ. 2: usage, or a checkout that cannot be used.
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { listedBackwards, mirror, moved, twin, withInterfaceOnEveryServer, withSecondRegistration, withUnrelatedServer } from './lib/beds.mjs';
 import { classify, deliver, succeeded } from './lib/deliver.mjs';
-import { NOTES_REVISION, PATCH, PINNED, loadHub, notesAt } from './lib/hub.mjs';
+import { MODULE, loadHub } from './lib/hub.mjs';
 import { POLICIES } from './lib/policies.mjs';
-import { PROBES, PROBE_BED, outcome, runEdges } from './lib/probes.mjs';
-import { HUB_NOTES } from './lib/prompt.mjs';
+import { EDGES, PROBES, PROBE_BED, outcome } from './lib/probes.mjs';
+
 import { byPosition, bySubstring, byToken, byValue, infixPairs, valueMap } from './lib/rebind.mjs';
 import { lower } from './lib/resolve.mjs';
 import { score } from './lib/stats.mjs';
@@ -27,7 +25,7 @@ import { BED, FAMILIES, OUTSIDE, asDocument, generate, label, usePoints } from '
 export const SEED = 'circle-doc-compile-laws-1';
 export const PER_FAMILY = 40;
 const RECORD = fileURLToPath(new URL('laws.json', import.meta.url));
-const reference = { main: (plan, bed) => lower(plan, bed, 'main'), candidate: (plan, bed) => lower(plan, bed, 'candidate') };
+const historicalReference = { main: (plan, bed) => lower(plan, bed, 'main'), candidate: (plan, bed) => lower(plan, bed, 'candidate') };
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => from + index);
 
 // 1. Dotted-decimal notation: replace one host address of a /24 by search and replace, and see
@@ -307,24 +305,27 @@ const plansOf = (tasks, names, kinds) =>
     ),
   );
 
-// 9. The reading of the Hub's code in lib/resolve.mjs against that code.
-function conformance(tasks, hub) {
-  const out = { plans: 0, comparisons: 0, same: 0 };
-  for (const { task, plan } of plansOf(tasks, ['oracle', 'escape', 'first', 'copy', 'eager', 'wrongService'], ['role', 'service'])) {
-    out.plans++;
-    for (const rules of ['main', 'candidate'])
-      for (const side of ['a', 'b']) {
-        const { picks, ...mine } = reference[rules](plan, task.sides[side]);
-        out.comparisons++;
-        if (equal(mine, hub.lower[rules](plan, task.sides[side]))) out.same++;
-      }
-  }
-  return out;
+// The current study records direct outcomes, including the executable positional rebinding
+// evidence and the distinct one-to-one replacement projection returned by the Hub.
+function currentOutcome(result) {
+  return { ...outcome(result), ...(result.ok ? { rebindings: result.rebindings } : {}) };
+}
+function currentProbes(lowerer) {
+  const { bed, map } = twin(PROBE_BED);
+  const carried = (value) => ({
+    ...value,
+    ...(value.lines ? { lines: value.lines.map((line) => moved(line, map)), record: value.record.map((line) => moved(line, map)),
+      rebindings: value.rebindings.map((row) => ({ ...row, from: moved(row.from, map), to: moved(row.to, map) })) } : {}),
+  });
+  return Object.fromEntries(PROBES.map((probe) => {
+    const here = currentOutcome(lowerer(probe.plan, PROBE_BED));
+    return [probe.id, { ...here, followsTheTwinBed: equal(currentOutcome(lowerer(probe.plan, bed)), carried(here)) }];
+  }));
 }
 
 // 10. The lowering refuses a bed address written in a line, except where a colon follows it.
-function guard(tasks, hub) {
-  const out = { main: { colonFollows: { lines: 0, accepted: 0 }, otherwise: { lines: 0, accepted: 0 } }, candidate: { colonFollows: { lines: 0, accepted: 0 }, otherwise: { lines: 0, accepted: 0 } } };
+function guard(tasks, lowerer) {
+  const out = { colonFollows: { lines: 0, accepted: 0 }, otherwise: { lines: 0, accepted: 0 } };
   for (const { task, side, answer } of plansOf(tasks, ['oracle'], ['literal'])) {
     const bed = task.sides[side];
     const owned = bed.devices.flatMap((device) => device.interfaces.map((iface) => iface.address));
@@ -332,11 +333,9 @@ function guard(tasks, hub) {
       const hits = owned.filter((address) => new RegExp(`(?<![\\d.])${address.replaceAll('.', '\\.')}(?![\\d.])`).test(step.args[0]));
       if (!hits.length) continue;
       const colon = hits.every((address) => step.args[0].includes(`${address}:`));
-      for (const rules of ['main', 'candidate']) {
-        const cell = out[rules][colon ? 'colonFollows' : 'otherwise'];
-        cell.lines++;
-        if (hub.lower[rules]({ steps: [step], expects: [] }, bed).ok) cell.accepted++;
-      }
+      const cell = out[colon ? 'colonFollows' : 'otherwise'];
+      cell.lines++;
+      if (lowerer({ steps: [step], expects: [] }, bed).ok) cell.accepted++;
     }
   }
   return out;
@@ -345,8 +344,7 @@ function guard(tasks, hub) {
 // 11. The replacement record: does it change when declarations are renamed, and does it say what
 // was replaced? Plans that both rule sets accept: declarations by role, and custom literals.
 function record(tasks, hub) {
-  const blank = () => ({ deliveries: 0, oneAuthorAddressTwoBedAddresses: 0, ofThoseIncomplete: 0, exact: 0, unsound: 0, incomplete: 0, renamedPlans: 0, recordChangedByRenaming: 0, linesChangedByRenaming: 0, unusedDeclarations: 0, unusedRecorded: 0, unusedFlagged: 0 });
-  const out = { main: blank(), candidate: blank() };
+  const out = { deliveries: 0, oneAuthorAddressTwoBedAddresses: 0, ofThoseIncomplete: 0, exact: 0, unsound: 0, incomplete: 0, renamedPlans: 0, recordChangedByRenaming: 0, linesChangedByRenaming: 0, unusedDeclarations: 0, unusedRecorded: 0, unusedFlagged: 0, unusedClaimed: 0 };
   const rename = (answer) => {
     const keys = Object.keys(answer.address_bindings).sort();
     const next = new Map(keys.map((key, index) => [key, `r${String(keys.length - index).padStart(2, '0')}`]));
@@ -358,9 +356,9 @@ function record(tasks, hub) {
   for (const { task, side, answer } of plansOf(tasks, ['oracle', 'escape'], ['role'])) {
     const renamed = rename(answer);
     const unused = { ...answer, address_bindings: { ...answer.address_bindings, spare: { role: 'custom', family: 'ipv4', literal: `${OUTSIDE}77`, author_case_literal: `${OUTSIDE}78` } } };
-    for (const rules of ['main', 'candidate']) {
-      const cell = out[rules];
-      const read = (value) => deliver(task, side, 'role/none', JSON.stringify(value), { main: hub.lower[rules] });
+    {
+      const cell = out;
+      const read = (value) => deliver(task, side, 'role/none', JSON.stringify(value), hub.lower);
       const first = read(answer);
       if (first.state !== 'value') continue;
       // Does one author address end up as two bed addresses in what was delivered?
@@ -384,6 +382,7 @@ function record(tasks, hub) {
       cell.unusedDeclarations++;
       if (third.record.some((row) => row.case === `${OUTSIDE}78`)) cell.unusedRecorded++;
       if (third.flags.some((flag) => flag.code === 'address_binding_unused')) cell.unusedFlagged++;
+      if (third.rebindings.some((row) => row.from === `${OUTSIDE}78` && !row.slot.startsWith('/steps/'))) cell.unusedClaimed++;
     }
   }
   return out;
@@ -423,38 +422,36 @@ async function tableCheck(root) {
   };
 }
 
-function candidateTests(hub) {
-  const run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', join(hub.candidateDirectory, 'index.test.ts')], { encoding: 'utf8' });
+function loweringTests(hub) {
+  const run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', join(hub.root, MODULE, 'index.test.ts')], { encoding: 'utf8' });
   const count = (name) => Number(new RegExp(`^# ${name} (\\d+)$`, 'm').exec(run.stdout)?.[1] ?? -1);
-  return { tests: count('tests'), pass: count('pass'), fail: count('fail') };
+  const result = { tests: count('tests'), pass: count('pass'), fail: count('fail'), skipped: count('skipped') };
+  if (run.status !== 0 || result.tests <= 0 || result.fail !== 0 || result.skipped !== 0 || result.tests !== result.pass) throw new Error('The current Hub lowering tests did not all run successfully.');
+  return result;
 }
 
 export function local() {
   const tasks = generate(SEED, PER_FAMILY);
-  return { notation: notation(), sequence: sequence(), partitions: partitions(), corpus: corpus(tasks), ceilings: ceilings(reference), behaviours: behaviours(reference), symmetries: symmetries(reference), probes: probes(reference) };
+  // Recompute the mathematical principles and historical stand-in study. The old measured Hub
+  // comparison is preserved in laws.json rather than being reinterpreted as a current test.
+  return { notation: notation(), sequence: sequence(), partitions: partitions(), corpus: corpus(tasks), ceilings: ceilings(historicalReference), behaviours: behaviours(historicalReference), symmetries: symmetries(historicalReference), probes: probes(historicalReference) };
 }
 
 export async function withHub(checkout) {
   const hub = await loadHub(checkout);
-  if (!hub.pinned) return { error: `这份 circle-hub 在 ${hub.head}，不是固定的修订 ${PINNED}，或下沉模块有本地改动。` };
   const tasks = generate(SEED, PER_FAMILY);
-  const notes = notesAt(hub.root);
-  if (!notes) return { error: `这份 circle-hub 里没有修订 ${NOTES_REVISION}，字段说明比对不了。` };
   const table = await tableCheck(hub.root);
-  if (!table) return { error: 'circle-hub 的依赖没有安装（在它的目录里运行 npm ci --ignore-scripts），计划检查那一项跑不了。' };
+  if (!table) return { error: 'Install the Hub checkout dependencies before running the current plan checker.' };
+  const notes = Object.fromEntries(Object.entries(hub.notes).filter(([key]) => key === 'address_bindings' || key.startsWith('address_bindings.')));
   return {
-    hub: {
-      revision: hub.head,
-      candidatePatchSha256: createHash('sha256').update(readFileSync(PATCH)).digest('hex'),
-      candidateTests: candidateTests(hub),
-      notesRevision: NOTES_REVISION,
-      notesMatch: Object.entries(HUB_NOTES).every(([path, note]) => notes[path] === note),
-      conformance: conformance(tasks, hub),
-      sameAsReference: { ceilings: equal(ceilings(hub.lower), ceilings(reference)), behaviours: equal(behaviours(hub.lower), behaviours(reference)), symmetries: equal(symmetries(hub.lower), symmetries(reference)), probes: equal(probes(hub.lower), probes(reference)), edgeCases: equal(runEdges(hub.lower), runEdges(reference)) },
-      guard: guard(tasks, hub),
-      record: record(tasks, hub),
-      replacementTableCheck: table,
+    currentHub: {
+      revision: hub.head, notesSha256: hub.notesSha256, moduleSha256: hub.moduleSha256, schemaSha256: hub.schemaSha256,
+      loweringTests: loweringTests(hub),
+      ceilings: ceilings(hub.lower), behaviours: behaviours(hub.lower), symmetries: symmetries(hub.lower),
+      probes: currentProbes(hub.lower.current), edgeCases: Object.fromEntries(Object.entries(EDGES).map(([id, {plan,bed}]) => [id, currentOutcome(hub.lower.current(plan, bed))])),
+      guard: guard(tasks, hub.lower.current), record: record(tasks, hub), replacementTableCheck: table,
     },
+    notes: { revision: hub.head, fileSha256: hub.notesSha256, notes },
   };
 }
 
@@ -473,12 +470,30 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       console.error(more.error);
       process.exit(2);
     }
-    Object.assign(computed, more);
+    const current = more.currentHub;
+    const notes = more.notes;
+    const recorded = JSON.parse(readFileSync(RECORD, 'utf8'));
+    const notesPath = new URL('hub-notes.json', import.meta.url);
+    if (write) {
+      const historicalChanges = Object.keys(computed).filter((key) => !equal(computed[key], recorded[key]));
+      if (historicalChanges.length) throw new Error('Historical study data changed: ' + historicalChanges.join(', '));
+      writeFileSync(notesPath, `${JSON.stringify(notes, null, 2)}\n`);
+      writeFileSync(RECORD, `${JSON.stringify({ ...recorded, currentHub: current }, null, 2)}\n`);
+      console.log(JSON.stringify({ recordedRevision: current.revision, observations: Object.keys(current) }, null, 2));
+      process.exit(0);
+    }
+    // Identity records the actual run, rather than restricting which commit may be evaluated.
+    const results = ({ revision, notesSha256, moduleSha256, schemaSha256, ...rest }) => rest;
+    const prior = recorded.currentHub;
+    const expectedNotes = JSON.parse(readFileSync(notesPath, 'utf8')).notes;
+    const currentDifferent = prior === undefined || !equal(results(current), results(prior)) || !equal(notes.notes, expectedNotes);
+    if (currentDifferent) {
+      console.log(JSON.stringify({ revision: current.revision, observationsChanged: true, action: 'Refresh current study observations with --write, then update the study plan and figures.' }, null, 2));
+      process.exit(1);
+    }
+    console.log(JSON.stringify({ revision: current.revision, observationsChanged: false }, null, 2));
   }
-  if (write) {
-    writeFileSync(RECORD, `${JSON.stringify(computed, null, 2)}\n`);
-    console.log(`已写入 ${RECORD}`);
-  } else {
+  {
     const recorded = JSON.parse(readFileSync(RECORD, 'utf8'));
     const differing = Object.keys(computed).filter((key) => !equal(computed[key], recorded[key]));
     console.log(JSON.stringify({ recomputed: Object.keys(computed), hub: checkout ? 'recomputed' : 'not run: no circle-hub checkout given', differing }, null, 2));
