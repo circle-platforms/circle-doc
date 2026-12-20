@@ -305,7 +305,7 @@ git log -1 --first-parent --format=%H origin/main -- compile/lib compile/study.m
 
   两个模型各一份设计，在 [`results/explore-haiku-5-5/design.json`](results/explore-haiku-5-5/design.json) 和 [`results/explore-sonnet-5-5/design.json`](results/explore-sonnet-5-5/design.json)。写这一条时这两组对照还没有调用过模型。
 
-- 2026-12-20　把这项研究并进仓库主分支时，试点之后有两处改动；没有结果、设计参数或计分规则变化。其一，两个 skill 组读取的 skill 文本在主分支上改了（2026-12-19 并入的用语整改），所以 `role/skill` 和 `service/skill` 的系统提示词从 11,127 和 11,544 字节增加到 12,025 和 12,442 字节；`compile/plan.json` 用 `node compile/study.mjs record` 重算，[第 2 节](#2五组对照)的字节数和[第 8 节](#8规模和费用)的输入量、费用跟着改。两次试点用的是改动前的文本，记录下来的回答没有变。其二，`compile/` 下的页面改为在惯用路径上写英文、中文页面作为 `.zh.md` 同名页，与仓库其余部分一致；`compile/prereg.zh.md` 与 `compile/prereg.md` 一起列入[第 9 节](#9冻结什么种子怎么来)的冻结文件。
+- 2026-12-20　把这项研究并进仓库主分支时，试点之后有三处改动；没有结果、设计参数或计分规则变化。其一，两个 skill 组读取的 skill 文本在主分支上改了（2026-12-19 并入的用语整改），所以 `role/skill` 和 `service/skill` 的系统提示词从 11,127 和 11,544 字节增加到 12,025 和 12,442 字节；`compile/plan.json` 用 `node compile/study.mjs record` 重算，[第 2 节](#2五组对照)的字节数和[第 8 节](#8规模和费用)的输入量、费用跟着改。两次试点用的是改动前的文本，记录下来的回答没有变。其二，`compile/` 下的页面改为在惯用路径上写英文、中文页面作为 `.zh.md` 同名页，与仓库其余部分一致；`compile/prereg.zh.md` 与 `compile/prereg.md` 一起列入[第 9 节](#9冻结什么种子怎么来)的冻结文件。其三，`compile/pilot.json` 里的说明按仓库的用语规则改了措辞（直角引号换成弯引号，一处旧词换成现行的“检查”）；请求、设计参数和计分规则都不读这条说明，`compile/plan.json` 也不随它变化。
 
 ## 参考文献
 
