@@ -1,0 +1,350 @@
+{
+  "schema": "circle-doc-hub-observation@1",
+  "hub": {
+    "revision": "880d1a9686e3ce65b0620daf852ab6bf6ed33228",
+    "tree": "abb32af20b0bee033784a6ec8a91674b9c999a38"
+  },
+  "workbook": {
+    "shapes": [
+      {
+        "name": "command",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true,
+        "invalidPlan": "generate"
+      },
+      {
+        "name": "shell",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true,
+        "invalidPlan": "generate"
+      },
+      {
+        "name": "checkpoint",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true,
+        "invalidPlan": "slots"
+      },
+      {
+        "name": "wait",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true,
+        "invalidPlan": "generate"
+      },
+      {
+        "name": "key",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true,
+        "invalidPlan": "generate"
+      },
+      {
+        "name": "certificate",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true,
+        "invalidPlan": "generate"
+      },
+      {
+        "name": "root",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true,
+        "invalidPlan": "generate"
+      },
+      {
+        "name": "cell",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true,
+        "invalidPlan": "slots"
+      }
+    ],
+    "blockFamilies": [
+      {
+        "name": "CONFIG",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true
+      },
+      {
+        "name": "OBSERVE_ASSERT",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true
+      },
+      {
+        "name": "OBSERVE_ONLY",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true
+      },
+      {
+        "name": "CAPTURE",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true
+      },
+      {
+        "name": "CAPTURE_COMPARE",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true
+      },
+      {
+        "name": "EXPECT_FROM",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true
+      },
+      {
+        "name": "SLEEP",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true
+      },
+      {
+        "name": "STEP",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true
+      },
+      {
+        "name": "RESTORE_FROM",
+        "original": "ok",
+        "edit": "rejected",
+        "matched": true
+      }
+    ],
+    "unexpected": [],
+    "rename": {
+      "sameArguments": true,
+      "sameMapping": true,
+      "kept": [
+        0,
+        0
+      ],
+      "rejected": 0,
+      "strategy": "positional_rebindings",
+      "matched": true,
+      "distinctMatched": true,
+      "distinctOccurrenceMatched": true,
+      "split": [
+        {
+          "rejected": false,
+          "targets": [
+            "192.0.2.31",
+            "192.0.2.32"
+          ],
+          "replacements": [],
+          "rebindings": [
+            {
+              "slot": "/steps/0/args/0#0",
+              "from": "198.51.100.9",
+              "to": "192.0.2.31",
+              "source_of_value": "backend_server"
+            },
+            {
+              "slot": "/steps/1/args/0#0",
+              "from": "198.51.100.9",
+              "to": "192.0.2.32",
+              "source_of_value": "backend_server"
+            }
+          ]
+        },
+        {
+          "rejected": false,
+          "targets": [
+            "192.0.2.31",
+            "192.0.2.32"
+          ],
+          "replacements": [],
+          "rebindings": [
+            {
+              "slot": "/steps/0/args/0#0",
+              "from": "198.51.100.9",
+              "to": "192.0.2.31",
+              "source_of_value": "backend_server"
+            },
+            {
+              "slot": "/steps/1/args/0#0",
+              "from": "198.51.100.9",
+              "to": "192.0.2.32",
+              "source_of_value": "backend_server"
+            }
+          ]
+        }
+      ],
+      "distinct": [
+        {
+          "rejected": false,
+          "targets": [
+            "192.0.2.31",
+            "192.0.2.32"
+          ],
+          "replacements": [
+            {
+              "case": "198.51.100.9",
+              "bed": "192.0.2.31"
+            },
+            {
+              "case": "198.51.100.10",
+              "bed": "192.0.2.32"
+            }
+          ],
+          "rebindings": [
+            {
+              "slot": "/steps/0/args/0#0",
+              "from": "198.51.100.9",
+              "to": "192.0.2.31",
+              "source_of_value": "backend_server"
+            },
+            {
+              "slot": "/steps/1/args/0#0",
+              "from": "198.51.100.10",
+              "to": "192.0.2.32",
+              "source_of_value": "backend_server"
+            }
+          ]
+        },
+        {
+          "rejected": false,
+          "targets": [
+            "192.0.2.31",
+            "192.0.2.32"
+          ],
+          "replacements": [
+            {
+              "case": "198.51.100.9",
+              "bed": "192.0.2.31"
+            },
+            {
+              "case": "198.51.100.10",
+              "bed": "192.0.2.32"
+            }
+          ],
+          "rebindings": [
+            {
+              "slot": "/steps/0/args/0#0",
+              "from": "198.51.100.9",
+              "to": "192.0.2.31",
+              "source_of_value": "backend_server"
+            },
+            {
+              "slot": "/steps/1/args/0#0",
+              "from": "198.51.100.10",
+              "to": "192.0.2.32",
+              "source_of_value": "backend_server"
+            }
+          ]
+        }
+      ]
+    },
+    "status": 0,
+    "summary": {
+      "shapes": {
+        "total": 8,
+        "originalsAccepted": 8,
+        "editsRejected": 8,
+        "matched": 8
+      },
+      "blockFamilies": {
+        "total": 9,
+        "originalsAccepted": 9,
+        "editsRejected": 9,
+        "matched": 9
+      }
+    }
+  },
+  "historicalCell": {
+    "status": 0,
+    "revision": "0abe2caa7a7549339a3faf964f407432b46e5a42",
+    "sources": {
+      "table_cell.py": "79940f92689368e37bf748476f8efa65d22fee98b1253446042bf473cdb87548",
+      "cell_runtime.py": "2e1224f9db9579d905bfb778ca7d1502a51952fa0a4f243e1c57b590316d50a3"
+    },
+    "controls": [
+      {
+        "case": "ordinary",
+        "valid": true,
+        "invocations": 1,
+        "matches": true,
+        "reference_matches": true
+      },
+      {
+        "case": "digits",
+        "valid": true,
+        "invocations": 1,
+        "matches": true,
+        "reference_matches": true
+      },
+      {
+        "case": "exact",
+        "valid": true,
+        "invocations": 0,
+        "matches": false,
+        "reference_matches": true
+      },
+      {
+        "case": "substring",
+        "valid": true,
+        "invocations": 0,
+        "matches": false,
+        "reference_matches": true
+      },
+      {
+        "case": "upper",
+        "valid": true,
+        "invocations": 1,
+        "matches": true,
+        "reference_matches": true
+      },
+      {
+        "case": "boundary",
+        "valid": true,
+        "invocations": 1,
+        "matches": true,
+        "reference_matches": true
+      },
+      {
+        "case": "too_long",
+        "valid": false,
+        "invocations": 0,
+        "matches": true,
+        "reference_matches": true
+      },
+      {
+        "case": "no_row",
+        "valid": false,
+        "invocations": 0,
+        "matches": true,
+        "reference_matches": true
+      },
+      {
+        "case": "two_rows",
+        "valid": false,
+        "invocations": 0,
+        "matches": true,
+        "reference_matches": true
+      },
+      {
+        "case": "invalid_text",
+        "valid": false,
+        "invocations": 0,
+        "matches": true,
+        "reference_matches": true
+      }
+    ],
+    "differences": [
+      "exact",
+      "substring"
+    ]
+  },
+  "currentCellSources": {
+    "table_cell.py": false,
+    "cell_runtime.py": false
+  }
+}

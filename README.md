@@ -39,7 +39,7 @@ When the task names a service, the parser must separate that service from other 
 
 With the service condition written correctly, all 174 environment pairs pick the right address on both sides. With a wrong condition, the 116 pairs that still have another service available still move every time — and every time they follow the wrong service. The [full contrast](practice/README.md) explains why checking only “did the address change” is not enough.
 
-Question the checker’s own answers too. All nine corrupted restore fixtures were rejected, but one genuine fixture was rejected as well. Bringing that fixture back into the trial turns the old perfect score into 8/9. [See that counterexample review](practice/limits.md).
+Question the checker’s own answers too. In the earlier experiment all nine corrupted block fixtures were rejected, and one genuine restore fixture was rejected as well. Bringing that fixture back into the trial turns the old perfect score into 8/9. [See that counterexample and the separately recorded current observation](practice/limits.md).
 
 ## Recompute locally
 
@@ -53,7 +53,7 @@ node skills/parameter-binding/scripts/check-pairs.mjs examples/service-move.json
 node --test tests/*.test.mjs
 ```
 
-`npm test` runs the five commands above, the two counterexamples below and the documentation checks, and holds each command to the exit status this page lists. [Continuous check](.github/workflows/check.yml) does the same on every push, and also replays the [cell-read and restore counterexamples](practice/limits.md#6-recompute-entry) and the [seven behaviours of case compilation](compile/README.md#seven-behaviours-reproduced-on-the-public-circle-hub-source) against the public circle-hub source.
+`npm test` runs the five commands above, the two counterexamples below and the documentation checks, and holds each command to the exit status this page lists. [Continuous check](.github/workflows/check.yml) does the same on every push. It [observes workbook behaviour on the current public Hub and reproduces the separate historical cell control](practice/limits.md#6-recompute-entry), and checks the [case compilation research](compile/README.md#seven-behaviours-reproduced-on-the-public-circle-hub-source) against the same current Hub source.
 
 To decide whether a field can be dropped, run the counterexample below. It is expected to exit with status 1, because the third requirement makes the shared answer of the first two invalid. Inputs and reading are in [field-reduction conditions](engineering/records.md).
 
