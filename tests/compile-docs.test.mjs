@@ -12,7 +12,6 @@ import { dirname, join, normalize } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { KEY_VARIABLE } from '../compile/anthropic.mjs';
-import { NOTES_REVISION, PINNED } from '../compile/lib/hub.mjs';
 import { EDGES, PROBES, PROBE_BED } from '../compile/lib/probes.mjs';
 import { ARMS, skill } from '../compile/lib/prompt.mjs';
 import { GAMMA, tasksOf } from '../compile/lib/stats.mjs';
@@ -272,23 +271,15 @@ test('six ways of writing a plan on paired beds: moved is not the same as moved 
   });
 });
 
-test('circle-hub at the pinned revision: the record, the guard and the check of the replacement table', () => {
+test('the archived Hub comparison: the record, the guard and the check of the replacement table', () => {
   const { revision, candidatePatchSha256, candidateTests, notesMatch, conformance, sameAsReference, guard, record, replacementTableCheck } = laws.hub;
-  assert.equal(revision, PINNED);
   assert.equal(candidatePatchSha256, createHash('sha256').update(readFileSync(join(root, 'compile/hub-candidate.patch'))).digest('hex'));
-  // laws.json records the revision the notes were compared with; a changed NOTES_REVISION needs node compile/laws.mjs <circle-hub> --write.
-  assert.equal(laws.hub.notesRevision, NOTES_REVISION);
   assert.equal(notesMatch, true);
   assert.deepEqual(Object.values(sameAsReference), Array(5).fill(true));
   assert.equal(conformance.same, conformance.comparisons);
   assert.deepEqual([candidateTests.pass, candidateTests.fail], [candidateTests.tests, 0]);
-  const short = PINNED.slice(0, 7);
+  const short = revision.slice(0, 7);
   assert.deepEqual(Object.keys(laws.probes), PROBES.map((probe) => probe.id));
-  // The continuous check lowers with the Hub at the same revision.
-  assert.ok(read('.github/workflows/check.yml').includes(`ref: ${PINNED}\n          path: circle-hub\n`));
-  // It also fetches the revision the field notes of the prompts are copied from: a checkout of the pinned revision alone does not hold it and laws.mjs exits 2.
-  assert.ok(read('.github/workflows/check.yml').includes(`fetch --no-tags --depth 1 origin ${NOTES_REVISION}\n`));
-
   // The replacement record, on plans both rule sets accept.
   const { main, candidate } = record;
   for (const row of [main, candidate]) assert.deepEqual([row.unsound, row.exact + row.incomplete, row.renamedPlans, row.unusedDeclarations], [0, row.deliveries, row.deliveries, row.deliveries]);
@@ -331,7 +322,6 @@ test('circle-hub at the pinned revision: the record, the guard and the check of 
     [PRACTICE]: {
       figures: {
         revision: short,
-        notesRevision: NOTES_REVISION.slice(0, 7),
         patchTests: candidateTests.tests,
         deliveries: main.deliveries,
         twoAddresses: main.oneAuthorAddressTwoBedAddresses,
@@ -343,18 +333,81 @@ test('circle-hub at the pinned revision: the record, the guard and the check of 
         records: kinds.length,
         rejected: rejected.length,
       },
-      // The reproduction commands check out the pinned revision.
-      blocks: { reproduce: (block) => (block.split('\n').includes(`git -C circle-hub checkout ${PINNED}`) ? [] : ['does not check out the pinned revision']) },
+      blocks: {
+        reproduce: block => {
+          const commands = ['git clone --branch main https://github.com/circle-platforms/circle-hub.git',
+            'npm --prefix circle-hub ci --ignore-scripts', 'node compile/laws.mjs circle-hub --write',
+            'node compile/study.mjs record compile/confirmatory.json compile/pilot.json compile/plan.json',
+            'node compile/laws.mjs circle-hub'];
+          return commands.filter(command => !block.split('\n').includes(command)).map(command => 'missing command ' + command);
+        },
+      },
     },
   });
-  // The page links to the pinned commit, under its short name.
+  // The archived comparison links to the revision whose observations it retained.
   for (const page of [PRACTICE, zh(PRACTICE)]) {
     const links = [...read(page).matchAll(/\[([^\]]+)\]\((https:\/\/github\.com\/circle-platforms\/circle-hub\/commit\/[0-9a-f]+)\)/g)].map((match) => [match[1], match[2]]);
-    assert.deepEqual(links, [[short, `https://github.com/circle-platforms/circle-hub/commit/${PINNED}`]], page);
+    assert.deepEqual(links, [[short, `https://github.com/circle-platforms/circle-hub/commit/${revision}`]], page);
   }
 });
 
-test('the seven phenomena are what the hand-written plans return', () => {
+test('latest Hub observations and the study prompts identify the measured source', () => {
+  const current = laws.currentHub;
+  const notes = json('compile/hub-notes.json');
+  assert.match(current.revision, /^[a-f0-9]{40}$/);
+  assert.equal(current.revision, notes.revision);
+  assert.equal(current.notesSha256, notes.fileSha256);
+  for (const row of [plan.pilot, plan.confirmatorySizedWithPilotSeed]) {
+    assert.deepEqual(row.hubNotes, { revision: notes.revision, fileSha256: notes.fileSha256 });
+  }
+  assert.deepEqual(Object.keys(current.probes), PROBES.map(probe => probe.id));
+  assert.deepEqual(Object.keys(current.edgeCases), Object.keys(EDGES));
+  const tests = current.loweringTests;
+  assert.equal(tests.tests, tests.pass + tests.fail + tests.skipped);
+
+  const addresses = (outcome) => [...new Set((outcome.lines ?? []).join(' ').match(/\b192\.0\.2\.\d+\b/g) ?? [])];
+  const probes = Object.entries(current.probes).map(([id, outcome]) => {
+    const delivered = outcome.lines !== undefined;
+    const positioned = outcome.rebindings?.filter(row => row.slot.startsWith('/steps/')).length ?? 0;
+    return [
+      id, delivered ? 'value' : 'refused', addresses(outcome),
+      delivered ? outcome.record.length : [], delivered ? positioned : [],
+      delivered ? outcome.rebindings.length - positioned : [],
+      outcome.problems?.length ?? 0, outcome.followsTheTwinBed ? 'follows' : 'differs',
+    ];
+  });
+  const record = current.record;
+  const observations = [
+    'deliveries', 'exact', 'incomplete', 'unsound', 'oneAuthorAddressTwoBedAddresses',
+    'ofThoseIncomplete', 'recordChangedByRenaming', 'unusedClaimed', 'unusedRecorded',
+  ].map(name => record[name]);
+  const guard = Object.entries(current.guard).map(([key, row]) => [key, row.lines, row.accepted]);
+  const replacementTable = Object.entries(current.replacementTableCheck).map(([key, violations]) => [key, violations.length]);
+  const portability = Object.entries(current.ceilings.sameAnswerOnTheOtherBed).map(([way, row]) => [way, row.answers, row.rightOnTheOtherBed]);
+  const paired = Object.entries(current.behaviours.bothSidesRight).map(([way, rows]) =>
+    [way, sum(Object.values(rows)), sum(Object.values(current.behaviours.deliveryDiffersBetweenTheTwoBeds[way]))]);
+  const symmetries = current.symmetries;
+  const transformations = Object.entries(symmetries.twin).map(([way, row]) =>
+    [way, row.plans, row.deliveryFollows, symmetries.mirror[way].deliveryFollows, symmetries.listedBackwards[way].sameDelivery]);
+  const additionalFacts = Object.entries(symmetries.oneMoreFact).map(([fact, { service }]) =>
+    [fact, service.plans, service.changedSilently, service.stoppedByProgram, service.rightAfter]);
+  check('current', {
+    [PRACTICE]: {
+      figures: {
+        revision: current.revision.slice(0, 7),
+        tests: tests.tests, testPass: tests.pass, testFail: tests.fail, testSkipped: tests.skipped,
+        probes: Object.keys(current.probes).length, edges: Object.keys(current.edgeCases).length,
+        unownedAddress: addresses(current.edgeCases['registered-on-an-address-the-server-does-not-own'])[0],
+      },
+      tables: {
+        probes, record: [observations], guard, replacementTable,
+        portability, paired, transformations, additionalFacts,
+      },
+    },
+  });
+});
+
+test('the seven historical phenomena are what the archived hand-written plans returned', () => {
   const { probes } = laws;
   const chosen = (outcome, index = 0) => outcome.lines[index].split(' ').find((word) => word.startsWith(BED));
   const stops = (outcome, pointer) => outcome.problems.length === 1 && outcome.problems[0].endsWith(pointer);
@@ -496,7 +549,7 @@ test('the pre-registration quotes the designs and the sizes recorded before any 
   assert.equal(plan.pilot.tasks, pilot.tasksPerFamily * FAMILIES.length);
 
   const prereg = {
-    notesRevision: NOTES_REVISION.slice(0, 7),
+    notesRevision: plan.pilot.hubNotes.revision.slice(0, 7),
     kinds: FAMILIES.length,
     confirmatoryKinds: confirmatoryKinds.length,
     callsPerTask: arms.length * 2,
@@ -659,7 +712,7 @@ test('everything a request or a score depends on is in the frozen set the seed i
   const frozen = command.split(' -- ')[1].split(' ');
   assert.equal(new Set(frozen).size, frozen.length);
   for (const path of frozen) assert.ok(existsSync(join(root, path)), path);
-  assert.ok(!frozen.includes('compile/confirmatory.json') && frozen.includes('compile/plan.json') && frozen.includes('compile/prereg.md') && frozen.includes('compile/prereg.zh.md'));
+  assert.ok(!frozen.includes('compile/confirmatory.json') && !frozen.includes('compile/hub-candidate.patch') && frozen.includes('compile/hub-notes.json') && frozen.includes('compile/plan.json') && frozen.includes('compile/prereg.md') && frozen.includes('compile/prereg.zh.md'));
   // Each path of the command is named in the list above it, and the design that receives the seed is not frozen.
   check('frozen', {
     [PREREG]: {

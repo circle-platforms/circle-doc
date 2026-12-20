@@ -2,7 +2,7 @@
 
 English · [中文](README.zh.md)
 
-[Grounds and proofs](theory.md) · [Pre-registered model study](prereg.md) · [Record of counts](laws.json) · [Recompute script](laws.mjs) · [Candidate patch](hub-candidate.patch)
+[Grounds and proofs](theory.md) · [Pre-registered model study](prereg.md) · [Record of counts](laws.json) · [Recompute script](laws.mjs) · [Historical patch](hub-candidate.patch)
 
 **What an address refers to is known only from the author's text. Its value on this test environment is known only from the inventory.**
 
@@ -10,12 +10,13 @@ An author writes a case on their own environment, with that environment's addres
 
 The <!--n:counts.practices-->seven practices below spell this sentence out at each step. Each comes with a reason that can be proved and a check that runs without a model.
 
-The content of this page comes in four kinds, by what it rests on. Read them apart.
+The content of this page comes in these kinds, by what it rests on. Read them apart.
 
 - **Proved** <!--n:counts.propositions-->Ten propositions, with proofs on the [grounds page](theory.md).
-- **Reproduced** On revision <!--n:hub.revision-->`39fff84` of the public circle-hub source, recomputed by this repository's scripts.
-- **Proposed** A [candidate patch](hub-candidate.patch) against that revision, and a few suggestions that are not implemented. The patch has not been submitted to circle-hub and has not run on a real environment.
-- **Untested** The model half. Whether a model writes the right thing once the identities are stated is [pre-registered](prereg.md) and has not run. Whether it can read the identities from vague text has no study planned. This page contains no result about a model.
+- **Latest Hub observation** The synthetic checks use the checkout of circle-hub after merging its latest changes. The recorded run used <!--n:current.revision-->`880d1a9`. The hash identifies this observation, while future updates follow the latest source.
+- **Historical comparison** The archived observation on revision <!--n:hub.revision-->`39fff84` and its [research patch](hub-candidate.patch) are included for provenance. They describe the old implementation and the isolated experiment. The patch has never run on a real environment.
+- **Proposed** Suggestions derived from the proofs or the observed behaviour, with any remaining verification gap stated.
+- **Study pending** The current [pre-registered model study](prereg.md) has not run. The earlier pilots used the historical evaluator and prompt and are retained in the [study record](results/README.md). The study does not test how a model reads identities from vague text.
 
 ## Seven practices
 
@@ -38,7 +39,7 @@ Two terms first. A **use point** is a position in a command or an expected text 
 
 **Reason** A value table works if and only if use points with the same value on the author's environment also have the same value on the test environment ([Proposition 1](theory.md#2the-value-alone-cannot-tell-identities-apart)). With <!--n:groupings.identities-->six identities there are <!--n:groupings.pairs-->41,209 ways the two environments can group equal values, a value table can serve <!--n:groupings.valueTable-->2,471 of them, and a one-to-one table <!--n:groupings.oneToOne-->203. Find-and-replace on finished text adds two more limits ([Propositions 2 and 3](theory.md#3notation-and-order)): in dotted-decimal notation one address is written inside another, so of the <!--n:notation.orderedPairs-->64,262 ordered pairs in a /24, <!--n:notation.substringCorrupts-->400 get corrupted, and replacing <!--n:notation.replaced-->`192.0.2.10` with <!--n:notation.replacement-->`192.0.2.90` turns the neighbouring <!--n:notation.neighbour-->`192.0.2.100` into <!--n:notation.corrupted-->`192.0.2.900`; replacing row by row applies a chained table twice, and of <!--n:order.tables-->360 small tables <!--n:order.chained-->276 chain and exactly those <!--n:order.differing-->276 come out wrong.
 
-**Status** The circle-hub mainline already substitutes by use point: commands and expectations carry `${addr:name}`, and the function that rewrites quotations touches only the positions it is given. The mainline is right on this point. Two things still need care: the plan check still treats the replacement record as a value table (see practice 4); and if any other step of the pipeline edits finished text directly, go through it by Proposition 2.
+**Current Hub** The plan still passes named use points to lowering through `${addr:name}`. Its address selections, replacement records and plan checks are observed on the latest checkout in [the source checks below](#seven-behaviours-reproduced-on-the-public-circle-hub-source).
 
 That assertions and expected texts change together with the command follows from this practice: they quote the same name, so one cannot change while the other does not.
 
@@ -58,7 +59,7 @@ That assertions and expected texts change together with the command follows from
 
 With role, device and same subnet alone, the <!--n:ceilings.unreachable-->four kinds of task where the service changes interface, swaps ports, swaps protocols or has a payload equal to the target have <!--n:ceilings.ceiling-->0 tasks out of <!--n:ceilings.perKind-->40 right on both sides, even when the plan is written afresh for each side.
 
-**Status** The mainline can write role, device, same subnet and excluded seats, but not “the address on which a given service is registered”. The candidate patch adds a `service` condition. Neither can yet write “the device on which a given service is registered”; see [what is still unsolved](#what-is-still-unsolved).
+**Current Hub** The address condition for a registered service is part of the Hub itself. The ways of writing in the study select the fields the writer may use. All program-evaluated arms use the same latest implementation. See [the source checks below](#seven-behaviours-reproduced-on-the-public-circle-hub-source) for the observed results.
 
 ### 3　The program evaluates: take it if unique, else stop
 
@@ -68,7 +69,7 @@ With role, device and same subnet alone, the <!--n:ceilings.unreachable-->four k
 
 Take-it-if-unique-else-stop has none of these problems (Proposition 7). When facts are added to the inventory, a delivered address either stays or stops, and never becomes another one; so caching an evaluation only needs to remember the registration that vouches for it. Of the <!--n:symmetries.serviceDelivered-->2,344 use points chosen by a service condition, <!--n:symmetries.serviceChanged-->0 changed value silently after one more registration. When the same service was registered a second time elsewhere, the right response on all <!--n:symmetries.secondStops-->640 sides was to stop and ask: <!--n:symmetries.secondProgramStops-->560 plans that wrote a service condition were stopped by the program, and <!--n:symmetries.secondRoleSame-->640 plans that wrote only a role were delivered as before.
 
-**Status** The mainline always takes the first. In the candidate patch, a declaration that writes `service` takes it if unique and otherwise stops, and the report lands on that declaration's `service` field; a declaration that does not write it keeps the old rule.
+**Current Hub** The current source checks exercise the unique service selection, absent and multiple registrations, and declarations that give only a role or device. See [the source checks below](#seven-behaviours-reproduced-on-the-public-circle-hub-source).
 
 ### 4　Read the record off the substitutions actually made
 
@@ -76,9 +77,9 @@ Take-it-if-unique-else-stop has none of these problems (Proposition 7). When fac
 
 **Reason** Every line corresponds to a real substitution and every substitution has a line: only one record satisfies both, it is determined by the substitutions, and it does not depend on what the declarations are called ([Proposition 8](theory.md#6the-replacement-record)).
 
-**Status** The mainline records in the order of the declaration names and keeps only the first line for each author address. On <!--n:hub.deliveries-->1,280 deliveries: in the <!--n:hub.twoAddresses-->120 where one author address was replaced by two environment addresses, the record is missing a line every time, and which line stays changes with the sort order of the names; a declaration nobody references was recorded as a replacement all <!--n:hub.unusedRecorded-->1,280 times. The candidate patch reads the record off the positions that were substituted: all <!--n:hub.candidateExact-->1,280 records are exactly right, and a declaration that was not used is flagged and not recorded all <!--n:hub.candidateFlagged-->1,280 times.
+**Historical observation** On revision 39fff84 the unpatched module records in the order of the declaration names and keeps only the first line for each author address. On <!--n:hub.deliveries-->1,280 deliveries: in the <!--n:hub.twoAddresses-->120 where one author address was replaced by two environment addresses, the record is missing a line every time, and which line stays changes with the sort order of the names; a declaration nobody references was recorded as a replacement all <!--n:hub.unusedRecorded-->1,280 times. The candidate patch reads the record off the positions that were substituted: all <!--n:hub.candidateExact-->1,280 records are exactly right, and a declaration that was not used is flagged and not recorded all <!--n:hub.candidateFlagged-->1,280 times.
 
-One step further is to let the record carry the positions. Then the plan check no longer needs either “must be one-to-one” or “must not chain”: of <!--n:hub.records-->four replacement records it now rejects <!--n:hub.rejected-->three, and “two author addresses land on one environment address” is the normal case when two services share an address. This step is not implemented.
+The historical comparison also exposed the cost of requiring a one-to-one, non-chaining table: of <!--n:hub.records-->four replacement records the old plan check rejected <!--n:hub.rejected-->three, and “two author addresses land on one environment address” is the normal case when two services share an address. The current replacement-record checks and lowering results are listed in [the latest source checks below](#seven-behaviours-reproduced-on-the-public-circle-hub-source).
 
 ### 5　Check with transformations of the environment
 
@@ -97,15 +98,15 @@ The second kind is paired environments: two environments that differ in one regi
 
 **Reason** The two kinds each cover half ([section 7 of the grounds page](theory.md#7how-to-check)). Checking only “did the address follow the environment” lets a wrongly written condition through: a plan that writes the condition of another service delivers differently on the two sides for <!--n:behaviours.moved-->215 of <!--n:behaviours.tasks-->360 tasks, and not one of those <!--n:behaviours.moved-->215 is right on both sides. Conversely, these wrongly written plans all <!--n:symmetries.otherFollows-->640 follow on the twin environment, so the symmetry check cannot tell whether the condition names the right service. An error such as “an address that should have been kept was substituted too” is caught by only the <!--n:behaviours.keptCaught-->two of the <!--n:behaviours.kinds-->nine kinds of task that have a kept address.
 
-**Status** This repository's [laws.mjs](laws.mjs) runs both kinds of check against the mainline and the candidate patch, on synthetic input throughout. Wiring them into circle-hub's own tests is a proposal.
+**Current Hub** [laws.mjs](laws.mjs) runs both kinds of check on the same current Hub evaluator and synthetic inputs. The finite counts above also remain recorded with the historical reference calculation.
 
 ### 6　Check with the reader the executing side uses
 
 **Practice** For any rule that checks “whether the text contains such a thing”, first ask whether it cuts the text into words the way the side that finally executes the text does. Do not parse where parsing can be avoided: the addresses in the inventory are known strings, so look for them directly in the delivery. Read the finished product back through the real reading path and compare.
 
-**Reason** The mainline guard first cuts the text into address-like words by its own lexical rules, then looks each one up in the inventory. When an environment address is followed directly by a colon it cannot cut that word out: all <!--n:hub.colonLines-->240 such command lines pass, and not one of the other <!--n:hub.otherLines-->1,056 lines that contain an environment address does. An address followed by a full stop is the same. The twin environment does not depend on how either side cuts words ([Proposition 9](theory.md#71no-environment-address-in-a-plan)): if a plan has an environment address written in the inventory's spelling, the delivery will not follow when the address is replaced. Of <!--n:symmetries.customPlans-->640 plans that wrote the inventory address as a custom literal, the guard let every one through, and <!--n:symmetries.customFollows-->0 followed on the twin environment.
+**Historical observation and reason** The old guard first cuts the text into address-like words by its own lexical rules, then looks each one up in the inventory. When an environment address is followed directly by a colon it cannot cut that word out: all <!--n:hub.colonLines-->240 such command lines pass, and not one of the other <!--n:hub.otherLines-->1,056 lines that contain an environment address does. An address followed by a full stop is the same. The twin environment does not depend on how either side cuts words ([Proposition 9](theory.md#71no-environment-address-in-a-plan)): if a plan has an environment address written in the inventory's spelling, the delivery will not follow when the address is replaced. Of <!--n:symmetries.customPlans-->640 plans that wrote the inventory address as a custom literal, the guard let every one through, and <!--n:symmetries.customFollows-->0 followed on the twin environment.
 
-**Status** The two misses of the guard are the same on the mainline and in the candidate patch; neither was changed. The read-back half, writing and then reading, is discussed in more detail in the [workbook read-back counterexamples](../practice/limits.md).
+**Current Hub** The same literal and twin-environment probes are repeated on the latest checkout. The read-back half, writing and then reading, is discussed in more detail in the [workbook read-back counterexamples](../practice/limits.md).
 
 ### 7　Constrain by how it is written, not by instruction
 
@@ -128,10 +129,100 @@ The second kind is paired environments: two environments that differ in one regi
 
 ## Seven behaviours reproduced on the public circle-hub source
 
-The revision is [39fff84](https://github.com/circle-platforms/circle-hub/commit/39fff84182ae42ecde127e58c60f24b2a6660d84). The minimal counterexamples are in [lib/probes.mjs](lib/probes.mjs), on a synthetic environment with five devices: the web service (TCP <!--n:phenomena.webPort-->8080) is registered on the second interface <!--n:phenomena.webSecond-->`192.0.2.141` of server web1, whose first interface is <!--n:phenomena.webFirst-->`192.0.2.140`, and another server, edge1, which sorts first by name, has the address <!--n:phenomena.edge-->`192.0.2.30`. Each plan is lowered once by this repository's reference implementation and once by circle-hub's own code, with identical results.
+### Latest observation
+
+The same synthetic task generator and hand-written plans are evaluated by the actual public Hub code. Record counts, problem fields and lowered addresses are retained in [laws.json](laws.json). The role and service plans differ in the declarations they can write and share the same lowering implementation.
+
+The lowering module's own <!--n:current.tests-->20 tests returned <!--n:current.testPass-->20 passes, <!--n:current.testFail-->0 failures and <!--n:current.testSkipped-->0 skips. The observation includes <!--n:current.probes-->17 hand-written probes and <!--n:current.edges-->26 edge cases.
+
+The current probes give the addresses returned in the commands and expected text. Projection rows are the entries of `replacements`; positioned rows and the other claims come from `rebindings`. The last column describes whether the entire probe result follows the current twin-environment transformation. A refused probe returns its problems and no replacement record.
+
+<!--table:current.probes-->
+|Probe|Outcome|Environment addresses in output|Projection rows|Positioned rows|Other claims|Problems|Twin result|
+|---|---|---|---|---|---|---|---|
+|`role-only`|`value`|`192.0.2.30`|1|1|0|0|`follows`|
+|`role-and-device`|`value`|`192.0.2.140`|1|1|0|0|`follows`|
+|`service`|`value`|`192.0.2.141`|1|1|0|0|`follows`|
+|`service-absent`|`refused`|—|—|—|—|1|`follows`|
+|`service-on-two-servers`|`refused`|—|—|—|—|1|`follows`|
+|`service-and-device`|`value`|`192.0.2.140`|0|0|0|0|`follows`|
+|`same-subnet`|`value`|`192.0.2.130`, `192.0.2.150`|0|0|0|0|`follows`|
+|`literal-then-slash`|`refused`|—|—|—|—|1|`differs`|
+|`literal-then-space`|`refused`|—|—|—|—|1|`differs`|
+|`literal-then-colon`|`value`|`192.0.2.141`|0|0|0|0|`differs`|
+|`literal-then-full-stop`|`value`|`192.0.2.140`, `192.0.2.141`|0|0|0|0|`differs`|
+|`custom-carries-bed-address`|`value`|`192.0.2.141`|1|1|0|0|`differs`|
+|`one-author-address-two-servers`|`value`|`192.0.2.140`, `192.0.2.150`|0|2|0|0|`follows`|
+|`one-author-address-two-servers-renamed`|`value`|`192.0.2.140`, `192.0.2.150`|0|2|0|0|`follows`|
+|`declared-not-used`|`value`|`192.0.2.140`|1|1|1|0|`follows`|
+|`one-cause`|`refused`|—|—|—|—|2|`follows`|
+|`name-not-declared`|`refused`|—|—|—|—|1|`follows`|
+
+The service condition selects the registered service address and stops on the missing or repeated registration probes. The same-subnet probe returns the interface and service addresses shown above. A separate edge case registers a service at an address the server does not own; the current lowerer delivers <!--n:current.unownedAddress-->`192.0.2.199`. These observations describe the lowerer's handling of the supplied registrations.
+
+The current code keeps a one-to-one replacement projection and a positional relation. In the split-address probe the projection is empty, and both actual uses appear in the positional records. In the unused-declaration probe a claim without a step position remains visible. The study counts applied pairs from the executable step positions, excluding these non-positional claims.
+
+<!--table:current.record-->
+|Deliveries|Applied pair record exact|Incomplete|Unsound|Split deliveries|Of these incomplete|Applied pair record changed on renaming|Unused claims|Unused applied pairs|
+|---|---|---|---|---|---|---|---|---|
+|1,280|1,188|92|0|120|22|0|1,280|0|
+
+<!--table:current.guard-->
+|Address spelling in command|Lines|Accepted|
+|---|---|---|
+|`colonFollows`|240|240|
+|`otherwise`|1,056|0|
+
+<!--table:current.replacementTable-->
+|Replacement-table case|Violations|
+|---|---|
+|`oneToOne`|0|
+|`twoAuthorAddressesOneBedAddress`|1|
+|`oneAuthorAddressTwoBedAddresses`|1|
+|`bedAddressAlsoAnAuthorAddress`|1|
+
+The following measurements repeat the finite portability, paired-environment and transformation checks using the current Hub. They count synthetic program outcomes.
+
+<!--table:current.portability-->
+|Way of writing|Answers|Right on the other environment|
+|---|---|---|
+|`literal`|720|160|
+|`role`|720|271|
+|`roleWithCustomLiterals`|720|160|
+|`service`|720|720|
+
+<!--table:current.paired-->
+|Way of writing|Tasks right on both sides|Deliveries that differ between sides|
+|---|---|---|
+|`serviceNamed`|360|200|
+|`authorTextUnchanged`|0|0|
+|`roleAndNothingElse`|45|0|
+|`keptAddressesReboundToo`|280|200|
+|`anotherServiceNamed`|40|215|
+|`alwaysAsks`|0|0|
+
+<!--table:current.transformations-->
+|Way of writing|Plans|Twin follows|Reversed addresses follow|Reversed listing unchanged|
+|---|---|---|---|---|
+|`roleAndNothingElse`|640|640|390|640|
+|`roleAndDevice`|640|640|240|640|
+|`service`|640|640|560|640|
+|`customLiteral`|640|0|0|640|
+|`anotherServiceNamed`|640|640|560|640|
+
+<!--table:current.additionalFacts-->
+|Added fact|Service plans|Changed silently|Stopped|Right afterwards|
+|---|---|---|---|---|
+|`unrelatedServer`|640|0|0|640|
+|`interfaceOnEveryServer`|640|80|0|640|
+|`secondRegistrationOfTheService`|640|0|560|560|
+
+### Historical comparison
+
+The earlier comparison, preserved in circle-doc commit `208cd6b`, used [39fff84](https://github.com/circle-platforms/circle-hub/commit/39fff84182ae42ecde127e58c60f24b2a6660d84). The minimal counterexamples are in [lib/probes.mjs](lib/probes.mjs), on a synthetic environment with five devices: the web service (TCP <!--n:phenomena.webPort-->8080) is registered on the second interface <!--n:phenomena.webSecond-->`192.0.2.141` of server web1, whose first interface is <!--n:phenomena.webFirst-->`192.0.2.140`, and another server, edge1, which sorts first by name, has the address <!--n:phenomena.edge-->`192.0.2.30`. Each plan is lowered once by this repository's reference implementation and once by circle-hub's own code, with identical results.
 
 <!--table:counts.behaviours-->
-|Behaviour|Minimal counterexample|Mainline|Candidate patch|
+|Behaviour|Minimal counterexample|Unpatched 39fff84|Historical patch|
 |---|---|---|---|
 |Address selection ignores the registered service|`role-only`, `role-and-device`, `service`|Role alone selects <!--n:phenomena.edge-->`192.0.2.30`, another machine; with the device written it selects <!--n:phenomena.webFirst-->`192.0.2.140`, the right machine and the wrong interface|A service condition selects <!--n:phenomena.webSecond-->`192.0.2.141`; with no registration, or a registration on two machines, it stops|
 |The replacement record depends on the declaration names, and records a declaration that is not used|`one-author-address-two-servers` and its `-renamed`, `declared-not-used`|Two replacements keep one line, and after renaming the other line stays; the unused declaration is recorded too|Both lines are there, with a flag that one author address became two; the unused declaration is only flagged|
@@ -141,32 +232,32 @@ The revision is [39fff84](https://github.com/circle-platforms/circle-hub/commit/
 |One cause is reported as several problems|`one-cause`|<!--n:phenomena.causeProblems-->4, of which <!--n:phenomena.causeConsequences-->3 are consequences|<!--n:phenomena.causeReported-->1, on the declaration that is at fault|
 |The same-subnet condition does not reach registered service addresses|`same-subnet`|Asks for the same subnet as the load balancer's backend interface and selects <!--n:phenomena.subnetPick-->`192.0.2.30` on another subnet|Same as the mainline|
 
-These are the behaviours of the code on synthetic input. This repository has no data on how often they occur in real cases.
+These were the behaviours of the archived implementations on synthetic input. This repository has no data on how often they occur in real cases.
 
 ## The candidate patch
 
-[hub-candidate.patch](hub-candidate.patch) is against the revision above. It changes only the plan-lowering module and does three things.
+The archived [hub-candidate.patch](hub-candidate.patch) applies to the historical revision above. Its earlier comparison changed only the plan-lowering module in the following ways.
 
 1. A declaration gets an optional `service` field, written as protocol and port. With it, the program selects only an address that the inventory registers for this service and that really is an interface of that device itself; exactly one is taken, and none or more than one stops and points at this field.
 2. The replacement record is read off the positions that were substituted: one author address and one environment address make a line, sorted by address, independent of the declaration names. A declaration nobody referenced is not recorded and is flagged. When one author address became several environment addresses, those positions are flagged.
 3. A declaration that cannot be resolved is reported once, on the declaration. The declarations that depend on it and the positions that quote it no longer each report one.
 
-The <!--n:hub.patchTests-->5 tests the module ships with all pass after the patch. The two new stops each correspond to an error that would otherwise be delivered: selecting the address of another service, and picking one of two registrations.
+The <!--n:hub.patchTests-->5 tests the module ships with all pass after the patch. The two stops observed after that patch correspond to an error that would otherwise be delivered: selecting the address of another service, and picking one of two registrations.
 
-What it does not include: the four rows in the table above marked “Same as the mainline” or “Not involved”, the field notes that the model reads, and the documents generated from the field notes. The patch is only a comparison for research, not a change that can be merged directly.
+What the archived patch did not include: the four rows in the table above marked “Same as the mainline” or “Not involved”, the field notes that the model reads, and the documents generated from the field notes. The current study uses the latest Hub code without applying that archived patch.
 
 ## What is still unsolved
 
-- **Identities that cannot be written** “The device on which the file service is registered, any interface” can only be written today by the side that writes the plan, after looking up the inventory and writing the device name. When the service is registered a second time elsewhere, <!--n:symmetries.secondSame-->80 such plans are still delivered, though the right response is already to stop. The suggestion is a condition that points at the device of another declaration. Not implemented.
-- **The guard's two misses and the custom literal** The suggestion is to look for the inventory's addresses directly in the delivery and to add twin environments to the tests. Whether to reject a literal equal to an inventory address depends on how many of such writings in real plans are intended. No data.
-- **The plan check's one-to-one rule** It can be relaxed once the record carries positions. Not implemented.
-- **The same-subnet condition** The candidates from registered service addresses are not filtered by subnet. A declaration that writes `service` is not affected; the others are. Not changed.
+- **Identities that cannot be written** In the historical experiment, “the device on which the file service is registered, any interface” required the writer to look up the inventory and write the device name. When the service was registered a second time elsewhere, <!--n:symmetries.secondSame-->80 such plans were delivered as before. The current study's paired environments and probes measure what the latest evaluator can express.
+- **Literal addresses and reader agreement** The current colon, full-stop and custom-literal probes deliver their fixed addresses and do not follow the twin environment. An actual runner's reading and the frequency of intentionally retained literals must be established with their own evidence.
+- **The replacement record** Soundness and completeness are defined by the actual substitutions. The latest applied-pair counts include incomplete records, even for some split-address cases. Any corresponding execution claim also requires the delivered workbook and real test execution evidence.
+- **Same-subnet conditions** A service registration and the subnet relation are independent facts. The latest source probes exercise the choices they produce.
 
 ## The untested half
 
 The conclusions above all assume that the identities have been fixed correctly, or only concern the program half. Whether a model uses the richer way of writing, whether handing evaluation to the program makes the first delivery more likely to be wrong, and whether attaching a skill text helps: these three need a study.
 
-The [pre-registration](prereg.md) fixes <!--n:design.arms-->five arms, <!--n:design.kinds-->nine kinds of task, how scoring works and two primary hypotheses. A pilot of <!--n:design.pilotCalls-->90 calls comes first, then a formal run of <!--n:design.formalCalls-->900 calls, with estimated costs of <!--n:design.pilotCost-->3.21 USD and <!--n:design.formalCost-->32.08 USD; even with every call using up its output limit they would not exceed <!--n:design.pilotLimit-->7.71 USD and <!--n:design.formalLimit-->77.08 USD. The study needs a model-API key and has not been run.
+The [pre-registration](prereg.md) fixes <!--n:design.arms-->five arms, <!--n:design.kinds-->nine kinds of task, how scoring works and two primary hypotheses. A pilot of <!--n:design.pilotCalls-->90 calls comes first, then a formal run of <!--n:design.formalCalls-->900 calls, with estimated costs of <!--n:design.pilotCost-->3.22 USD and <!--n:design.formalCost-->32.16 USD; even with every call using up its output limit they would not exceed <!--n:design.pilotLimit-->7.72 USD and <!--n:design.formalLimit-->77.16 USD. The current study requires a model-API key. Its pilots and confirmatory run are pending. The historical model runs and their original scoring are preserved separately.
 
 The cases in the study state the identity of every address. Whether a model can read identities out of vague text is the harder step, and this study does not cover it.
 
@@ -179,12 +270,12 @@ The starting point is <!--n:counts.lessons-->six engineering lessons from an ear
 |---|---|---|
 |Replace addresses by position, not by substring|Practice 1|Proved the limits of the value table and of find-and-replace, and counted the counterexamples|
 |Assertions change together with commands|Practice 1|Reduced to declaring the same identity once; the study counts the inconsistent deliveries separately|
-|The delivery report lists only the addresses actually used|Practice 4|Proved that only one record is right, and the patch implements it|
-|Write, then read back, and test the real reading path|Practice 6|Found the guard's two misses and gave a check that does not depend on cutting words|
+|The delivery report lists only the addresses actually used|Practice 4|Proved that only one record is right, and the old patch was an implementation experiment|
+|Write, then read back, and test the real reading path|Practice 6|Found two misses in the historical guard and gave a check that does not depend on cutting words|
 |Selecting an address has to look at the service|Practices 2 and 3|Split “look at the service” into being writable and take-it-if-unique, and proved the stability of the latter|
 |Do not force a model to write variable references by prompt|Practice 7|Proved the ceiling of formal checks, and made the skill text one arm of the study|
 
-The earlier [address-selection contrast](../practice/README.md) added a service condition to the declarations on an experimental branch, concluded that the right condition selects the right address, and ended by proposing to test next “whether the writer can decide this condition from the original description itself”. The patch on this page is redone on a newer revision. The pre-registered study tests the most basic case of that step: the original description states the service.
+The earlier [address-selection contrast](../practice/README.md) added a service condition to the declarations on an experimental branch, concluded that the right condition selects the right address, and ended by proposing to test next “whether the writer can decide this condition from the original description itself”. The historical patch on this page recorded another implementation experiment. The latest Hub study repeats the checks against the current source. The pre-registered study tests the most basic case of that step: the original description states the service.
 
 ## Recompute
 
@@ -194,18 +285,19 @@ Node.js 24 standard library only. The first command below does not need circle-h
 node compile/laws.mjs
 ```
 
-To recompute together with circle-hub's own code, take its pinned revision, install the dependencies and give the script the path of the working tree. The script only reads that tree, and applies the candidate patch to a copy in a temporary directory. It also reads the field notes the model sees from circle-hub's revision <!--n:hub.notesRevision-->`6a42dc6`, which a full clone holds.
+To update the observation, use a clean checkout of the latest merged circle-hub source and its dependencies. The command with `--write` regenerates the current Hub counts and captures the field notes from that checkout. The command without it checks the observation against the supplied source; the historical records are kept unchanged.
 
 <!--block:hub.reproduce-->
 ```sh
-git clone https://github.com/circle-platforms/circle-hub.git
-git -C circle-hub checkout 39fff84182ae42ecde127e58c60f24b2a6660d84
+git clone --branch main https://github.com/circle-platforms/circle-hub.git
 npm --prefix circle-hub ci --ignore-scripts
+node compile/laws.mjs circle-hub --write
+node compile/study.mjs record compile/confirmatory.json compile/pilot.json compile/plan.json
 node compile/laws.mjs circle-hub
 ```
 
-The generator, the prompt, the parser, the scoring and the statistics each have tests, in `tests/compile-*.test.mjs`. The [continuous check](../.github/workflows/check.yml) runs these two commands and all the tests on every push.
+The generator, the prompt, the parser, the scoring and the statistics each have tests, in `tests/compile-*.test.mjs`. The [continuous check](../.github/workflows/check.yml) uses the latest Hub source for the synthetic observations and runs the tests on every push.
 
 ## Scope
 
-The cases and environments are generated synthetic objects, with addresses from the documentation ranges. The counts show that a situation occurs and that a check catches it; they are not frequencies in real cases. The task generator, the candidate patch and the propositions come from the same author. Only addresses are discussed. For the complete limits see [section 9 of the grounds page](theory.md#9scope).
+The cases and environments are generated synthetic objects, with addresses from the documentation ranges. The counts show that a situation occurs and that a check catches it; they are not frequencies in real cases. The task generator, the historical patch and the propositions come from the same author. Only addresses are discussed. For the complete limits see [section 9 of the grounds page](theory.md#9scope).

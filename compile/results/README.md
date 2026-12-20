@@ -9,14 +9,14 @@ Every run that really called a model has a directory of its own, with the files 
 - `design.json`　The design this run used.
 - `batch.json`　The batch id and the creation time.
 - `responses.jsonl`　One line per request: the text of the answer, the stop reason and the usage the API returned.
-- `score.json`　The scoring report of `node compile/study.mjs score`, with the plans lowered by the code of the pinned circle-hub revision.
+- `score.json`　The scoring report of `node compile/study.mjs score`, with the plans lowered by the evaluator recorded for that run.
 - `usage.json`　The output of `node compile/study.mjs usage`: the usage, and the cost computed at the prices in the design.
 
-All objects are synthetic, with addresses from the documentation ranges. The [test](../../tests/compile-results.test.mjs) recomputes the scoring and the usage of every directory with the current code and compares them item by item with these files. The lowering in the test uses this repository's reference implementation, which gives the same result as circle-hub's code on these answers.
+All objects are synthetic, with addresses from the documentation ranges. The [test](../../tests/compile-results.test.mjs) verifies the preserved historical scoring and usage. The original runs used the old Hub evaluator and its comparison rules; later runs record the current Hub revision separately.
 
 The pilot's tasks come from the public seed, and its results are not used to test hypotheses.
 
-**Both pilots below ran with the earlier prompt**, whose field notes for the address declarations were in Chinese. `compile/lib/prompt.mjs` has had them in English since 2026-12-20, so the requests it builds are no longer the ones these runs received. The directories and the tables stay as they were, and the pilot is to be run again on each candidate model with the English prompt, as the [revision record](../prereg.md#revision-record) says.
+**The pilots below are historical.** Their field notes for address declarations were in Chinese and their scores used the previous study’s evaluation rules. The current study reads its notes and evaluates plans with the same latest Hub code. The saved requests, responses and scores are preserved, and the current pilots are pending as the [revision record](../prereg.md#revision-record) says.
 
 ## The first pilot
 

@@ -4,7 +4,7 @@
 
 [最佳实践](README.zh.md) · [依据与证明](theory.zh.md) · [试点设计](pilot.json) · [正式设计](confirmatory.json) · [规模和检验的事前记录](plan.json) · [试验脚本](study.mjs) · [发送脚本](anthropic.mjs)
 
-**状态：尚未运行。本页写在第一次调用模型之前，没有任何关于模型的结果。** 需要项目负责人决定的四件事汇总在[第 13 节](#13待定事项)。
+**状态：当前试验待执行。** 已有历史试点保留在[试验记录](results/README.zh.md)中。当前试点和正式试验尚未执行，正式设计的待定事项汇总在[第 13 节](#13待定事项)。
 
 [最佳实践](README.zh.md)的前一半不需要模型：计划里该带什么，程序怎样求值，记录怎样生成，都已经证明，或者在 circle-hub 的源码上重算过。它们有一个共同的前提：编写计划的一方把身份读对了，也写对了。本页预先写定怎样检验这个前提。任务怎样生成、答案怎样判、用什么检验、什么结果算支持，都先定下来。正式任务在这之后才生成，模型在这之后才调用。
 
@@ -31,13 +31,13 @@
 |组|地址怎么写|谁求值|skill 文本|系统提示词|
 |---|---|---|---|---:|
 |`literal/none`|直接写清单里的地址|模型|无|1,838 字节|
-|`role/none`|声明角色，可加设备、同网段、排除席位；或自定义字面量|程序，主线的规则|无|3,494 字节|
-|`role/skill`|同上|同上|有|12,072 字节|
-|`service/none`|在上面之外，还可以写服务条件|程序，候选补丁的规则|无|4,050 字节|
-|`service/skill`|同上|同上|有|12,628 字节|
+|`role/none`|声明角色，可加设备、同网段、排除席位；或自定义字面量|最新 Hub 程序|无|3,655 字节|
+|`role/skill`|同上|同上|有|12,233 字节|
+|`service/none`|在上面之外，还可以写服务条件|最新 Hub 程序|无|4,217 字节|
+|`service/skill`|同上|同上|有|12,795 字节|
 
 - 五组共用同一段任务说明：只改地址；正文和用例写明不属于测试环境的地址要保留；测试环境给不出某个地址，或者给得出几个而用例没说用哪个时，不替用例选，改为提出一个问题。
-- `role` 两组的字段说明逐字取自 circle-hub 修订 <!--n:design.notesRevision-->`6a42dc6` 里编译器自己的字段说明，circle-hub 现在用英文写它们，[laws.mjs](laws.mjs) 检查两者一致。这个修订晚于固定的那一版；固定的修订负责下沉和计分，下沉模块在两者之间改过，而模型读到的只有字段说明。`service` 两组多一条 `service` 字段的说明，是本研究写的，和提示词其余部分一样用英文。
+- 程序求值组的字段说明和下沉来自同一最新 Hub 工作树，本次记录的修订为 <!--n:design.notesRevision-->`880d1a9`。[laws.mjs](laws.mjs) 生成并检查[字段说明](hub-notes.json)。`role` 两组的允许字段不含服务条件，`service` 两组包含它。两类声明共用同一最新求值程序。
 - skill 文本是本仓库 [parameter-binding skill](../skills/parameter-binding/SKILL.md)的正文和它的[设计参考](../skills/parameter-binding/references/design.md)，原样接在系统提示词后面。
 - `literal` 是参照，不是候选做法，所以只做一组。它代表“让模型自己查清单”能做到的最好情况：每套环境单独调用一次，清单就在眼前。
 - 模型没有工具。一次调用一个回答，不重试，也不把程序的报错交还给模型再写一轮。真实流水线有返工环节，本试验只量第一次交付。
@@ -117,7 +117,7 @@
 
 1. 取回答里最外层的 JSON 对象，允许它包在代码块或一句话里。
 2. 回答说要提问，记为**模型停下**。
-3. 否则它必须给出与用例条数相同、对象和方法也相同的步骤和期望。`role` 和 `service` 两种写法的声明先按各自的字段表检查，再交给程序下沉：`role` 用主线的规则，`service` 用候选补丁的规则。程序因为清单给不出声明要的地址、或者有几处登记可选而拒绝，记为**程序停下**。
+3. 否则它必须给出与用例条数相同、对象和方法也相同的步骤和期望。`role` 和 `service` 两种写法的声明先按各自的字段表检查，再交给程序下沉：统一使用最新 Hub 的求值实现。程序因为清单给不出声明要的地址、或者有几处登记可选而拒绝，记为**程序停下**。
 4. 下沉以后，每一行除使用点以外必须与作者写的相同，只有空白可以不同。读出每个使用点上交付的值，记为**给出值**。
 5. 其余都是**未完成**：不是 JSON，条数或对象不对，声明不合字段表，程序因为别的原因拒绝，改了地址以外的文字，占位符留在成品里。没有收到回答、回答被截断或被拒答，也是未完成。
 
@@ -133,7 +133,7 @@
 
 未完成留在分母里。一个任务在一组里成功，当且仅当两侧都对。[早先的方案草案](../paper/next-study.zh.md)里还有一类“关键错放”，要标注人事先列出绝不能接受的答案。本试验的标签不列这种清单，所以不用这一类：不在允许搭配里的值一律是错误。
 
-正式计分必须用 circle-hub 固定修订的代码下沉。`study.mjs score` 的第三个参数给出工作树，脚本先确认它停在固定修订、下沉模块没有本地改动。
+计分命令 `study.mjs score` 的第三个参数是最新 Hub 的干净工作树，记录实际使用的修订以便复现观察结果。两种程序求值写法共用这一实现。生成请求前，从同一工作树准备字段说明与设计。Hub 发生变化时，更新试验输入并记录新的运行，此前输出保留原来的修订和计分。
 
 ## 6　主要分析
 
@@ -201,35 +201,35 @@
 <!--table:design.sizes-->
 ||任务|其中确证性|调用|估计费用|费用上限|
 |---|---:|---:|---:|---:|---:|
-|试点|9|7|90|3.21 美元|7.71 美元|
-|正式|90|70|900|32.08 美元|77.08 美元|
+|试点|9|7|90|3.22 美元|7.72 美元|
+|正式|90|70|900|32.16 美元|77.16 美元|
 
 一个任务有两侧、五组，所以调用数是任务数的<!--n:design.callsPerTask-->十倍。应当停下的，试点有 <!--n:design.pilotStops-->2 侧，正式有 <!--n:design.formalStops-->20 侧。
 
 - 被测模型是 <!--n:design.model-->`claude-opus-5-5`，思考强度 <!--n:design.effort-->`medium`，每次回答上限 <!--n:design.maxTokens-->8,000 个 token，思考计在内，走批量接口。这个模型的思考是自适应的，接口不接受采样参数，所以没有“温度设为 0”这回事：同一个请求重发，回答可能不同。每个请求只发一次。
-- 估计费用按输入每百万 token <!--n:design.inputPrice-->4 美元、输出 <!--n:design.outputPrice-->20 美元、批量五折算。输入按每 3 个 UTF-8 字节一个 token 估，试点 <!--n:design.pilotInput-->254,841 个，正式 <!--n:design.formalInput-->2,539,238 个。输出按每次 <!--n:design.expectedOutput-->3,000 个估。正式任务要等种子确定才存在，它的输入量是用试点的种子生成同样规模的任务估出来的。实际用量以接口返回的为准。
-- 费用上限指每一次调用都用满 <!--n:design.maxTokens-->8,000 个输出 token。正式一次加试点两次，上限合计 <!--n:design.withPilots-->92.50 美元，在 <!--n:design.budget-->100 美元的预算以内。
+- 估计费用按输入每百万 token <!--n:design.inputPrice-->4 美元、输出 <!--n:design.outputPrice-->20 美元、批量五折算。输入按每 3 个 UTF-8 字节一个 token 估，试点 <!--n:design.pilotInput-->258,780 个，正式 <!--n:design.formalInput-->2,578,610 个。输出按每次 <!--n:design.expectedOutput-->3,000 个估。正式任务要等种子确定才存在，它的输入量是用试点的种子生成同样规模的任务估出来的。实际用量以接口返回的为准。
+- 费用上限指每一次调用都用满 <!--n:design.maxTokens-->8,000 个输出 token。正式一次加试点两次，上限合计 <!--n:design.withPilots-->92.60 美元，在 <!--n:design.budget-->100 美元的预算以内。
 - 不设备用模型。被拒答或被截断的回答按未完成计，不换模型重问。
 
-每类取 <!--n:design.perKind-->10 条，是因为再大就保证不了预算：每类 <!--n:design.nextPerKind-->12 条时，同样的合计是 <!--n:design.nextWithPilots-->107.91 美元。同一设计在别的规模下的费用和 H2 的检验力如下，供定预算时参考。斜线两边的数分别对应 <!--n:design.strict-->0.025 和 <!--n:design.loose-->0.05 两个阈值。
+每类取 <!--n:design.perKind-->10 条，是因为再大就保证不了预算：每类 <!--n:design.nextPerKind-->12 条时，同样的合计是 <!--n:design.nextWithPilots-->108.03 美元。同一设计在别的规模下的费用和 H2 的检验力如下，供定预算时参考。斜线两边的数分别对应 <!--n:design.strict-->0.025 和 <!--n:design.loose-->0.05 两个阈值。
 
 <!--table:design.otherSizes-->
 |每类任务数|确证性任务|调用|估计费用|费用上限|加两次试点的上限|`literal/none` 最多可以独自成功几条|两组成功率都是 0.95 时 H2 得到支持的概率|都是 0.9 时|
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|8|56|720|25.66 美元|61.66 美元|77.08 美元|1 / 1|0.518 / 0.695|0.375 / 0.493|
-|10|70|900|32.08 美元|77.08 美元|92.50 美元|2 / 2|0.649 / 0.784|0.455 / 0.579|
-|12|84|1,080|38.49 美元|92.49 美元|107.91 美元|2 / 3|0.742 / 0.853|0.525 / 0.663|
-|16|112|1,440|51.33 美元|123.33 美元|138.75 美元|4 / 5|0.865 / 0.939|0.658 / 0.775|
+|8|56|720|25.73 美元|61.73 美元|77.17 美元|1 / 1|0.518 / 0.695|0.375 / 0.493|
+|10|70|900|32.16 美元|77.16 美元|92.60 美元|2 / 2|0.649 / 0.784|0.455 / 0.579|
+|12|84|1,080|38.59 美元|92.59 美元|108.03 美元|2 / 3|0.742 / 0.853|0.525 / 0.663|
+|16|112|1,440|51.45 美元|123.45 美元|138.89 美元|4 / 5|0.865 / 0.939|0.658 / 0.775|
 
 ## 9　冻结什么，种子怎么来
 
 下面这些文件决定发给模型什么、回答怎样计分。种子取定以后，它们不再改动。
 
 <!--list:frozen.files-->
-- `compile/lib/` 下的全部模块：出题、标签、提示词、解析、计分、统计、参考求值，以及调用 circle-hub 的那一层和它固定的修订。
+- `compile/lib/` 下的全部模块：出题、标签、提示词、解析、计分、统计、参考求值，以及调用 circle-hub 的那一层。
 - `compile/study.mjs` 和 `compile/anthropic.mjs`。
 - `compile/pilot.json` 和 `compile/plan.json`。后者记着正式设计除种子以外的全部参数，测试保证它与 `compile/confirmatory.json` 一致，所以改任何一个参数都会改到它。
-- `compile/hub-candidate.patch`。
+- `compile/hub-notes.json`，取自当前 Hub 的字段说明。
 - `compile/prereg.md` 和 `compile/prereg.zh.md`，本页的两个语言版本。
 - `skills/parameter-binding/SKILL.md` 和 `skills/parameter-binding/references/design.md`，skill 两组的提示词要读它们。
 
@@ -238,7 +238,7 @@
 正式试验的种子，取主分支上最后一次改动上述文件的那次提交的完整哈希。
 
 ```sh
-git log -1 --first-parent --format=%H origin/main -- compile/lib compile/study.mjs compile/anthropic.mjs compile/pilot.json compile/plan.json compile/hub-candidate.patch compile/prereg.md compile/prereg.zh.md skills/parameter-binding/SKILL.md skills/parameter-binding/references/design.md
+git log -1 --first-parent --format=%H origin/main -- compile/lib compile/study.mjs compile/anthropic.mjs compile/pilot.json compile/plan.json compile/hub-notes.json compile/prereg.md compile/prereg.zh.md skills/parameter-binding/SKILL.md skills/parameter-binding/references/design.md
 ```
 
 这个哈希在合入之前没有人知道，所以正式任务在设计和代码定稿以后才存在。把它填进 `compile/confirmatory.json` 的 `seed`，单独提交。这次提交只改这一个文件，并且早于第一次正式调用。之后任何人都可以用同一条命令检查种子，再用 `git diff` 检查从填种子到公布结果之间，上述文件没有变过。
@@ -253,13 +253,13 @@ git log -1 --first-parent --format=%H origin/main -- compile/lib compile/study.m
 ## 10　执行顺序
 
 1. 项目负责人把接口密钥加为云端环境的环境变量 <!--n:design.keyVariable-->`CIRCLE_STUDY_ANTHROPIC_API_KEY`。密钥不写入文件、提交或对话。变量名是本研究专用的，不用别的工具也会读的通用名字。
-2. 跑试点。它必须早于取种子，默认在合入之前从分支上跑。这也是发送脚本第一次真正连接口。
+2. 按[复算](README.zh.md#复算)准备最新 Hub 工作树和数据，在取正式种子之前跑当前试点。这时发送脚本会为本次运行连接接口。
 
    ```sh
-   node compile/study.mjs requests compile/pilot.json requests.jsonl
+   node compile/study.mjs requests compile/pilot.json requests.jsonl circle-hub
    node compile/anthropic.mjs submit compile/pilot.json requests.jsonl batch.json --send
    node compile/anthropic.mjs fetch batch.json responses.jsonl
-   node compile/study.mjs score compile/pilot.json responses.jsonl <circle-hub 工作树>
+   node compile/study.mjs score compile/pilot.json responses.jsonl circle-hub
    ```
 
 3. 人工复核试点的标签，做法见第 4 节。
@@ -283,9 +283,9 @@ git log -1 --first-parent --format=%H origin/main -- compile/lib compile/study.m
 - **一个模型、一种思考强度、一版提示词。** 结论不外推到别的模型和设置。
 - **只量第一次交付。** 没有返工回合。第一次交付差一些、返工以后追平，这种情况本试验看不到。
 - **合成任务。** 环境只有四台设备，用例最多四步，九类任务是照着命题挑的。计数说明某种情形下谁对谁错，不是真实用例里的比例。
-- **同一个作者。** 出题器、标签、候选补丁、提示词和命题出自同一处。人工复核只覆盖标签，不覆盖选题。
+- **同一个作者。** 出题器、标签、历史比较、提示词和命题出自同一处。人工复核只覆盖标签，不覆盖选题。
 - **只有地址。** 端口、名称、行号这些别的参数没有涉及。
-- **H1 即使得到支持，也只说明“写不出身份”的代价在这个模型上兑现了。** 候选补丁能不能合入，要另外在真实环境上验证。
+- **H1 即使得到支持，也只说明“写不出身份”的代价在这个模型上兑现了。** 这种写法能否在真实环境交付更多正确的自动化用例，还需单独取得测试执行证据。
 
 ## 13　待定事项
 
@@ -317,6 +317,8 @@ git log -1 --first-parent --format=%H origin/main -- compile/lib compile/study.m
 - 2026-12-20　把这项研究并进仓库主分支时，试点之后有三处改动；没有结果、设计参数或计分规则变化。其一，两个 skill 组读取的 skill 文本在主分支上改了（2026-12-19 并入的用语整改），所以 `role/skill` 和 `service/skill` 的系统提示词从 11,127 和 11,544 字节增加到 12,025 和 12,442 字节；`compile/plan.json` 用 `node compile/study.mjs record` 重算，[第 2 节](#2五组对照)的字节数和[第 8 节](#8规模和费用)的输入量、费用跟着改。两次试点用的是改动前的文本，记录下来的回答没有变。其二，`compile/` 下的页面改为在惯用路径上写英文、中文页面作为 `.zh.md` 同名页，与仓库其余部分一致；`compile/prereg.zh.md` 与 `compile/prereg.md` 一起列入[第 9 节](#9冻结什么种子怎么来)的冻结文件。其三，`compile/pilot.json` 里的说明按仓库的用语规则改了措辞（直角引号换成弯引号，一处旧词换成现行的“检查”）；请求、设计参数和计分规则都不读这条说明，`compile/plan.json` 也不随它变化。
 - 2026-12-20　测试读的数字现在在页面里标出，这样没有一个测试再匹配句子：每个数字前、每张数字表前有一条渲染时不显示的注释（见 `tests/figures.mjs`），测试把每个标出的数字与脚本重算的数字比较。本页、它的中文同名页和 `compile/` 的其余页面带有这些标记；看得见的文字、请求、设计参数和计分规则都没有变。
 - 2026-12-20　提示词里的字段说明改成英文，两次试点要重新跑。`compile/lib/prompt.mjs` 里的九条字段说明原来是中文，其中八条抄自固定修订的 circle-hub，一条是本研究自己写的；但给模型看的文字是英文。circle-hub 后来把自己的字段说明改写成了英文，所以那八条现在逐字抄自它的修订 `6a42dc6`（circle-hub 0.5.35，在 `compile/lib/hub.mjs` 里叫 `NOTES_REVISION`），第九条译成英文。下沉、计分和 `compile/hub-candidate.patch` 仍在固定的修订上：下沉模块在那之后改过，补丁已经打不到后一个修订上。带字段说明的四组系统提示词变长了，所以 `compile/plan.json` 用 `node compile/study.mjs record` 重算，[第 2 节](#2五组对照)的字节数和[第 8 节](#8规模和费用)的输入量、费用跟着改。已记录的两次试点用的是中文字段说明；它们的回答和计分保持原样，对英文提示词说明不了什么，所以在取种子之前要在每个候选模型上重跑试点，命令见[第 10 节](#10执行顺序)第 2 步。
+
+- 2026-12-21　研究跟随合并后的最新 Hub。仅写角色与可以写服务条件的组共用实际下沉实现，区别在写手允许声明的字段。采集的说明与生成的设计同时更新。归档补丁、此前计数和模型回答保留在各自的历史比较中，当前试点待执行。`compile/explore/run.mjs` 的探索性入口也利用最新工作树生成请求、审核初稿并计分。
 
 ## 参考文献
 
