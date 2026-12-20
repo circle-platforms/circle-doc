@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { renameObservation } from './rename-observation.mjs';
 
 const root = process.argv[2];
 if (!root) throw new Error('请指定已安装依赖的可信 Circle Hub 工作树。');
@@ -297,7 +298,14 @@ async function runComparisons() {
       plan_run: 'run_demo_probe',
       build: 'SYN-BUILD-A',
     };
-    const model = attempt.model ?? coreModel(generateWorkbook(recipe));
+    // A generation or slot refusal is itself observed. No artifact exists to alter in that case.
+    // Keep the comparison incomplete and named in the report instead of inventing a negative check.
+    if (!attempt.model) {
+      metric.matched = false;
+      tally.unexpected.push(name);
+      return;
+    }
+    const model = attempt.model;
     const rows = model.sheets[0].rows;
     const locate = (row, field) => row.cells.find((c) => c.reference === field + row.number);
     const candidates = rows.filter((r) => locate(r, 'F')?.text && locate(r, 'E')?.text);
@@ -328,7 +336,10 @@ async function runComparisons() {
     ),
   };
   for (const [name, slots] of Object.entries(examples)) checkPair(name, scenario, slots, targets[name]);
-  for (const [name, slots] of Object.entries(positiveBlocks())) {
+  const blockControls = positiveBlocks();
+  for (const name of ['CONFIG', 'OBSERVE_ASSERT', 'OBSERVE_ONLY', 'CAPTURE', 'CAPTURE_COMPARE', 'EXPECT_FROM', 'SLEEP', 'STEP', 'RESTORE_FROM'])
+    assert.ok(Object.hasOwn(blockControls, name), `Missing the ${name} block control`);
+  for (const [name, slots] of Object.entries(blockControls)) {
     const edit =
       name === 'RESTORE_FROM'
         ? changeCell('restore_checked', 'G', (v) => v.replace('demo/set', 'demo/other'))
@@ -389,6 +400,9 @@ async function runComparisons() {
     profileBed: 'book',
     knowledgeRoot: '0'.repeat(64),
     knowledgeTexts: new Map(),
+    // The plan receives a synthetic recomposition receipt. Observe the per-use evidence as well as the
+    // compatibility replacement table, which cannot represent an author address with two targets.
+    recomposition: { receipt: 'rec:' + 'c'.repeat(64), case_id: 'demo', expected_slots: [] },
     bed: {
       name: 'book',
       devices,
@@ -421,34 +435,21 @@ async function runComparisons() {
     };
     const result = lowerPlanIr(ir, context);
     if (!result.ok) {
-      assert.equal(result.problems.length, 1);
-      assert.equal(result.problems[0].code, 'address_binding_unresolved');
-      assert.equal(result.problems[0].pointer, '/address_bindings/late/author_case_literal');
-      return { rejected: true };
+      return { rejected: true, problems: result.problems.map(({ code, pointer }) => ({ code, pointer })) };
     }
     const data = result.payload.slots.plan[0].data;
     return {
+      rejected: false,
       targets: data.steps.map((t) => t.args[0]),
-      reported: data.replacements.map((r) => r.bed).sort(),
+      replacements: data.replacements,
+      rebindings: data.recomposition?.rebindings ?? null,
     };
   }
 
   const split = [compile('early', 'late', true), compile('late', 'early', true)];
   const distinct = [compile('early', 'late', false), compile('late', 'early', false)];
-  assert.deepEqual(distinct[0], distinct[1]);
-  assert.deepEqual(distinct[0].targets, distinct[0].reported);
-  if (split.every((x) => !x.rejected)) {
-    assert.deepEqual(split[0].targets, split[1].targets);
-    tally.rename = {
-      sameArguments: true,
-      sameMapping: JSON.stringify(split[0].reported) === JSON.stringify(split[1].reported),
-      kept: split.map((d) => d.reported.length),
-      rejected: 0,
-    };
-  } else {
-    tally.rename = { rejected: split.filter((r) => r.rejected).length };
-  }
-  if (tally.rename.rejected !== 2) tally.unexpected.push('ambiguous_mapping');
+  tally.rename = renameObservation(split, distinct);
+  if (!tally.rename.matched) tally.unexpected.push('ambiguous_mapping');
   const seen = Object.values(examples).length;
   assert.equal(seen, 8);
   console.log(JSON.stringify(tally, null, 2));

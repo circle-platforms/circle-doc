@@ -37,7 +37,7 @@ One misleading diagnosis was also fixed. When a variable is declared but no matc
 
 ## 3　Which material was recompiled
 
-The mainline baseline is [this public Circle Hub revision](https://github.com/circle-platforms/circle-hub/commit/0dad6826784d13da219d1cfe444209e8b10e636f). Changes ran only in an isolated worktree. This repository publishes the study results and recomputation tools; it does not ship a new Hub release.
+The baseline of this earlier experiment is [this public Circle Hub revision](https://github.com/circle-platforms/circle-hub/commit/0dad6826784d13da219d1cfe444209e8b10e636f). Changes ran only in an isolated worktree. These results retain their original provenance. The [current Hub workbook observation](limits.md) is recorded separately.
 
 First, the old experiment’s own compiler read back 13 matching drafts for 12 synthetic cases (one case had two equivalent drafts). Rebuilt old workbooks matched by digest. The mainline generator version differs, so old approvals do not transfer. In 8 plans’ recompose records, the relocate-position field differs from the old version; that difference is kept. Each version re-parses the same drafts and feeds the generator new input in an independent software trial. Old approvals or dispatch receive records were not treated as new results.
 

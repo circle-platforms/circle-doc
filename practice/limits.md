@@ -76,7 +76,7 @@ The eight signature shapes cover device commands, host calls, assertions, waits,
 
 The difference is in `RESTORE_FROM`. A restore action needs a target and a locked directory root. The writer computes both; the reader at the time compared against the original plan that did not supply those two fields. Even when nobody touched the workbook, the original was judged inconsistent.
 
-The candidate reader re-derives the restore target from the original plan, command catalog and inventory digest. Checking still compares actual arguments item by item. Changing the restore target, changing the inventory digest or removing the directory all reject. That candidate is not deployed.
+The candidate reader re-derived the restore target from the original plan, command catalog and inventory digest. Checking still compared actual arguments item by item. Changing the restore target, changing the inventory digest or removing the directory all rejected. That candidate was not deployed during the experiment.
 
 ## 3. A value was read and then not used
 
@@ -107,7 +107,19 @@ Fill the same original address into two explicitly declared bindings at once. Th
 
 This difference appears at a deterministic plan-evaluation entry. It does not claim that two contradictory declarations would pass formal approval. The revised local candidate names the conflict site under both naming orders. Repeated references to the same target remain legal; payloads without a declared replacement stay as written.
 
-If the task requires two different targets, the old single-value map cannot express it. Keep an independent declaration per use site; do not let the earlier-sorted one overwrite the other. The current candidate only stops emitting a distorted single-value declaration; it does not introduce a one-to-many map for the whole project.
+If the task requires two different targets, the old single-value map cannot express it. Keep an independent declaration per use site. The candidate tested in that experiment stopped emitting a distorted single-value declaration and left the conflict unresolved.
+
+### Observation on the current public Hub
+
+The [separate observation record](hub-observation.json) was generated from public circle-hub at [<!--n:hubObservation.revision-->`880d1a9686e3ce65b0620daf852ab6bf6ed33228`](https://github.com/circle-platforms/circle-hub/commit/880d1a9686e3ce65b0620daf852ab6bf6ed33228). This is the source actually read for this observation. The earlier tables retain their own source and results.
+
+<!--table:hubObservation.workbook-->
+|Current synthetic comparisons|Original passes|Bad copy rejected|Both|
+|---|---:|---:|---:|
+|Signature shapes|8/8|8/8|8/8|
+|Action blocks|9/9|9/9|9/9|
+
+The restore original now passes and its altered target is rejected. The address comparison supplies a synthetic recomposition receipt so the recorded per-use changes can be inspected. Under either naming order the plan retains each expected target and its position. The observed strategy is <!--n:hubObservation.rename-->`positional_rebindings`. The compatibility replacement list stays empty when the same author address has distinct targets, and the individual use records preserve the mapping. Distinct author addresses still retain their expected replacements. The recorded Hub tree no longer contains the historical cell-reader files. Current executor behaviour remains unmeasured.
 
 ## 5. What decisions these results can support
 
@@ -129,13 +141,14 @@ node practice/reproduce.mjs
 node --test tests/*.test.mjs
 ```
 
-The steps below need Hub source you own, trust and have installed with project dependencies. Pin the mainline revision named above. The script loads local code and synthetic fixtures. That snapshot is expected to exit with status 1 and list `RESTORE_FROM` and `ambiguous_mapping`, for restore original read-back failure and relocate records that change with renaming. A candidate must pass the original and reject the bad copy to exit 0. This repository does not install candidate software for the reader. [Continuous check](../.github/workflows/check.yml) runs `workbook.mjs` and `cell_probe.py` against public circle-hub at those two revisions on every push and requires those results. Every Monday it also runs against circle-hub’s mainline and says in the job summary whether those two failures remain.
+Use a clean, trusted checkout of the current public Hub with its project dependencies installed. The workbook script loads local code and synthetic fixtures. Status 1 with a complete report names failed comparisons. Status 0 means the independent comparisons matched. [Continuous check](../.github/workflows/check.yml) resolves circle-hub's public `main` once at the start of each run and records the revision and current observations in the job summary. If the observations change, recompute the research record. The historical workbook results above belong to the experiments that produced them.
 
 ```sh
 node practice/workbook.mjs "$HUB_CHECKOUT"
+node .github/checks/hub-snapshot.mjs "$HUB_CHECKOUT" --write
 ```
 
-The cell-read contrast uses Python 3.9 or newer and a local Git repository that holds the matching history. The script first checks SHA-256 of two public sources and takes only the needed functions and types. Exit 0 means it reproduced the two named counterexamples and the reference branch’s results.
+The separate historical cell-read contrast uses Python 3.9 or newer and a local Git repository that holds the reviewed historical commit. The script checks SHA-256 of the two public sources before taking only the needed functions and types. Exit 0 means it reproduced the two historical counterexamples and the reference branch’s results. It does not load an arbitrary current reader.
 
 ```sh
 python3 -I -S -B practice/cell_probe.py "$HUB_CHECKOUT"

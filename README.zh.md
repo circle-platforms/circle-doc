@@ -39,7 +39,7 @@
 
 把服务条件写对，174 对环境都能选对两边的地址。换成错误条件，另有服务可选的 116 对还是每次都跟着搬了家，只是每次都搬错了。[完整对照](practice/README.zh.md)解释了为什么不能只检查“地址有没有变”。
 
-检查器自己的回答也要质疑。恢复动作的九份错件全部被拒，但有一份原件同样被拒。把原件带回试验，原来的满分变成了 8/9。[查看这次反例复核](practice/limits.zh.md)。
+检查器自己的回答也要质疑。较早的试验中，九份动作块错件全部被拒，有一份恢复动作原件也被拒。把原件带回试验，原来的满分变成了 8/9。[查看这次反例与单独记录的当前观察](practice/limits.zh.md)。
 
 ## 在本地复算
 
@@ -53,7 +53,7 @@ node skills/parameter-binding/scripts/check-pairs.mjs examples/service-move.json
 node --test tests/*.test.mjs
 ```
 
-`npm test` 一次运行上面五条命令、下面两个反例和文档检查，并检查每条命令的退出状态是否与本页一致。[持续检查](.github/workflows/check.yml)在每次推送时做同样的事，还会用 circle-hub 的公开源码复现[取格与恢复反例](practice/limits.zh.md#六复核入口)和[用例编译的七个现象](compile/README.zh.md#在-circle-hub-公开源码上复现的七个现象)。
+`npm test` 一次运行上面五条命令、下面两个反例和文档检查，并检查每条命令的退出状态是否与本页一致。[持续检查](.github/workflows/check.yml)在每次推送时做同样的事。它还会[观察当前公开 Hub 的工作簿行为，单独复现历史取格对照](practice/limits.zh.md#六复核入口)，并对照同一份当前 Hub 源码检查[用例编译研究](compile/README.zh.md#在-circle-hub-公开源码上复现的七个现象)。
 
 如果要判断是否能省掉一个字段，运行下列反例。它预期返回状态 1，因为第三种要求让前两种要求的共同答案失效。输入和判读见[字段简化条件](engineering/records.zh.md)。
 

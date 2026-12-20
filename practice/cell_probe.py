@@ -93,6 +93,7 @@ if __name__ == "__main__":
         raise SystemExit("请给出可信、包含历史提交的 Hub 源码目录，保留 Python 断言。")
     rows = sample(Path(sys.argv[1]))
     mismatches = [r["case"] for r in rows if not r["matches"]]
-    print(json.dumps({"controls": rows, "differences": mismatches}, indent=2))
+    print(json.dumps({"revision": REVISION, "sources": SOURCES,
+                      "controls": rows, "differences": mismatches}, indent=2))
     if mismatches != ["exact", "substring"] or not all(r["reference_matches"] for r in rows):
         raise SystemExit(1)

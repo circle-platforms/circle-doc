@@ -10,7 +10,7 @@
 
 三个问题往往就能排除大半改动。**从第一处失真的地方修起，再沿着消费这份数据的入口检查下去。**
 
-本文按[已验证的 Hub 主线快照](https://github.com/circle-platforms/circle-hub/tree/0dad6826784d13da219d1cfe444209e8b10e636f)说明当前文件和操作。标有“建议”和“本地候选”的能力需要单独核实，不能直接当线上接口使用。所有发布、重部署、资源变更和设备操作均需在相应授权下进行。
+本文的文件入口跟随[Hub 公开主线](https://github.com/circle-platforms/circle-hub/tree/main)。开展具体调查时记录实际修订，并按该修订阅读代码。使用能力前，检查部署版本、适用契约和测试环境。所有发布、重部署、资源变更和设备操作均需在相应授权下进行。
 
 ## 1　接到需求先查这张表
 
@@ -68,7 +68,7 @@
 3. 在新构建验证命令出现、参数边界和合法反例，在旧构建验证没有提前开放。把同名重载、错误方向、缺必填项和应保留的非法输入都做成对照。
 4. 如果现有的设备命令方法已经能表达、执行并观察结果，就沿用它。不需要为每个新命令增加一个 Excel 函数，也不需要给 Hub 增加一个 MCP 工具。
 
-**文件入口**　 以 [FAMX 产品包](https://github.com/circle-platforms/circle-hub/tree/0dad6826784d13da219d1cfe444209e8b10e636f/packs/product/famx)为例，先看 `product.json` 和 `functions/sync.ts` 的来源，再查 `functions/command-tree.ts`、`commands.ts`、`manual.ts` 和 `producers.ts` 的产物。其他产品从各自产品包进入。新增语法构造无法被所有产品共用的解析器表达时，才考虑修改 `packs/skill/command-tools/functions/modules/command-check/`。产品特有词义留在产品声明里。
+**文件入口**　 以 [FAMX 产品包](https://github.com/circle-platforms/circle-hub/tree/main/packs/product/famx)为例，先看 `product.json` 和 `functions/sync.ts` 的来源，再查 `functions/command-tree.ts`、`commands.ts`、`manual.ts` 和 `producers.ts` 的产物。其他产品从各自产品包进入。新增语法构造无法被所有产品共用的解析器表达时，才考虑修改 `packs/skill/command-tools/functions/modules/command-check/`。产品特有词义留在产品声明里。
 
 **知识更新的边界。** 手册解释和版本适用条件可以用知识资料表达。结构化命令签名、权限、效果与值域由各自权威声明提供。知识回注需要锁定根、逐字依据和可读来源。回注记录本身不会修改原件或替执行器增加能力。
 
@@ -99,9 +99,9 @@
 
 |要验证的行为|当前入口|
 |---|---|
-|执行器是否声明、认证并开放|[契约解析](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/packs/workflow/case-compile/functions/runtime-contract.ts)与同目录的 `profile.ts`、`typed-contract.ts`、`typed-authority.ts`|
+|执行器是否声明、认证并开放|[契约解析](https://github.com/circle-platforms/circle-hub/blob/main/packs/workflow/case-compile/functions/runtime-contract.ts)与同目录的 `profile.ts`、`typed-contract.ts`、`typed-authority.ts`|
 |计划怎样表示并绑定实参|`packs/workflow/case-compile/functions/` 下的 `slots.ts`、`binding.ts`、`blocks.ts`、`block-runtime.ts`、`cell-selection.ts`|
-|G 列编解码与模板|[工作簿写入 skill](https://github.com/circle-platforms/circle-hub/tree/0dad6826784d13da219d1cfe444209e8b10e636f/packs/skill/runner-workbook/functions/modules/workbook-writer)中的 `g-syntax.ts`、`workbook-rows.ts`、`workbook-template.ts`。嵌入副本从源生成。|
+|G 列编解码与模板|[工作簿写入 skill](https://github.com/circle-platforms/circle-hub/tree/main/packs/skill/runner-workbook/functions/modules/workbook-writer)中的 `g-syntax.ts`、`workbook-rows.ts`、`workbook-template.ts`。嵌入副本从源生成。|
 |生成与独立回读|`case-compile/functions/generate.ts`、`workbook.ts`，以及实际 Python 读取与调用入口|
 |编写者到底看到什么|`case-compile/tools/contract-lookup.ts`、`task-brief.ts`、`check-plan.ts`，再检查客户端实际发送的工具结果|
 
@@ -119,13 +119,13 @@
 
 验证服务所属设备、地址、协议、端口、有效范围以及设备实际提供服务的证据。按环境维护流程更新登记，重新读取供新运行使用的修订。若用户只要求设备上任一合格接口，不要加上必须跟随特定服务的限制。
 
-**本地候选才有的能力**　 [选址试验](../practice/README.zh.md)允许明确指定后端的 `service` 条件。公开基线不支持这项选择。即使清单中有服务，也要验证实际使用的编写工具是否读取该条件。不能把候选字段直接交给旧版本。
+**按服务条件选址**　 [较早的选址试验](../practice/README.zh.md)验证了明确指定后端的 `service` 条件。当前公开源码在[计划下沉](https://github.com/circle-platforms/circle-hub/blob/main/packs/skill/command-tools/functions/modules/plan-lowering/index.ts)中声明这个选择项。检查已安装的编写工具是否读取该条件，以及运行绑定的清单是否有匹配的服务。尚未支持这个选择项的旧版本可能忽略或拒绝该字段。
 
 ### 5.2　登记入口没有保存服务
 
-当前快照的[用户环境登记结构](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/packs/system/automation-platform/types.ts#L27-L36)与[清单生成器](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/packs/system/automation-platform/inventory-document.ts#L46-L63)是一条具体路径。生成器在这里写入 `services: []`。另一条来源可能直接提供有服务登记的清单。两者不能混用。
+[用户环境登记结构](https://github.com/circle-platforms/circle-hub/blob/main/packs/system/automation-platform/types.ts)声明服务归属、地址、协议与端口。[清单生成器](https://github.com/circle-platforms/circle-hub/blob/main/packs/system/automation-platform/inventory-document.ts)将已登记的服务复制到生成的清单，未登记服务时写出空列表。读取预订绑定的清单，并单独检查服务实际可用性。
 
-如果用户需要在用户环境里登记服务，建议按下列顺序扩展。
+如果登记里缺少所需服务，或者登记形式无法表达要求，按下列顺序调查。
 
 1. 环境组件明确谁能声明服务、谁能读，定义设备、传输协议、端口、地址及修订。地址必须符合来源契约，不能靠显示名猜身份。
 2. 同步检查组件的登记输入、读回、存储和清单生成。优先查 `packs/system/automation-platform/` 下的 `types.ts`、`store.ts`、`mcp-server.ts`、`inventory-document.ts` 和 `environment-documents.ts`。只有确实缺少入口的部分才动。
@@ -152,7 +152,9 @@
 |产品包或知识更新|验证产品、构建、知识路径、引用和新运行的实际输入。发布包后是否需同步取决于来源或生产器是否改变。|只影响无关目录时不要自行清空全部缓存。相关条目发生变化时检查实际输入比较结果。|
 |外部系统或执行程序更新|查连接器资源绑定、执行程序文件、接口标识、注册、预订和回传读取权限。|新版服务能访问，不代表旧工作簿兼容。实际读取器必须能正确绑定旧调用，否则保留旧程序或按新版本重编。|
 
-当前工作流在同目录重新启动时会[比较输入](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/hub/runs/engine/inputs-now.ts)。**已启动的运行**和**在旧工作目录重新启动一次编译**是两件事。新旧输入改变时，检查是否已收起旧工作并开新运行，保留旧交付和实际效果。不能把目录里仍有 Excel 当作本次运行已经完成。
+当前工作流在同目录重新启动时会[比较输入](https://github.com/circle-platforms/circle-hub/blob/main/hub/runs/engine/inputs-now.ts)。**已启动的运行**和**在旧工作目录重新启动一次编译**是两件事。新旧输入改变时，检查是否已收起旧工作并开新运行，保留旧交付和实际效果。不能把目录里仍有 Excel 当作本次运行已经完成。
+
+编译分为多个范围时，[编译安排](https://github.com/circle-platforms/circle-hub/blob/main/packs/workflow/case-compile/functions/compile-schedule.ts)记录已完成的交付并选出当前范围。[工作流](https://github.com/circle-platforms/circle-hub/blob/main/packs/workflow/case-compile/workflows/compile-flow.js)可以把需要重新派发的请求连同恢复参数交给主代理。检查封存的输入、已经完成的交付回执和实际恢复的位置。每个已完成范围及其实际测试执行仍是最终交付证据的一部分。
 
 ### MCP 放在哪里
 
@@ -160,7 +162,7 @@
 
 若现有环境组件能承担查询或登记，就改它自己的工具与权限。具有独立的状态、访问边界、外部副作用或发布生命周期时，再评估新组件。例如跨任务分配并回收共享资源，需要所有权、并发、超时和恢复。单纯把一行文字按已声明的分隔符拆开，用已有纯函数就够了。
 
-托管组件在 `/components/<id>/mcp` 提供自己的能力。查看[组件装配](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/hub/server/assemble/components.ts)、发现、授权、状态保存和审计。需要设备驱动、特定 Python 依赖或跳板机网络权限的代码留在执行端，不能把依赖塞进通用 Hub。
+托管组件在 `/components/<id>/mcp` 提供自己的能力。查看[组件装配](https://github.com/circle-platforms/circle-hub/blob/main/hub/server/assemble/components.ts)、发现、授权、状态保存和审计。需要设备驱动、特定 Python 依赖或跳板机网络权限的代码留在执行端，不能把依赖塞进通用 Hub。
 
 ### 发布前后要验证的几个位置
 
@@ -173,7 +175,7 @@
 |执行程序|真实程序仓库、安装包、`kit.json`、执行器登记与依赖，Hub 的分发入口在 `hub/server/assemble/program-kits.ts`。|只改本机镜像，没有证明环境安装和加载了哪一版。|
 |知识来源|产品包的来源、生产器、构建选取与知识树|只改说明文字，没有验证新运行能读到的结构与引文。|
 
-具体操作以[改包指南](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/docs/edit-pack.md)、[版本兼容说明](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/docs/compatibility.md)和[托管组件说明](https://github.com/circle-platforms/circle-hub/blob/0dad6826784d13da219d1cfe444209e8b10e636f/docs/components/09-hosted-components-and-records.md)为准。本指南不执行这些操作。
+具体操作以[改包指南](https://github.com/circle-platforms/circle-hub/blob/main/docs/edit-pack.md)、[版本兼容说明](https://github.com/circle-platforms/circle-hub/blob/main/docs/compatibility.md)和[托管组件说明](https://github.com/circle-platforms/circle-hub/blob/main/docs/components/09-hosted-components-and-records.md)为准。本指南不执行这些操作。
 
 **用户披露**　“服务已经恢复。上一轮有一份请求已受理，尚未取得结果。本轮没有重复发送。”
 

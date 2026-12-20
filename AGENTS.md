@@ -13,9 +13,9 @@ npm test                                              # tests/*.test.mjs and .gi
 node --test tests/reduction.test.mjs                  # one test file
 node paper/reproduce.mjs                              # paper tables and finite enumerations
 node practice/reproduce.mjs                           # compiler study counts
-node compile/laws.mjs [<circle-hub>]                  # compile/laws.json; with a checkout at the pinned revision, the Hub's own lowering too (needs npm ci there)
+node compile/laws.mjs [<circle-hub>]                  # finite laws and, with a trusted current checkout, the Hub's own lowering (needs npm ci there)
 node bilingual/build.mjs                              # regenerate the parallel pages (--check only compares)
-node .github/checks/hub-snapshot.mjs <circle-hub>     # Hub probes at the pinned revisions (needs npm ci there)
+node .github/checks/hub-snapshot.mjs <circle-hub>     # Current Hub workbook observations and the reviewed historical cell control (needs npm ci there)
 ```
 
 `.github/checks/readme.test.mjs` runs every command in the README's `sh` blocks and holds it to the exit status listed there. A README edit that adds, removes or changes a command updates that list in the same change.
@@ -32,5 +32,5 @@ node .github/checks/hub-snapshot.mjs <circle-hub>     # Hub probes at the pinned
 - Chinese prose and user-facing examples follow the priority hierarchy `Claude official Chinese docs (https://claude.com/docs) > product manual / OpenKM > registered contract vocabulary`, use curved double quotes `“”` (nested `‘’`, never corner brackets `「」`/`『』`), address the reader directly as `您` and third-person actors as `用户` (not `成员` or `使用者`), and use canonical terms (`测试环境`, `测试用例`, `测试执行`, `执行器`, `检查`/`验证`, `审核`/`复核`, `未决问题`, `公共空间` vs `团队`, `skill`).
 - `bilingual/` is the Chinese reading edition of the skill, which cannot have siblings: it is installed on its own and its files stay English. Its pages are generated and never edited by hand. A change to the skill's Markdown changes the same block of its translation (`bilingual/*.zh-CN.md`) and reruns `node bilingual/build.mjs` in the same change. The source stays authoritative, and the build refuses a pair whose blocks, numbers or links differ.
 - `skills/parameter-binding` is installed on its own: its files link only inside that directory, and its scripts must run from a copy of it.
-- `practice/limits.md` pins circle-hub revisions `0dad682` and `0abe2ca`. When circle-hub fixes `RESTORE_FROM` or `ambiguous_mapping`, update the page, the pinned revision and `.github/checks/hub-snapshot.mjs` together.
+- Current Hub research and CI use the public circle-hub main resolved at the start of the work. Record the actual commit, source digests and observations. Keep the revision and results of each earlier experiment with its own evidence. Refresh `practice/hub-observation.json` with `node .github/checks/hub-snapshot.mjs <circle-hub> --write` and update the paired practice pages when reporting a new observation. The historical cell control still verifies and executes only the reviewed Git blobs at the source revision it names. A current Python reader needs independently reviewed source and its own evidence.
 - Commit messages are one capitalized imperative English sentence without a prefix or final full stop. Stage explicit paths.
