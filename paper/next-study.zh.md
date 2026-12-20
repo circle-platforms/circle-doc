@@ -73,7 +73,7 @@ node paper/study.mjs agree examples/unseen-study.json labels.json second-labels.
 node paper/study.mjs size examples/unseen-study.json labels.json outcomes.json --reversal-share 0.2
 ```
 
-第一条打印 96 个试次的运行顺序（6 族 × 8 种组合 × 2 次）。第二条读取标注与结果，输出各类别计数、返工栏和三个因素的成对比较。第三条比较两位标注人的重叠试次，输出各字段的不一致数、冲突试次和逐条明细。第四条从试点结果估计每个因素所需的重复次数。后两条不论有无分歧、够不够数都退出 0，因为它们是给负责人决定用的报告，不是门槛。输入无效时退出 2。脚本不调用模型、设备或网络。`outcomes.json` 以试次编号为键，每项写 `first`，可选 `final`，形如 `{"state":"value","value":…}` 或 `{"state":"clarify"}`。[测试](../tests/study.test.mjs)覆盖了缺失回答、返工、关键错放和因素配对的计法，也用逐项枚举核对功效计算，并核对本页引用的阈值。
+第一条打印 96 个试次的运行顺序（6 族 × 8 种组合 × 2 次）。第二条读取标注与结果，输出各类别计数、返工栏和三个因素的成对比较。第三条比较两位标注人的重叠试次，输出各字段的不一致数、冲突试次和逐条明细。第四条从试点结果估计每个因素所需的重复次数。后两条不论有无分歧、够不够数都退出 0，因为它们是给负责人决定用的报告，不是门槛。输入无效时退出 2。脚本不调用模型、设备或网络。`outcomes.json` 以试次编号为键，每项写 `first`，可选 `final`，形如 `{"state":"value","value":…}` 或 `{"state":"clarify"}`。[测试](../tests/study.test.mjs)覆盖了缺失回答、返工、关键错放和因素配对的计法，也用逐项枚举检查功效计算，并检查本页引用的阈值。
 
 ## 7　这个方案能支持什么结论
 
