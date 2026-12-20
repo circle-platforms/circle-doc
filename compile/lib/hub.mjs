@@ -106,6 +106,23 @@ const git = (cwd, ...args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
 // role arm deliberately omits service (it tests the more limited interface), while the service
 // arm uses the actual service selector properties the current schema declares.
 const plain = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+// The study reads a subset of JSON Schema. Check every branch once, even fields absent
+// from the generated corpus, so a new constraint cannot silently change the experiment.
+export function checkBindingSchema(rule) {
+  const supported = new Set(['type', 'enum', 'properties', 'additionalProperties', 'required',
+    'minimum', 'maximum', 'minLength', 'maxLength', 'pattern', 'items', 'propertyNames']);
+  if (!plain(rule) || Object.keys(rule).some(key => !supported.has(key)) ||
+      (rule.type !== undefined && !['object', 'array', 'string', 'integer'].includes(rule.type)) ||
+      (rule.enum !== undefined && !rule.enum.every(value => typeof value === 'string')) ||
+      (rule.propertyNames !== undefined && (!plain(rule.propertyNames) ||
+        Object.keys(rule.propertyNames).some(key => key !== 'pattern'))))
+    throw new RangeError('The study does not implement a constraint in the Hub address binding schema.');
+  if (rule.items !== undefined) checkBindingSchema(rule.items);
+  if (rule.additionalProperties !== undefined && typeof rule.additionalProperties !== 'boolean')
+    checkBindingSchema(rule.additionalProperties);
+  for (const property of Object.values(rule.properties ?? {})) checkBindingSchema(property);
+}
+
 export function schemaProblems(bindings, kind, schema) {
   if (bindings === undefined) return [];
   const bad = [];
@@ -116,8 +133,8 @@ export function schemaProblems(bindings, kind, schema) {
         rule.type === 'string' && typeof value !== 'string' || rule.type === 'integer' && !Number.isInteger(value)) {
       reject(pointer); return;
     }
-    if (typeof value === 'string' && ((rule.minLength !== undefined && value.length < rule.minLength) ||
-        (rule.maxLength !== undefined && value.length > rule.maxLength) || (rule.pattern && !new RegExp(rule.pattern).test(value)))) reject(pointer);
+    if (typeof value === 'string' && ((rule.minLength !== undefined && [...value].length < rule.minLength) ||
+        (rule.maxLength !== undefined && [...value].length > rule.maxLength) || (rule.pattern && !new RegExp(rule.pattern).test(value)))) reject(pointer);
     if (typeof value === 'number' && ((rule.minimum !== undefined && value < rule.minimum) || (rule.maximum !== undefined && value > rule.maximum))) reject(pointer);
     if (Array.isArray(value) && rule.items) value.forEach((one, index) => visit(one, rule.items, pointer + '/' + index));
     if (plain(value)) {
@@ -153,6 +170,7 @@ export async function loadHub(checkout) {
   const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
   const module = await import(pathToFileURL(join(root, MODULE, 'index.ts')).href);
   const schema = module.BASE_IR_SCHEMA.properties.address_bindings;
+  checkBindingSchema(schema);
   const notes = notesAt(root);
   return { root, head: head.stdout.trim(), notes, notesSha256: digest(read(NOTES)),
     moduleSha256: digest(read(MODULE + '/index.ts')), schemaSha256: digest(read(MODULE + '/plan-ir.schema.json')),

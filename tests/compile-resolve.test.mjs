@@ -1,7 +1,7 @@
 // Keep the original two study arms reproducible. New studies use the current checkout through lib/hub.mjs.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { schemaProblems } from '../compile/lib/hub.mjs';
+import { checkBindingSchema, schemaProblems } from '../compile/lib/hub.mjs';
 import { EDGES, PROBES, PROBE_BED, outcome } from '../compile/lib/probes.mjs';
 import { bindingSchemaProblems, formatAddress, lower, parseAddress, subnetOf } from '../compile/lib/resolve.mjs';
 
@@ -170,4 +170,12 @@ test('only declared fields count as properties in a binding from a current study
     assert.deepEqual(schemaProblems(response, 'service', schema), [{ code: 'schema', pointer: '/address_bindings/x/' + key }]);
     assert.deepEqual(schemaProblems({ [key]: {} }, 'service', schema), [{ code: 'schema', pointer: '/address_bindings/' + key + '/role' }]);
   }
+});
+
+test('a new constraint in an unused selector cannot silently change study scoring', () => {
+  const selector = { type: 'object', properties: { port: { type: 'integer', minimum: 1 } } };
+  const schema = { type: 'object', additionalProperties: { type: 'object', properties: { service: selector } } };
+  assert.doesNotThrow(() => checkBindingSchema(schema));
+  selector.allOf = [{ required: ['port'] }];
+  assert.throws(() => checkBindingSchema(schema), RangeError);
 });
