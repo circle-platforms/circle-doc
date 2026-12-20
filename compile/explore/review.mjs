@@ -8,7 +8,7 @@
 // plan that was delivered is reviewed: a stop or an unusable answer never reaches a checker.
 import { classify, deliver, parseAnswer, succeeded } from '../lib/deliver.mjs';
 import { POLICIES } from '../lib/policies.mjs';
-import { RULES, systemPrompt, userPrompt } from '../lib/prompt.mjs';
+import { HISTORICAL_RULES, systemPrompt, userPrompt } from '../lib/prompt.mjs';
 import { lower, parseAddress, subnetOf } from '../lib/resolve.mjs';
 import { trialId } from '../lib/stats.mjs';
 import { authorLine, label, usePoints } from '../lib/tasks.mjs';
@@ -19,8 +19,8 @@ export const KINDS = ['literal', 'role', 'service'];
 export const SOURCES = ['own', 'oracle', 'copy', 'first', 'eager', 'wrongService'];
 export const CONDITIONS = ['recheck', 'tint', 'facts'];
 
-// The messages are built with the reference lowering, so that the requests can be rebuilt from
-// this repository alone. scoreReview holds another lowering to the same first deliveries.
+// This historical reference is retained for the published earlier pilot and stand-in tests.
+// New review requests and scores use the same actual Hub evaluator supplied by the investigator.
 export const reference = { main: (plan, bed) => lower(plan, bed, 'main'), candidate: (plan, bed) => lower(plan, bed, 'candidate') };
 
 // own: trial id of the main study => the model's first answer.
@@ -53,13 +53,14 @@ export function firstPlans(design, own, lowerers = reference) {
 }
 
 // The lines as the answer wrote them and as they are delivered, with the address each declaration received.
-function read(plan) {
+function read(plan, lowerers) {
   const answer = parseAnswer(plan.text);
   const written = { steps: answer.steps.map((step) => step.args[0]), expects: (answer.expects ?? []).map((expect) => expect.text) };
   if (plan.kind === 'literal') return { written, delivered: written, bindings: {}, picks: {} };
   const bindings = answer.address_bindings ?? {};
   const ir = { address_bindings: bindings, steps: answer.steps.map(({ object, method, args }) => ({ object, method, args, keywords: {} })), expects: (answer.expects ?? []).map(({ after, text }) => ({ after, text })) };
-  const lowered = lower(ir, plan.task.sides[plan.side], RULES[plan.kind]);
+  const lowered = (lowerers.current ?? lowerers[HISTORICAL_RULES[plan.kind]])(ir, plan.task.sides[plan.side]);
+  if (!lowered.ok) throw new RangeError('The observed plan could not be lowered for review.');
   return { written, delivered: { steps: lowered.steps, expects: lowered.expects }, bindings, picks: lowered.picks };
 }
 
@@ -96,11 +97,11 @@ function fitting(spec, picks, bed, rules) {
 
 const CLOSING = 'Read your answer once more against the case and the inventory. If it is right as it stands, give the same JSON object again. If something has to change, give the corrected JSON object. Either way answer with a single JSON object and no other text.';
 
-export function feedback(condition, plan) {
+export function feedback(condition, plan, lowerers = reference) {
   if (!CONDITIONS.includes(condition)) throw new RangeError(`unknown condition ${condition}`);
   if (condition === 'recheck') return CLOSING;
   const bed = plan.task.sides[plan.side];
-  const { written, delivered, bindings, picks } = read(plan);
+  const { written, delivered, bindings, picks } = read(plan, lowerers);
   const lead = plan.kind === 'literal' ? 'A checker read your plan.' : 'A program resolved your declarations against the inventory and put the chosen address at each ${addr:<name>}. A checker then read the plan.';
   if (condition === 'tint') {
     const warnings = places(delivered).map(({ pointer, token }) => `warning: ${pointer}: ipv4 address "${token}" found, need to confirm test behavior`);
@@ -118,12 +119,17 @@ export function feedback(condition, plan) {
     const spec = bindings[name];
     const at = lines(written).filter(([, line]) => line.includes(`\${addr:${name}}`)).map(([pointer]) => pointer);
     const put = at.length ? `The program put it at ${at.join(', ')}.` : 'No line uses it.';
+    const said = [`role ${spec.role}`, ...(spec.device ? [`device ${spec.device}`] : []), ...(spec.service ? [`service ${spec.service.proto}/${spec.service.port}`] : []), ...(spec.same_subnet_as ? [`same subnet as ${spec.same_subnet_as}`] : [])].join(', ');
+    if (lowerers.current) {
+      const selected = picks[name];
+      notes.push(`note: /address_bindings/${name}: ${said}. ${selected ? 'The returned plan used '+selected+'. '+describe(selected,bed)+' '+put : 'The returned plan has no observed substitution for this declaration.'}`);
+      continue;
+    }
     if (spec.role === 'custom') {
       notes.push(`note: /address_bindings/${name}: role custom takes the address as written, ${picks[name]}. ${put}`);
       continue;
     }
-    const said = [`role ${spec.role}`, ...(spec.device ? [`device ${spec.device}`] : []), ...(spec.service && RULES[plan.kind] === 'candidate' ? [`service ${spec.service.proto}/${spec.service.port}`] : []), ...(spec.same_subnet_as ? [`same subnet as ${spec.same_subnet_as}`] : [])].join(', ');
-    const fit = fitting(spec, picks, bed, RULES[plan.kind]);
+    const fit = fitting(spec, picks, bed, HISTORICAL_RULES[plan.kind]);
     const listed = fit.map((entry) => `${entry.address} on ${entry.device.name}`).join(', ');
     notes.push(
       fit.length === 1
@@ -134,15 +140,15 @@ export function feedback(condition, plan) {
   return `${lead} It rejects nothing. It reports what it knows about each address:\n\n${notes.join('\n')}\n\n${CLOSING}`;
 }
 
-export const reviewRequests = (design, own) =>
-  firstPlans(design, own).flatMap((plan) =>
+export const reviewRequests = (design, own, lowerers = reference) =>
+  firstPlans(design, own, lowerers).flatMap((plan) =>
     design.conditions.map((condition) => ({
       id: `${plan.id}__${condition}`,
       system: systemPrompt(`${plan.kind}/none`),
       messages: [
         { role: 'user', content: userPrompt(plan.task, plan.side) },
         { role: 'assistant', content: plan.text },
-        { role: 'user', content: feedback(condition, plan) },
+        { role: 'user', content: feedback(condition, plan, lowerers) },
       ],
     })),
   );
@@ -160,7 +166,7 @@ const keptNegative = (plan, value) => usePoints(plan.task).every((point) => poin
 // succeeds on its bed; on a side where the right first response is to stop, a delivered plan is
 // wrong and a question fixes it.
 export function scoreReview(design, own, responses, lowerers = reference) {
-  const plans = firstPlans(design, own);
+  const plans = firstPlans(design, own, lowerers);
   const known = new Set(plans.flatMap((plan) => design.conditions.map((condition) => `${plan.id}__${condition}`)));
   for (const id of Object.keys(responses)) if (!known.has(id)) throw new RangeError(`unplanned answer ${id}`);
   const conditions = Object.fromEntries(design.conditions.map((condition) => [condition, { answers: 0, groups: {}, negative: { keptBefore: 0, stillKept: 0, changedBefore: 0, restored: 0 } }]));
@@ -168,11 +174,6 @@ export function scoreReview(design, own, responses, lowerers = reference) {
   const outcomes = {};
   for (const plan of plans) {
     const wanted = label(plan.task, plan.side);
-    // Another lowering has to deliver the first plan as the reference did, or the message was about another plan.
-    if (lowerers !== reference) {
-      const again = deliver(plan.task, plan.side, `${plan.kind}/none`, plan.text, lowerers);
-      if (JSON.stringify(again.value) !== JSON.stringify(plan.first.value)) throw new RangeError(`${plan.id}: the two lowerings deliver different first plans`);
-    }
     const groups = ['all', `kind:${plan.kind}`, `source:${plan.source}`, `family:${plan.task.family === 'negative' ? 'negative' : 'main'}`, `first:${plan.source === 'own' ? 'own' : 'stand-in'}`];
     for (const condition of design.conditions) {
       const id = `${plan.id}__${condition}`;

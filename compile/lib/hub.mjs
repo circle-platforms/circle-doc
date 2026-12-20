@@ -1,22 +1,15 @@
-// Lower a study plan with circle-hub's own plan lowering: the module as it stands in a checkout
-// (main), and a copy of it with hub-candidate.patch applied (candidate). The checkout is only read;
-// the patched copy lives in a temporary directory. Both return the shape lib/resolve.mjs returns.
+// Run the current study using the Hub checkout supplied by the investigator. The commit and
+// input digests describe what was observed. The adapter neither checks out a different revision
+// nor patches the lowering.
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { parseAddress, subnetOf } from './resolve.mjs';
 
-export const PINNED = '39fff84182ae42ecde127e58c60f24b2a6660d84';
 export const MODULE = 'packs/skill/command-tools/functions/modules/plan-lowering';
 export const NOTES = 'packs/workflow/case-compile/tables/plan-ir-notes.json';
-// The field notes of lib/prompt.mjs are copied from this later revision (circle-hub 0.5.35), where they are in
-// English, and not from PINNED. The plan-lowering module changed after PINNED: circle-hub now has a service-qualified
-// lowering of its own, so hub-candidate.patch no longer applies to it. The observations and the patch stay on PINNED;
-// only the notes the model reads are taken from here.
-export const NOTES_REVISION = '6a42dc6cbf928f6f3426d2614b1856808f8af7a9';
-export const PATCH = fileURLToPath(new URL('../hub-candidate.patch', import.meta.url));
 
 const ROOT = '0'.repeat(64);
 
@@ -41,9 +34,35 @@ function context(bed, expects) {
       services: bed.services.map((service) => ({ ...service })),
     },
     atoms: expects.map((_, index) => ({ atom_id: `e${index + 1}`, text: 'study', reference: `src:${ROOT}/study@1/e${index + 1}` })),
+    recomposition: { receipt: `rec:${ROOT}`, case_id: 'study' },
     policy: null,
     runnerCleanup: null,
   };
+}
+
+// The addresses assigned at actual use points can be read from the returned lines even when a
+// binding has no author literal. An unused binding has no observed substitution.
+function picksOf(written, delivered) {
+  const seen = new Map();
+  const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const [index, raw] of written.entries()) {
+    const names = [...raw.matchAll(/\$\{addr:([a-zA-Z0-9_]+)\}/g)];
+    if (!names.length) continue;
+    let pattern = '', at = 0;
+    for (const match of names) {
+      pattern += escape(raw.slice(at, match.index)) + '(.*?)';
+      at = match.index + match[0].length;
+    }
+    const found = new RegExp('^' + pattern + escape(raw.slice(at)) + '$').exec(delivered[index]);
+    if (!found) continue;
+    names.forEach((match, i) => {
+      const name = match[1];
+      const value = found[i + 1];
+      const values = seen.get(name) ?? new Set();
+      values.add(value); seen.set(name, values);
+    });
+  }
+  return Object.fromEntries([...seen].filter(([, values]) => values.size === 1).map(([name, values]) => [name, [...values][0]]));
 }
 
 const adapt = (lowerPlanIr) => (plan, bed) => {
@@ -69,34 +88,73 @@ const adapt = (lowerPlanIr) => (plan, bed) => {
       }),
     };
   const data = out.payload.slots.plan[0].data;
+  const steps = data.steps.map((step) => step.args?.[0] ?? '');
+  const expected = data.expects.map((expect) => expect.text);
   return {
     ok: true,
-    steps: data.steps.map((step) => step.args?.[0] ?? ''),
-    expects: data.expects.map((expect) => expect.text),
+    steps, expects: expected,
     replacements: data.replacements,
+    rebindings: data.recomposition?.rebindings ?? [],
+    picks: picksOf([...(plan.steps ?? []).map((step) => step.args[0]), ...expects.map((expect) => expect.text)], [...steps, ...expected]),
     flags: out.review_flags.map((flag) => ({ code: flag.code, at: flag.block_id })),
   };
 };
 
 const git = (cwd, ...args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
 
-// The field notes at NOTES_REVISION, read from the objects of a checkout, which need not have that commit checked out.
-// null when the checkout does not hold the commit.
+// Use the schema declared by the supplied Hub for the study's address-binding surface. The
+// role arm deliberately omits service (it tests the more limited interface), while the service
+// arm uses the actual service selector properties the current schema declares.
+const plain = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+function schemaProblems(bindings, kind, schema) {
+  if (bindings === undefined) return [];
+  const bad = [];
+  const reject = (pointer) => bad.push({ code: 'schema', pointer });
+  const visit = (value, rule, pointer) => {
+    if (rule.enum && !rule.enum.includes(value)) { reject(pointer); return; }
+    if (rule.type === 'object' && !plain(value) || rule.type === 'array' && !Array.isArray(value) ||
+        rule.type === 'string' && typeof value !== 'string' || rule.type === 'integer' && !Number.isInteger(value)) {
+      reject(pointer); return;
+    }
+    if (typeof value === 'string' && ((rule.minLength !== undefined && value.length < rule.minLength) ||
+        (rule.maxLength !== undefined && value.length > rule.maxLength) || (rule.pattern && !new RegExp(rule.pattern).test(value)))) reject(pointer);
+    if (typeof value === 'number' && ((rule.minimum !== undefined && value < rule.minimum) || (rule.maximum !== undefined && value > rule.maximum))) reject(pointer);
+    if (Array.isArray(value) && rule.items) value.forEach((one, index) => visit(one, rule.items, pointer + '/' + index));
+    if (plain(value)) {
+      for (const required of rule.required ?? []) if (!Object.hasOwn(value, required)) reject(pointer + '/' + required);
+      for (const [key, child] of Object.entries(value)) {
+        if (rule.propertyNames?.pattern && !new RegExp(rule.propertyNames.pattern).test(key)) { reject(pointer + '/' + key); continue; }
+        const property = rule.properties?.[key] ?? (plain(rule.additionalProperties) ? rule.additionalProperties : undefined);
+        if (property) visit(child, property, pointer + '/' + key);
+        else if (rule.additionalProperties === false) reject(pointer + '/' + key);
+      }
+    }
+  };
+  visit(bindings, schema, '/address_bindings');
+  if (plain(bindings)) for (const key of Object.keys(bindings)) if (!/^[a-zA-Z0-9_]+$/.test(key)) reject('/address_bindings/' + key);
+  if (kind === 'role' && plain(bindings)) for (const [key, value] of Object.entries(bindings))
+    if (plain(value) && Object.hasOwn(value, 'service')) reject('/address_bindings/' + key + '/service');
+  return bad;
+}
+
 export function notesAt(checkout) {
-  const shown = git(resolve(checkout), 'show', `${NOTES_REVISION}:${NOTES}`);
-  return shown.status === 0 ? JSON.parse(shown.stdout).notes : null;
+  return JSON.parse(readFileSync(join(resolve(checkout), NOTES), 'utf8')).notes;
 }
 
 export async function loadHub(checkout) {
+  if (!checkout) throw new RangeError('Give the trusted current circle-hub checkout.');
   const root = resolve(checkout);
-  const head = git(root, 'rev-parse', 'HEAD').stdout.trim();
-  const dirty = git(root, 'status', '--porcelain', '--', MODULE).stdout.trim() !== '';
-  const main = await import(pathToFileURL(join(root, MODULE, 'index.ts')).href);
-  const work = mkdtempSync(join(tmpdir(), 'circle-doc-candidate-'));
-  mkdirSync(join(work, MODULE), { recursive: true });
-  for (const file of ['index.ts', 'index.test.ts', 'plan-ir.schema.json']) cpSync(join(root, MODULE, file), join(work, MODULE, file));
-  const applied = git(work, 'apply', '-p1', PATCH);
-  if (applied.status !== 0) throw new Error(`hub-candidate.patch does not apply to ${head}:\n${applied.stderr}`);
-  const candidate = await import(pathToFileURL(join(work, MODULE, 'index.ts')).href);
-  return { root, head, pinned: head === PINNED && !dirty, candidateDirectory: join(work, MODULE), lower: { main: adapt(main.lowerPlanIr), candidate: adapt(candidate.lowerPlanIr) } };
+  const head = git(root, 'rev-parse', 'HEAD');
+  if (head.status !== 0) throw new RangeError('The Hub checkout has no readable Git commit.');
+  const dirty = git(root, '--no-optional-locks', 'status', '--porcelain', '--untracked-files=no');
+  if (dirty.status !== 0 || dirty.stdout.trim() !== '') throw new RangeError('The Hub checkout has local tracked changes; record and use a clean revision.');
+  const read = (path) => readFileSync(join(root, path));
+  const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
+  const module = await import(pathToFileURL(join(root, MODULE, 'index.ts')).href);
+  const schema = module.BASE_IR_SCHEMA.properties.address_bindings;
+  const notes = notesAt(root);
+  return { root, head: head.stdout.trim(), notes, notesSha256: digest(read(NOTES)),
+    moduleSha256: digest(read(MODULE + '/index.ts')), schemaSha256: digest(read(MODULE + '/plan-ir.schema.json')),
+    lower: { current: adapt(module.lowerPlanIr), bindingProblems: (bindings, kind) => schemaProblems(bindings, kind, schema) },
+  };
 }
