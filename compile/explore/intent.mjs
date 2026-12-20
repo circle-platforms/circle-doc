@@ -1,4 +1,4 @@
-// An exploratory interface, logged in compile/prereg.md under 修订记录 and not part of the
+// An exploratory interface, logged in the revision record of compile/prereg.md and not part of the
 // confirmatory comparison. Every address of the case is shown as a numbered placeholder. For each
 // one the model declares what the case needs of it (intent), whose address it is (object, with
 // fields that narrow it) and which address this bed should have there (value). A program then

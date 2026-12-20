@@ -1,4 +1,4 @@
-// An exploratory comparison, logged in compile/prereg.md under 修订记录 and not part of the
+// An exploratory comparison, logged in the revision record of compile/prereg.md and not part of the
 // confirmatory one: a delivered plan gets one more look, and the message that asks for it is one of
 //   recheck  nothing but the request to read the answer again
 //   tint     one warning of the same wording at every address the delivered plan carries

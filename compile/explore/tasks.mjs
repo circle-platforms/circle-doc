@@ -1,4 +1,4 @@
-// The tasks of the two exploratory comparisons that compile/prereg.md logs under 修订记录: the tasks
+// The tasks of the two exploratory comparisons that compile/prereg.md logs in its revision record: the tasks
 // of a main-study design, and one family more that the main study's generator does not have, a
 // negative test. The family is built here so that lib/tasks.mjs stays as it is. It uses only
 // referent kinds lib/tasks.mjs already labels: the address that is wrong on purpose is a "keep"
