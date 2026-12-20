@@ -92,6 +92,14 @@ function snapshot(hub) {
   return { schema: 'circle-doc-hub-observation@1', hub: { revision, tree }, workbook: result, historicalCell, currentCellSources };
 }
 
+// Compare observations, including the historical controls. The current commit is provenance.
+export function observationsMatch(previous, current) {
+  if (!previous || !current) return false;
+  const { hub: oldHub, ...baseline } = previous;
+  const { hub: newHub, ...observed } = current;
+  return Boolean(oldHub?.revision && oldHub.tree && newHub?.revision && newHub.tree && isDeepStrictEqual(baseline, observed));
+}
+
 function main(args) {
   const [hubArg, option] = args;
   if (!hubArg || args.length > 2 || option !== undefined && option !== '--write') {
@@ -101,7 +109,7 @@ function main(args) {
   try {
     const report = snapshot(resolve(hubArg));
     const previous = existsSync(observationPath) ? JSON.parse(readFileSync(observationPath, 'utf8')) : null;
-    const changed = previous && !isDeepStrictEqual(previous.workbook, report.workbook);
+    const changed = !observationsMatch(previous, report);
     console.log(JSON.stringify(report, null, 2));
     if (option === '--write') writeFileSync(observationPath, JSON.stringify(report, null, 2) + '\n');
     if (process.env.GITHUB_STEP_SUMMARY) {
@@ -111,9 +119,13 @@ function main(args) {
         `- Workbook probe exit ${report.workbook.status}, unmatched comparisons: ${report.workbook.unexpected.join(', ') || 'none'}`,
         `- Rename observation: ${report.workbook.rename.strategy}`,
         `- Historical cell probe at ${report.historicalCell.revision}: reproduced. Current cell-reader behavior was not measured.`,
-        previous === null ? '- No previous current workbook observation has been recorded.' : changed ? '- The workbook observations differ from the last recorded research result. Refresh the study using this checkout.' : '- No workbook observation differs from the last recorded research result.',
+        previous === null ? '- No previous observation has been recorded.' : changed ? '- The observations differ from the last recorded research result. Refresh the study using this checkout.' : '- No observation differs from the last recorded research result.',
       ];
       appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+    }
+    if (changed && option !== '--write') {
+      console.error('The Hub probe differs from the recorded observation or the record is missing.');
+      return 1;
     }
     return 0;
   } catch (error) {

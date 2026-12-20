@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { workbookObservation } from '../.github/checks/hub-snapshot.mjs';
+import { observationsMatch, workbookObservation } from '../.github/checks/hub-snapshot.mjs';
 import { renameObservation } from '../practice/rename-observation.mjs';
 import { pagesChecker } from './figures.mjs';
 
@@ -92,4 +92,15 @@ test('completed changed behaviour is recorded while missing or contradictory pro
   const falseVerdict = report();
   falseVerdict.rename.split[0].rebindings.pop();
   assert.throws(() => workbookObservation(0, falseVerdict));
+});
+
+
+test('current observations follow behavior across revisions and require a complete record', () => {
+  const current = { ...recorded, hub: { revision: 'a'.repeat(40), tree: 'b'.repeat(40) } };
+  assert.ok(observationsMatch(recorded, current));
+  assert.equal(observationsMatch(null, current), false);
+  assert.equal(observationsMatch({ ...recorded, historicalCell: undefined }, current), false);
+  const changed = structuredClone(current);
+  changed.workbook.unexpected.push('synthetic');
+  assert.equal(observationsMatch(recorded, changed), false);
 });

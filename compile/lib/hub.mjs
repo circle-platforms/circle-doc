@@ -106,7 +106,7 @@ const git = (cwd, ...args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
 // role arm deliberately omits service (it tests the more limited interface), while the service
 // arm uses the actual service selector properties the current schema declares.
 const plain = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-function schemaProblems(bindings, kind, schema) {
+export function schemaProblems(bindings, kind, schema) {
   if (bindings === undefined) return [];
   const bad = [];
   const reject = (pointer) => bad.push({ code: 'schema', pointer });
@@ -124,7 +124,8 @@ function schemaProblems(bindings, kind, schema) {
       for (const required of rule.required ?? []) if (!Object.hasOwn(value, required)) reject(pointer + '/' + required);
       for (const [key, child] of Object.entries(value)) {
         if (rule.propertyNames?.pattern && !new RegExp(rule.propertyNames.pattern).test(key)) { reject(pointer + '/' + key); continue; }
-        const property = rule.properties?.[key] ?? (plain(rule.additionalProperties) ? rule.additionalProperties : undefined);
+        const property = rule.properties && Object.hasOwn(rule.properties, key)
+          ? rule.properties[key] : plain(rule.additionalProperties) ? rule.additionalProperties : undefined;
         if (property) visit(child, property, pointer + '/' + key);
         else if (rule.additionalProperties === false) reject(pointer + '/' + key);
       }
