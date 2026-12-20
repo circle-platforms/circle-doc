@@ -12,6 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const expected = new Map([
   ['node paper/reproduce.mjs', 0],
   ['node practice/reproduce.mjs', 0],
+  ['node compile/laws.mjs', 0],
   ['node skills/parameter-binding/scripts/check-pairs.mjs examples/service-move.json', 0],
   ['node --test tests/*.test.mjs', 0],
   ['node skills/parameter-binding/scripts/check-reduction.mjs examples/reduction.json', 1],

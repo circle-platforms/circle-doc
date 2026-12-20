@@ -1,0 +1,12 @@
+{
+  "note": "正式试验的设计。seed 现在是空的：它取主分支上最后一次改动冻结文件的那次提交的完整哈希（冻结哪些文件、用哪条命令取，见 compile/prereg.md 第 9 节），设计和代码合入之前没有人知道，所以任务在定稿之后才存在。填好种子的这份文件要在第一次调用模型之前单独提交。",
+  "seed": null,
+  "tasksPerFamily": 10,
+  "arms": ["literal/none", "role/none", "role/skill", "service/none", "service/skill"],
+  "margin": 0.1,
+  "alpha": 0.05,
+  "model": { "id": "claude-opus-5-5", "effort": "medium", "maxTokens": 8000, "expectedOutputTokens": 3000 },
+  "price": { "inputPerMTok": 4, "outputPerMTok": 20, "batchFactor": 0.5 },
+  "labelAudit": { "tasks": 12 },
+  "budget": { "usd": 100, "pilotRuns": 2 }
+}

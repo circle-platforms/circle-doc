@@ -16,6 +16,7 @@ That question led us to study how far the model, the IDE and the executor can ea
 |Write tool text, skills, receipts and errors|[English templates and Chinese wording](engineering/writing.md)|
 |IDE completion and repair|[From locating a parameter to contrasting a bad edit](engineering/ide.md)|
 |Mindmap compilation experiment|[Change one address condition: does the file request follow the service?](practice/README.md)|
+|Decide who fixes each address in a case, and at which step|[Seven practices for case compilation, their proofs and a pre-registered model study](compile/README.md)|
 |Decide whether a parameter can be dropped|[Workbook I/O, restore actions and cell-read counterexamples](practice/limits.md)|
 |Validate a change|[Contrasts, acceptance and release](engineering/evaluation.md)|
 |Plan the next study|[Draft protocol and scoring script for unseen tasks](paper/next-study.md)|
@@ -41,16 +42,17 @@ Question the checker’s own answers too. All nine corrupted restore fixtures we
 
 ## Recompute locally
 
-These commands use only the Node.js 24 standard library. They recompute the paper tables and finite enumerations, rebuild the address-selection contrasts, check five synthetic examples, then run the tests that include deliberate faults.
+These commands use only the Node.js 24 standard library. They recompute the paper tables and finite enumerations, rebuild the address-selection contrasts, recompute the counts of case compilation, check five synthetic examples, then run the tests that include deliberate faults.
 
 ```sh
 node paper/reproduce.mjs
 node practice/reproduce.mjs
+node compile/laws.mjs
 node skills/parameter-binding/scripts/check-pairs.mjs examples/service-move.json
 node --test tests/*.test.mjs
 ```
 
-`npm test` runs the four commands above, the two counterexamples below and the documentation checks, and holds each command to the exit status this page lists. [Continuous check](.github/workflows/check.yml) does the same on every push, and also replays the [cell-read and restore counterexamples](practice/limits.md#6-recompute-entry) against the public circle-hub source.
+`npm test` runs the five commands above, the two counterexamples below and the documentation checks, and holds each command to the exit status this page lists. [Continuous check](.github/workflows/check.yml) does the same on every push, and also replays the [cell-read and restore counterexamples](practice/limits.md#6-recompute-entry) and the [seven behaviours of case compilation](compile/README.md#seven-behaviours-reproduced-on-the-public-circle-hub-source) against the public circle-hub source.
 
 To decide whether a field can be dropped, run the counterexample below. It is expected to exit with status 1, because the third requirement makes the shared answer of the first two invalid. Inputs and reading are in [field-reduction conditions](engineering/records.md).
 
