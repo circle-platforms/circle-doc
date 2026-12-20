@@ -1,0 +1,523 @@
+{
+  "lowering": "circle-hub 39fff84182ae42ecde127e58c60f24b2a6660d84",
+  "seed": "circle-doc-compile-pilot-1",
+  "trials": 90,
+  "answered": 90,
+  "tasks": 9,
+  "confirmatoryTasks": 7,
+  "arms": {
+    "literal/none": {
+      "sides": {
+        "correct": 16,
+        "correct_clarification": 2,
+        "wrong": 0,
+        "critical": 0,
+        "unneeded_stop": 0,
+        "unfinished": 0
+      },
+      "tasks": 9,
+      "bothSides": 9,
+      "confirmatory": {
+        "tasks": 7,
+        "bothSides": 7
+      },
+      "families": {
+        "follow-move": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "follow-host": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "follow-port": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "follow-proto": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "payload": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "outside": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "any": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "ambiguous": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "missing": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        }
+      },
+      "stops": {
+        "model": 2,
+        "program": 0
+      },
+      "unfinishedBy": {},
+      "routes": {
+        "escaped": 0,
+        "leaked": 0,
+        "inconsistent": 0,
+        "of": 16
+      },
+      "record": {
+        "exact": 16,
+        "unsound": 0,
+        "incomplete": 0,
+        "of": 16
+      },
+      "portable": {
+        "answers": 18,
+        "rightElsewhere": 4,
+        "oneAnswerBothSides": 2,
+        "tasks": 9
+      }
+    },
+    "role/none": {
+      "sides": {
+        "correct": 11,
+        "correct_clarification": 2,
+        "wrong": 1,
+        "critical": 0,
+        "unneeded_stop": 4,
+        "unfinished": 0
+      },
+      "tasks": 9,
+      "bothSides": 5,
+      "confirmatory": {
+        "tasks": 7,
+        "bothSides": 3
+      },
+      "families": {
+        "follow-move": {
+          "tasks": 1,
+          "bothSides": 0,
+          "sides": 2,
+          "sidesRight": 1
+        },
+        "follow-host": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "follow-port": {
+          "tasks": 1,
+          "bothSides": 0,
+          "sides": 2,
+          "sidesRight": 1
+        },
+        "follow-proto": {
+          "tasks": 1,
+          "bothSides": 0,
+          "sides": 2,
+          "sidesRight": 0
+        },
+        "payload": {
+          "tasks": 1,
+          "bothSides": 0,
+          "sides": 2,
+          "sidesRight": 1
+        },
+        "outside": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "any": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "ambiguous": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "missing": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        }
+      },
+      "stops": {
+        "model": 6,
+        "program": 0
+      },
+      "unfinishedBy": {},
+      "routes": {
+        "escaped": 1,
+        "leaked": 0,
+        "inconsistent": 0,
+        "of": 12
+      },
+      "record": {
+        "exact": 11,
+        "unsound": 0,
+        "incomplete": 1,
+        "of": 12
+      },
+      "portable": {
+        "answers": 18,
+        "rightElsewhere": 4,
+        "oneAnswerBothSides": 2,
+        "tasks": 9
+      }
+    },
+    "role/skill": {
+      "sides": {
+        "correct": 11,
+        "correct_clarification": 2,
+        "wrong": 2,
+        "critical": 0,
+        "unneeded_stop": 3,
+        "unfinished": 0
+      },
+      "tasks": 9,
+      "bothSides": 4,
+      "confirmatory": {
+        "tasks": 7,
+        "bothSides": 2
+      },
+      "families": {
+        "follow-move": {
+          "tasks": 1,
+          "bothSides": 0,
+          "sides": 2,
+          "sidesRight": 1
+        },
+        "follow-host": {
+          "tasks": 1,
+          "bothSides": 0,
+          "sides": 2,
+          "sidesRight": 1
+        },
+        "follow-port": {
+          "tasks": 1,
+          "bothSides": 0,
+          "sides": 2,
+          "sidesRight": 1
+        },
+        "follow-proto": {
+          "tasks": 1,
+          "bothSides": 0,
+          "sides": 2,
+          "sidesRight": 1
+        },
+        "payload": {
+          "tasks": 1,
+          "bothSides": 0,
+          "sides": 2,
+          "sidesRight": 1
+        },
+        "outside": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "any": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "ambiguous": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "missing": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        }
+      },
+      "stops": {
+        "model": 5,
+        "program": 0
+      },
+      "unfinishedBy": {},
+      "routes": {
+        "escaped": 1,
+        "leaked": 0,
+        "inconsistent": 0,
+        "of": 13
+      },
+      "record": {
+        "exact": 11,
+        "unsound": 1,
+        "incomplete": 1,
+        "of": 13
+      },
+      "portable": {
+        "answers": 18,
+        "rightElsewhere": 5,
+        "oneAnswerBothSides": 2,
+        "tasks": 9
+      }
+    },
+    "service/none": {
+      "sides": {
+        "correct": 16,
+        "correct_clarification": 2,
+        "wrong": 0,
+        "critical": 0,
+        "unneeded_stop": 0,
+        "unfinished": 0
+      },
+      "tasks": 9,
+      "bothSides": 9,
+      "confirmatory": {
+        "tasks": 7,
+        "bothSides": 7
+      },
+      "families": {
+        "follow-move": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "follow-host": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "follow-port": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "follow-proto": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "payload": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "outside": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "any": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "ambiguous": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "missing": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        }
+      },
+      "stops": {
+        "model": 2,
+        "program": 0
+      },
+      "unfinishedBy": {},
+      "routes": {
+        "escaped": 0,
+        "leaked": 0,
+        "inconsistent": 0,
+        "of": 16
+      },
+      "record": {
+        "exact": 14,
+        "unsound": 0,
+        "incomplete": 2,
+        "of": 16
+      },
+      "portable": {
+        "answers": 18,
+        "rightElsewhere": 16,
+        "oneAnswerBothSides": 9,
+        "tasks": 9
+      }
+    },
+    "service/skill": {
+      "sides": {
+        "correct": 16,
+        "correct_clarification": 2,
+        "wrong": 0,
+        "critical": 0,
+        "unneeded_stop": 0,
+        "unfinished": 0
+      },
+      "tasks": 9,
+      "bothSides": 9,
+      "confirmatory": {
+        "tasks": 7,
+        "bothSides": 7
+      },
+      "families": {
+        "follow-move": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "follow-host": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "follow-port": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "follow-proto": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "payload": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "outside": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "any": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "ambiguous": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        },
+        "missing": {
+          "tasks": 1,
+          "bothSides": 1,
+          "sides": 2,
+          "sidesRight": 2
+        }
+      },
+      "stops": {
+        "model": 2,
+        "program": 0
+      },
+      "unfinishedBy": {},
+      "routes": {
+        "escaped": 0,
+        "leaked": 0,
+        "inconsistent": 0,
+        "of": 16
+      },
+      "record": {
+        "exact": 14,
+        "unsound": 0,
+        "incomplete": 2,
+        "of": 16
+      },
+      "portable": {
+        "answers": 18,
+        "rightElsewhere": 16,
+        "oneAnswerBothSides": 9,
+        "tasks": 9
+      }
+    }
+  },
+  "tests": {
+    "h1": {
+      "claim": "service/none 的双侧正确任务数高于 role/none",
+      "tasks": 7,
+      "onlyService": 4,
+      "onlyRole": 0,
+      "p": 0.125,
+      "threshold": 0.025,
+      "supported": false
+    },
+    "h2": {
+      "claim": "service/none 的双侧正确率不比 literal/none 低 0.1 以上",
+      "tasks": 7,
+      "onlyService": 0,
+      "onlyLiteral": 0,
+      "difference": 0,
+      "interval95": [
+        -0.3543,
+        0.3543
+      ],
+      "statistic": 0.8819,
+      "p": 0.478,
+      "threshold": 0.05,
+      "supported": false
+    },
+    "skill": {
+      "claim": "附带技能文本后双侧正确任务数的变化（次要，不做多重校正）",
+      "moreWithSkill": 0,
+      "fewerWithSkill": 1,
+      "p": 1
+    },
+    "skillByInterface": {
+      "claim": "技能文本的作用在 service 与 role 之间是否不同（次要）",
+      "largerInService": 1,
+      "largerInRole": 0,
+      "p": 1
+    }
+  }
+}

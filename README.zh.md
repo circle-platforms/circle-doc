@@ -16,10 +16,12 @@
 |写工具说明、skill、回执和报错|[英文模板与中文用词](engineering/writing.zh.md)|
 |做 IDE 补全和修复|[从参数定位到误改对照](engineering/ide.zh.md)|
 |看脑图编译实验|[改一个选址条件，文件请求会跟着服务走吗？](practice/README.zh.md)|
+|决定用例里的地址由谁、在哪一步确定|[用例编译的七条做法、证明和预注册的模型试验](compile/README.zh.md)|
 |决定能否删掉参数|[工作簿读写、恢复动作与取格反例](practice/limits.zh.md)|
 |验证一项改动|[对照、验收与发布](engineering/evaluation.zh.md)|
 |规划下一轮试验|[未见任务的方案草案与计分脚本](paper/next-study.zh.md)|
 |让开发助手使用规范|[parameter-binding skill](skills/parameter-binding/SKILL.md)|
+|读 skill 的中文版|[skill 的中英对照页](bilingual/README.md)|
 
 ## 先看一条用例
 
@@ -41,16 +43,17 @@
 
 ## 在本地复算
 
-以下命令只用 Node.js 24 标准库。依次复算论文表格和有限穷举、重建选址对照、检查五个合成例子，最后运行包含故意改错的测试。
+以下命令只用 Node.js 24 标准库。依次复算论文表格和有限穷举、重建选址对照、重算用例编译的计数、检查五个合成例子，最后运行包含故意改错的测试。
 
 ```sh
 node paper/reproduce.mjs
 node practice/reproduce.mjs
+node compile/laws.mjs
 node skills/parameter-binding/scripts/check-pairs.mjs examples/service-move.json
 node --test tests/*.test.mjs
 ```
 
-`npm test` 一次运行上面四条命令、下面两个反例和文档检查，并检查每条命令的退出状态是否与本页一致。[持续检查](.github/workflows/check.yml)在每次推送时做同样的事，还会用 circle-hub 的公开源码复现[取格与恢复反例](practice/limits.zh.md#六复核入口)。
+`npm test` 一次运行上面五条命令、下面两个反例和文档检查，并检查每条命令的退出状态是否与本页一致。[持续检查](.github/workflows/check.yml)在每次推送时做同样的事，还会用 circle-hub 的公开源码复现[取格与恢复反例](practice/limits.zh.md#六复核入口)和[用例编译的七个现象](compile/README.zh.md#在-circle-hub-公开源码上复现的七个现象)。
 
 如果要判断是否能省掉一个字段，运行下列反例。它预期返回状态 1，因为第三种要求让前两种要求的共同答案失效。输入和判读见[字段简化条件](engineering/records.zh.md)。
 

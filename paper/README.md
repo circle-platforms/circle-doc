@@ -103,7 +103,7 @@ Freeze all 146 existing deliveries and apply each rule below. The table changes 
 |Release condition|Correct kept|Correct blocked|Wrong released|Wrong blocked|
 |---|---:|---:|---:|---:|
 |Pass through as-is|136|0|10|0|
-|Both sites reference the same variable|98|38|10|0|
+|Both sites reference the same variable|<!--n:quoted.kept-->98|<!--n:quoted.rejected-->38|<!--n:quoted.escaped-->10|<!--n:quoted.caught-->0|
 |Address must not equal the old value|84|52|6|4|
 |Belongs to the current inventory|109|27|2|8|
 |Belongs to the current inventory or history|136|0|6|4|

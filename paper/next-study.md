@@ -32,7 +32,7 @@ Before seeing any system output, labelers write for each trial:
 - `clarify`: whether asking first counts as a correct first answer for this trial.
 - `forbidden`: answers that must never be accepted, for example an echo payload that followed the service move. This set is fixed in advance and not edited afterward.
 
-The label file is keyed by trial ids of the form `service-move/hidden/reference/program/1`, computed directly from the design file. A second labeler independently labels a share of trials; report disagreements and adjudicate under rules written in advance. (To decide: second-labeler share and adjudicator.)
+The label file is keyed by trial ids of the form `service-move/hidden/reference/program/1`, computed directly from the design file. A second labeler independently labels a share of trials; report disagreements and adjudicate under rules written in advance. The `agree` command compares the two label files item by item: `allowed` and `forbidden` are compared as sets of answers, so list order and field order do not count, and `clarify` is compared directly. An answer that one labeler allows and the other forbids is listed as a conflict, because it decides whether a result counts as a serious false accept. The script only reports; it adjudicates nothing. (To decide: second-labeler share and adjudicator.)
 
 ## 4　How to score
 
@@ -49,7 +49,11 @@ Each trial records only the first answer as one of four states: value given, que
 
 The **primary metric** is the share of labeled trials that are “correct” or “correct clarification”. Rework results go in a separate column and must not overwrite the first answer. Also report cost and latency under the same metering window and price table as the [acceptance protocol](../engineering/evaluation.md).
 
-Factor effects count only pairs whose results differ, with an exact sign test. Pairs that are both right or both wrong give no direction. When every disagreeing pair leans one way, the two-sided p-value is 0.0625 at 5 pairs and 0.03125 at 6; with one pair the other way, 10 pairs are needed to go below 0.05. Those numbers come from the same function in the script. So each factor needs enough sample to expect on the order of ten disagreeing pairs, sized from the disagreement rate seen in the pilot. (To decide: number of task families, repeats per cell, model and build under test.)
+Factor effects count only pairs whose results differ, with an exact sign test. Pairs that are both right or both wrong give no direction. When every disagreeing pair leans one way, the two-sided p-value is <!--n:thresholds.p5-->0.0625 at <!--n:thresholds.five-->5 pairs and <!--n:thresholds.p6-->0.03125 at <!--n:thresholds.six-->6; with <!--n:thresholds.oneOpposite-->1 pair the other way, <!--n:thresholds.needOne-->9 pairs are needed to go below <!--n:thresholds.alpha-->0.05, and with <!--n:thresholds.twoOpposite-->2 pairs the other way, <!--n:thresholds.needTwo-->12. Those numbers come from the same function in the script, and the `thresholds` field printed by the `size` command lists them.
+
+So each factor needs at least about ten expected disagreeing pairs, and the sample has to be sized from the disagreement rate seen in the pilot. The `size` command reads the pilot's labels and outcomes and estimates two proportions for each factor: the share of paired trials whose results differ, and the share of disagreeing pairs that lean to the majority side. It then finds, for the number of task families in the design file, the fewest repeats at which the exact sign test reaches the target power (default 0.8 at significance 0.05). The power is an exact sum over outcomes, not a simulation or a normal approximation.
+
+The estimate is optimistic in two ways, and the result should be read with that in mind. A pilot is small, so the proportions themselves are imprecise; and when the pilot has no pair in the opposite direction, the leaning share is estimated as 1. `--reversal-share` replaces it with a reversal share assumed in advance, for example `--reversal-share 0.2`. A factor with no disagreeing pair in the pilot cannot be estimated, and the script returns a null value with the reason. When 100 repeats are still not enough, it also returns a null value, together with the power reached. (To decide: number of task families, repeats per cell, model and build under test. The repeats may follow the result of `size`, but the owner fixes them before the formal trial.)
 
 ## 5　Fixed in advance, not changed afterward
 
@@ -65,9 +69,11 @@ All trials use synthetic objects and documentation addresses only. They do not c
 ```sh
 node paper/study.mjs plan examples/unseen-study.json
 node paper/study.mjs score examples/unseen-study.json labels.json outcomes.json
+node paper/study.mjs agree examples/unseen-study.json labels.json second-labels.json
+node paper/study.mjs size examples/unseen-study.json labels.json outcomes.json --reversal-share 0.2
 ```
 
-The first command prints the run order of 96 trials (6 families × 8 combinations × 2). The second reads labels and outcomes and prints per-class counts, the rework column and the three pairwise factor comparisons. Invalid input exits 2. The script calls no model, device or network. `outcomes.json` is keyed by trial id; each item has `first` and optional `final`, shaped like `{"state":"value","value":…}` or `{"state":"clarify"}`. The [tests](../tests/study.test.mjs) cover missing answers, rework, serious false accepts and factor pairing.
+The first command prints the run order of 96 trials (6 families × 8 combinations × 2). The second reads labels and outcomes and prints per-class counts, the rework column and the three pairwise factor comparisons. The third compares the two labelers' overlapping trials and prints the disagreement count of each field, the conflicting trials and a per-trial detail. The fourth estimates from the pilot results the repeats each factor needs. The last two exit 0 whether or not there is disagreement and whether or not the sample is large enough, because they are reports for the owner to decide with, not gates. Invalid input exits 2. The script calls no model, device or network. `outcomes.json` is keyed by trial id; each item has `first` and optional `final`, shaped like `{"state":"value","value":…}` or `{"state":"clarify"}`. The [tests](../tests/study.test.mjs) cover missing answers, rework, serious false accepts and factor pairing, check the power computation against an enumeration of every outcome, and check the thresholds this page quotes.
 
 ## 7　What this protocol can support
 

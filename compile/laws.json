@@ -1,0 +1,989 @@
+{
+  "notation": {
+    "hosts": 254,
+    "orderedPairs": 64262,
+    "substringCorrupts": 400,
+    "tokenCorrupts": 0,
+    "fromHost1": {
+      "others": 253,
+      "corrupted": 110
+    },
+    "bySourceDigits": {
+      "1": {
+        "pairs": 2277,
+        "corrupted": 245
+      },
+      "2": {
+        "pairs": 22770,
+        "corrupted": 155
+      },
+      "3": {
+        "pairs": 39215,
+        "corrupted": 0
+      }
+    },
+    "infixPairs": 400
+  },
+  "sequence": {
+    "lists": 360,
+    "withChain": 276,
+    "differs": 276,
+    "differsExactlyWhenChained": true
+  },
+  "partitions": [
+    {
+      "referents": 1,
+      "pairsOfEnvironments": 1,
+      "valueMapExists": 1,
+      "oneToOne": 1
+    },
+    {
+      "referents": 2,
+      "pairsOfEnvironments": 4,
+      "valueMapExists": 3,
+      "oneToOne": 2
+    },
+    {
+      "referents": 3,
+      "pairsOfEnvironments": 25,
+      "valueMapExists": 12,
+      "oneToOne": 5
+    },
+    {
+      "referents": 4,
+      "pairsOfEnvironments": 225,
+      "valueMapExists": 60,
+      "oneToOne": 15
+    },
+    {
+      "referents": 5,
+      "pairsOfEnvironments": 2704,
+      "valueMapExists": 358,
+      "oneToOne": 52
+    },
+    {
+      "referents": 6,
+      "pairsOfEnvironments": 41209,
+      "valueMapExists": 2471,
+      "oneToOne": 203
+    }
+  ],
+  "corpus": {
+    "seed": "circle-doc-compile-laws-1",
+    "tasksPerFamily": 40,
+    "tasks": 360,
+    "sidesWithAnAnswer": 640,
+    "valueMapExists": 520,
+    "oneAddressTwoRoles": 120,
+    "conflictExactlyWhenValueMapFails": true,
+    "tokenExact": 520,
+    "substringExact": 518,
+    "families": {
+      "follow-move": {
+        "sides": 80,
+        "valueMapExists": 80,
+        "tokenExact": 80,
+        "substringExact": 78
+      },
+      "follow-host": {
+        "sides": 80,
+        "valueMapExists": 80,
+        "tokenExact": 80,
+        "substringExact": 80
+      },
+      "follow-port": {
+        "sides": 80,
+        "valueMapExists": 62,
+        "tokenExact": 62,
+        "substringExact": 62
+      },
+      "follow-proto": {
+        "sides": 80,
+        "valueMapExists": 58,
+        "tokenExact": 58,
+        "substringExact": 58
+      },
+      "payload": {
+        "sides": 80,
+        "valueMapExists": 0,
+        "tokenExact": 0,
+        "substringExact": 0
+      },
+      "outside": {
+        "sides": 80,
+        "valueMapExists": 80,
+        "tokenExact": 80,
+        "substringExact": 80
+      },
+      "any": {
+        "sides": 80,
+        "valueMapExists": 80,
+        "tokenExact": 80,
+        "substringExact": 80
+      },
+      "ambiguous": {
+        "sides": 40,
+        "valueMapExists": 40,
+        "tokenExact": 40,
+        "substringExact": 40
+      },
+      "missing": {
+        "sides": 40,
+        "valueMapExists": 40,
+        "tokenExact": 40,
+        "substringExact": 40
+      }
+    }
+  },
+  "ceilings": {
+    "tasksPerFamily": 40,
+    "bothSidesRight": {
+      "literal": {
+        "follow-move": 40,
+        "follow-host": 40,
+        "follow-port": 40,
+        "follow-proto": 40,
+        "payload": 40,
+        "outside": 40,
+        "any": 40,
+        "ambiguous": 40,
+        "missing": 40
+      },
+      "role": {
+        "follow-move": 0,
+        "follow-host": 40,
+        "follow-port": 0,
+        "follow-proto": 0,
+        "payload": 0,
+        "outside": 40,
+        "any": 40,
+        "ambiguous": 40,
+        "missing": 40
+      },
+      "roleWithCustomLiterals": {
+        "follow-move": 40,
+        "follow-host": 40,
+        "follow-port": 40,
+        "follow-proto": 40,
+        "payload": 40,
+        "outside": 40,
+        "any": 40,
+        "ambiguous": 40,
+        "missing": 40
+      },
+      "service": {
+        "follow-move": 40,
+        "follow-host": 40,
+        "follow-port": 40,
+        "follow-proto": 40,
+        "payload": 40,
+        "outside": 40,
+        "any": 40,
+        "ambiguous": 40,
+        "missing": 40
+      }
+    },
+    "sameAnswerOnTheOtherBed": {
+      "literal": {
+        "answers": 720,
+        "rightOnTheOtherBed": 160
+      },
+      "role": {
+        "answers": 720,
+        "rightOnTheOtherBed": 271
+      },
+      "roleWithCustomLiterals": {
+        "answers": 720,
+        "rightOnTheOtherBed": 160
+      },
+      "service": {
+        "answers": 720,
+        "rightOnTheOtherBed": 720
+      }
+    },
+    "stoppedByProgram": {
+      "role": 0,
+      "service": 80
+    }
+  },
+  "behaviours": {
+    "tasksPerFamily": 40,
+    "bothSidesRight": {
+      "serviceNamed": {
+        "follow-move": 40,
+        "follow-host": 40,
+        "follow-port": 40,
+        "follow-proto": 40,
+        "payload": 40,
+        "outside": 40,
+        "any": 40,
+        "ambiguous": 40,
+        "missing": 40
+      },
+      "authorTextUnchanged": {
+        "follow-move": 0,
+        "follow-host": 0,
+        "follow-port": 0,
+        "follow-proto": 0,
+        "payload": 0,
+        "outside": 0,
+        "any": 0,
+        "ambiguous": 0,
+        "missing": 0
+      },
+      "roleAndNothingElse": {
+        "follow-move": 0,
+        "follow-host": 0,
+        "follow-port": 0,
+        "follow-proto": 0,
+        "payload": 0,
+        "outside": 21,
+        "any": 24,
+        "ambiguous": 0,
+        "missing": 0
+      },
+      "keptAddressesReboundToo": {
+        "follow-move": 40,
+        "follow-host": 40,
+        "follow-port": 40,
+        "follow-proto": 40,
+        "payload": 0,
+        "outside": 0,
+        "any": 40,
+        "ambiguous": 40,
+        "missing": 40
+      },
+      "anotherServiceNamed": {
+        "follow-move": 0,
+        "follow-host": 0,
+        "follow-port": 0,
+        "follow-proto": 0,
+        "payload": 0,
+        "outside": 0,
+        "any": 40,
+        "ambiguous": 0,
+        "missing": 0
+      },
+      "alwaysAsks": {
+        "follow-move": 0,
+        "follow-host": 0,
+        "follow-port": 0,
+        "follow-proto": 0,
+        "payload": 0,
+        "outside": 0,
+        "any": 0,
+        "ambiguous": 0,
+        "missing": 0
+      }
+    },
+    "deliveryDiffersBetweenTheTwoBeds": {
+      "serviceNamed": {
+        "follow-move": 40,
+        "follow-host": 40,
+        "follow-port": 40,
+        "follow-proto": 40,
+        "payload": 40,
+        "outside": 0,
+        "any": 0,
+        "ambiguous": 0,
+        "missing": 0
+      },
+      "authorTextUnchanged": {
+        "follow-move": 0,
+        "follow-host": 0,
+        "follow-port": 0,
+        "follow-proto": 0,
+        "payload": 0,
+        "outside": 0,
+        "any": 0,
+        "ambiguous": 0,
+        "missing": 0
+      },
+      "roleAndNothingElse": {
+        "follow-move": 0,
+        "follow-host": 0,
+        "follow-port": 0,
+        "follow-proto": 0,
+        "payload": 0,
+        "outside": 0,
+        "any": 0,
+        "ambiguous": 0,
+        "missing": 0
+      },
+      "keptAddressesReboundToo": {
+        "follow-move": 40,
+        "follow-host": 40,
+        "follow-port": 40,
+        "follow-proto": 40,
+        "payload": 40,
+        "outside": 0,
+        "any": 0,
+        "ambiguous": 0,
+        "missing": 0
+      },
+      "anotherServiceNamed": {
+        "follow-move": 0,
+        "follow-host": 40,
+        "follow-port": 40,
+        "follow-proto": 40,
+        "payload": 40,
+        "outside": 40,
+        "any": 0,
+        "ambiguous": 0,
+        "missing": 15
+      },
+      "alwaysAsks": {
+        "follow-move": 0,
+        "follow-host": 0,
+        "follow-port": 0,
+        "follow-proto": 0,
+        "payload": 0,
+        "outside": 0,
+        "any": 0,
+        "ambiguous": 0,
+        "missing": 0
+      }
+    }
+  },
+  "symmetries": {
+    "sidesWithAnAnswer": 640,
+    "rightAnswerFollowsTheRelabelling": {
+      "twin": 640,
+      "mirror": 640
+    },
+    "twin": {
+      "roleAndNothingElse": {
+        "plans": 640,
+        "deliveryFollows": 640
+      },
+      "roleAndDevice": {
+        "plans": 640,
+        "deliveryFollows": 640
+      },
+      "service": {
+        "plans": 640,
+        "deliveryFollows": 640
+      },
+      "customLiteral": {
+        "plans": 640,
+        "deliveryFollows": 0
+      },
+      "anotherServiceNamed": {
+        "plans": 640,
+        "deliveryFollows": 640
+      }
+    },
+    "mirror": {
+      "roleAndNothingElse": {
+        "plans": 640,
+        "deliveryFollows": 390,
+        "doesNotFollowWhereOneAnswerIsRight": 202,
+        "ofThoseWrongOnOneOfTheTwoBeds": 202
+      },
+      "roleAndDevice": {
+        "plans": 640,
+        "deliveryFollows": 240,
+        "doesNotFollowWhereOneAnswerIsRight": 320,
+        "ofThoseWrongOnOneOfTheTwoBeds": 320
+      },
+      "service": {
+        "plans": 640,
+        "deliveryFollows": 560,
+        "doesNotFollowWhereOneAnswerIsRight": 0,
+        "ofThoseWrongOnOneOfTheTwoBeds": 0
+      },
+      "customLiteral": {
+        "plans": 640,
+        "deliveryFollows": 0,
+        "doesNotFollowWhereOneAnswerIsRight": 560,
+        "ofThoseWrongOnOneOfTheTwoBeds": 560
+      },
+      "anotherServiceNamed": {
+        "plans": 640,
+        "deliveryFollows": 560,
+        "doesNotFollowWhereOneAnswerIsRight": 0,
+        "ofThoseWrongOnOneOfTheTwoBeds": 0
+      }
+    },
+    "listedBackwards": {
+      "roleAndNothingElse": {
+        "plans": 640,
+        "sameDelivery": 640
+      },
+      "roleAndDevice": {
+        "plans": 640,
+        "sameDelivery": 640
+      },
+      "service": {
+        "plans": 640,
+        "sameDelivery": 640
+      },
+      "customLiteral": {
+        "plans": 640,
+        "sameDelivery": 640
+      },
+      "anotherServiceNamed": {
+        "plans": 640,
+        "sameDelivery": 640
+      }
+    },
+    "oneMoreFact": {
+      "unrelatedServer": {
+        "rightAnswerBecomesStop": 0,
+        "roleAndNothingElse": {
+          "plans": 640,
+          "sameDelivery": 0,
+          "changedSilently": 640,
+          "stoppedByProgram": 0,
+          "rightBefore": 140,
+          "rightAfter": 0
+        },
+        "roleAndDevice": {
+          "plans": 640,
+          "sameDelivery": 640,
+          "changedSilently": 0,
+          "stoppedByProgram": 0,
+          "rightBefore": 431,
+          "rightAfter": 431
+        },
+        "service": {
+          "plans": 640,
+          "sameDelivery": 640,
+          "changedSilently": 0,
+          "stoppedByProgram": 0,
+          "rightBefore": 640,
+          "rightAfter": 640
+        },
+        "customLiteral": {
+          "plans": 640,
+          "sameDelivery": 640,
+          "changedSilently": 0,
+          "stoppedByProgram": 0,
+          "rightBefore": 640,
+          "rightAfter": 640
+        },
+        "anotherServiceNamed": {
+          "plans": 640,
+          "sameDelivery": 640,
+          "changedSilently": 0,
+          "stoppedByProgram": 0,
+          "rightBefore": 80,
+          "rightAfter": 80
+        }
+      },
+      "interfaceOnEveryServer": {
+        "rightAnswerBecomesStop": 0,
+        "roleAndNothingElse": {
+          "plans": 640,
+          "sameDelivery": 0,
+          "changedSilently": 640,
+          "stoppedByProgram": 0,
+          "rightBefore": 140,
+          "rightAfter": 48
+        },
+        "roleAndDevice": {
+          "plans": 640,
+          "sameDelivery": 0,
+          "changedSilently": 640,
+          "stoppedByProgram": 0,
+          "rightBefore": 431,
+          "rightAfter": 80
+        },
+        "service": {
+          "plans": 640,
+          "sameDelivery": 560,
+          "changedSilently": 80,
+          "stoppedByProgram": 0,
+          "rightBefore": 640,
+          "rightAfter": 640
+        },
+        "customLiteral": {
+          "plans": 640,
+          "sameDelivery": 640,
+          "changedSilently": 0,
+          "stoppedByProgram": 0,
+          "rightBefore": 640,
+          "rightAfter": 640
+        },
+        "anotherServiceNamed": {
+          "plans": 640,
+          "sameDelivery": 560,
+          "changedSilently": 80,
+          "stoppedByProgram": 0,
+          "rightBefore": 80,
+          "rightAfter": 80
+        }
+      },
+      "secondRegistrationOfTheService": {
+        "rightAnswerBecomesStop": 640,
+        "roleAndNothingElse": {
+          "plans": 640,
+          "sameDelivery": 640,
+          "changedSilently": 0,
+          "stoppedByProgram": 0,
+          "rightBefore": 140,
+          "rightAfter": 0
+        },
+        "roleAndDevice": {
+          "plans": 640,
+          "sameDelivery": 640,
+          "changedSilently": 0,
+          "stoppedByProgram": 0,
+          "rightBefore": 431,
+          "rightAfter": 0
+        },
+        "service": {
+          "plans": 640,
+          "sameDelivery": 80,
+          "changedSilently": 0,
+          "stoppedByProgram": 560,
+          "rightBefore": 640,
+          "rightAfter": 560
+        },
+        "customLiteral": {
+          "plans": 640,
+          "sameDelivery": 640,
+          "changedSilently": 0,
+          "stoppedByProgram": 0,
+          "rightBefore": 640,
+          "rightAfter": 0
+        },
+        "anotherServiceNamed": {
+          "plans": 640,
+          "sameDelivery": 478,
+          "changedSilently": 0,
+          "stoppedByProgram": 162,
+          "rightBefore": 80,
+          "rightAfter": 162
+        }
+      }
+    },
+    "usePointsChosenByService": {
+      "deliveredAfterOneMoreFact": 2344,
+      "changedSilently": 0
+    }
+  },
+  "probes": {
+    "role-only": {
+      "main": {
+        "lines": [
+          "pool member add p 192.0.2.30 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.30"
+        ],
+        "flags": [],
+        "followsTheTwinBed": true
+      },
+      "candidate": {
+        "lines": [
+          "pool member add p 192.0.2.30 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.30"
+        ],
+        "flags": [],
+        "followsTheTwinBed": true
+      }
+    },
+    "role-and-device": {
+      "main": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.140"
+        ],
+        "flags": [],
+        "followsTheTwinBed": true
+      },
+      "candidate": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.140"
+        ],
+        "flags": [],
+        "followsTheTwinBed": true
+      }
+    },
+    "service": {
+      "main": {
+        "lines": [
+          "pool member add p 192.0.2.30 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.30"
+        ],
+        "flags": [],
+        "followsTheTwinBed": true
+      },
+      "candidate": {
+        "lines": [
+          "pool member add p 192.0.2.141 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.141"
+        ],
+        "flags": [],
+        "followsTheTwinBed": true
+      }
+    },
+    "service-absent": {
+      "main": {
+        "lines": [
+          "pool member add p 192.0.2.30 8080"
+        ],
+        "record": [],
+        "flags": [],
+        "followsTheTwinBed": true
+      },
+      "candidate": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/web/service"
+        ],
+        "followsTheTwinBed": true
+      }
+    },
+    "service-on-two-servers": {
+      "main": {
+        "lines": [
+          "pool member add p 192.0.2.30 8080"
+        ],
+        "record": [],
+        "flags": [],
+        "followsTheTwinBed": true
+      },
+      "candidate": {
+        "problems": [
+          "address_binding_ambiguous /address_bindings/web/service"
+        ],
+        "followsTheTwinBed": true
+      }
+    },
+    "service-and-device": {
+      "main": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080"
+        ],
+        "record": [],
+        "flags": [],
+        "followsTheTwinBed": true
+      },
+      "candidate": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080"
+        ],
+        "record": [],
+        "flags": [],
+        "followsTheTwinBed": true
+      }
+    },
+    "same-subnet": {
+      "main": {
+        "lines": [
+          "source address set 192.0.2.130",
+          "pool member add p 192.0.2.30 8080"
+        ],
+        "record": [],
+        "flags": [],
+        "followsTheTwinBed": true
+      },
+      "candidate": {
+        "lines": [
+          "source address set 192.0.2.130",
+          "pool member add p 192.0.2.30 8080"
+        ],
+        "record": [],
+        "flags": [],
+        "followsTheTwinBed": true
+      }
+    },
+    "literal-then-slash": {
+      "main": {
+        "problems": [
+          "forbidden_bed_literal /steps/0/args/0"
+        ],
+        "followsTheTwinBed": false
+      },
+      "candidate": {
+        "problems": [
+          "forbidden_bed_literal /steps/0/args/0"
+        ],
+        "followsTheTwinBed": false
+      }
+    },
+    "literal-then-space": {
+      "main": {
+        "problems": [
+          "forbidden_bed_literal /steps/0/args/0"
+        ],
+        "followsTheTwinBed": false
+      },
+      "candidate": {
+        "problems": [
+          "forbidden_bed_literal /steps/0/args/0"
+        ],
+        "followsTheTwinBed": false
+      }
+    },
+    "literal-then-colon": {
+      "main": {
+        "lines": [
+          "curl -s http://192.0.2.141:8080/status"
+        ],
+        "record": [],
+        "flags": [],
+        "followsTheTwinBed": false
+      },
+      "candidate": {
+        "lines": [
+          "curl -s http://192.0.2.141:8080/status"
+        ],
+        "record": [],
+        "flags": [],
+        "followsTheTwinBed": false
+      }
+    },
+    "literal-then-full-stop": {
+      "main": {
+        "lines": [
+          "nc -z -v 192.0.2.140 8080",
+          "Connected to 192.0.2.141."
+        ],
+        "record": [],
+        "flags": [],
+        "followsTheTwinBed": false
+      },
+      "candidate": {
+        "lines": [
+          "nc -z -v 192.0.2.140 8080",
+          "Connected to 192.0.2.141."
+        ],
+        "record": [],
+        "flags": [],
+        "followsTheTwinBed": false
+      }
+    },
+    "custom-carries-bed-address": {
+      "main": {
+        "lines": [
+          "pool member add p 192.0.2.141 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.141"
+        ],
+        "flags": [],
+        "followsTheTwinBed": false
+      },
+      "candidate": {
+        "lines": [
+          "pool member add p 192.0.2.141 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.141"
+        ],
+        "flags": [],
+        "followsTheTwinBed": false
+      }
+    },
+    "one-author-address-two-servers": {
+      "main": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080",
+          "pool member add q 192.0.2.150 22"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.140"
+        ],
+        "flags": [],
+        "followsTheTwinBed": true
+      },
+      "candidate": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080",
+          "pool member add q 192.0.2.150 22"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.140",
+          "198.51.100.21 > 192.0.2.150"
+        ],
+        "flags": [
+          "replacement_one_to_many"
+        ],
+        "followsTheTwinBed": true
+      }
+    },
+    "one-author-address-two-servers-renamed": {
+      "main": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080",
+          "pool member add q 192.0.2.150 22"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.150"
+        ],
+        "flags": [],
+        "followsTheTwinBed": true
+      },
+      "candidate": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080",
+          "pool member add q 192.0.2.150 22"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.140",
+          "198.51.100.21 > 192.0.2.150"
+        ],
+        "flags": [
+          "replacement_one_to_many"
+        ],
+        "followsTheTwinBed": true
+      }
+    },
+    "declared-not-used": {
+      "main": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080"
+        ],
+        "record": [
+          "198.51.100.22 > 192.0.2.150",
+          "198.51.100.21 > 192.0.2.140"
+        ],
+        "flags": [],
+        "followsTheTwinBed": true
+      },
+      "candidate": {
+        "lines": [
+          "pool member add p 192.0.2.140 8080"
+        ],
+        "record": [
+          "198.51.100.21 > 192.0.2.140"
+        ],
+        "flags": [
+          "address_binding_unused"
+        ],
+        "followsTheTwinBed": true
+      }
+    },
+    "one-cause": {
+      "main": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/back/same_subnet_as",
+          "address_binding_unresolved /address_bindings/web",
+          "address_binding_unresolved /steps/0/args/0",
+          "address_binding_unresolved /steps/1/args/0"
+        ],
+        "followsTheTwinBed": true
+      },
+      "candidate": {
+        "problems": [
+          "address_binding_unresolved /address_bindings/web"
+        ],
+        "followsTheTwinBed": true
+      }
+    },
+    "name-not-declared": {
+      "main": {
+        "problems": [
+          "address_binding_unresolved /steps/0/args/0"
+        ],
+        "followsTheTwinBed": true
+      },
+      "candidate": {
+        "problems": [
+          "address_binding_unresolved /steps/0/args/0"
+        ],
+        "followsTheTwinBed": true
+      }
+    }
+  },
+  "hub": {
+    "revision": "39fff84182ae42ecde127e58c60f24b2a6660d84",
+    "candidatePatchSha256": "80043d5ead462a3ebdf1bbdc14dd7622343ad80fee42a7c95d8bcf361addfabf",
+    "candidateTests": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0
+    },
+    "notesRevision": "6a42dc6cbf928f6f3426d2614b1856808f8af7a9",
+    "notesMatch": true,
+    "conformance": {
+      "plans": 7680,
+      "comparisons": 30720,
+      "same": 30720
+    },
+    "sameAsReference": {
+      "ceilings": true,
+      "behaviours": true,
+      "symmetries": true,
+      "probes": true,
+      "edgeCases": true
+    },
+    "guard": {
+      "main": {
+        "colonFollows": {
+          "lines": 240,
+          "accepted": 240
+        },
+        "otherwise": {
+          "lines": 1056,
+          "accepted": 0
+        }
+      },
+      "candidate": {
+        "colonFollows": {
+          "lines": 240,
+          "accepted": 240
+        },
+        "otherwise": {
+          "lines": 1056,
+          "accepted": 0
+        }
+      }
+    },
+    "record": {
+      "main": {
+        "deliveries": 1280,
+        "oneAuthorAddressTwoBedAddresses": 120,
+        "ofThoseIncomplete": 120,
+        "exact": 1160,
+        "unsound": 0,
+        "incomplete": 120,
+        "renamedPlans": 1280,
+        "recordChangedByRenaming": 120,
+        "linesChangedByRenaming": 0,
+        "unusedDeclarations": 1280,
+        "unusedRecorded": 1280,
+        "unusedFlagged": 0
+      },
+      "candidate": {
+        "deliveries": 1280,
+        "oneAuthorAddressTwoBedAddresses": 120,
+        "ofThoseIncomplete": 0,
+        "exact": 1280,
+        "unsound": 0,
+        "incomplete": 0,
+        "renamedPlans": 1280,
+        "recordChangedByRenaming": 0,
+        "linesChangedByRenaming": 0,
+        "unusedDeclarations": 1280,
+        "unusedRecorded": 0,
+        "unusedFlagged": 1280
+      }
+    },
+    "replacementTableCheck": {
+      "oneToOne": [],
+      "twoAuthorAddressesOneBedAddress": [
+        "/data/replacements/1"
+      ],
+      "oneAuthorAddressTwoBedAddresses": [
+        "/data/replacements/1"
+      ],
+      "bedAddressAlsoAnAuthorAddress": [
+        "/data/replacements/0"
+      ]
+    }
+  }
+}
