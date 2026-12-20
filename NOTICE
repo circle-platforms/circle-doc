@@ -23,6 +23,11 @@ it requires a clear attribution to Circle Doc and qingshanfeihu and a link
 to the original at https://github.com/circle-platforms/circle-doc.
 The scripts in those folders are code and are under the Apache License.
 
+The parallel Chinese-English pages in bilingual/ and the translations next to
+them carry the license of the text they render: the Apache License for the
+pages of the skill and for the build script. The Chinese siblings (*.zh.md)
+carry the license of the English page they follow.
+
 Third-party material
 --------------------
 

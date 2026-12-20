@@ -21,6 +21,7 @@
 |验证一项改动|[对照、验收与发布](engineering/evaluation.zh.md)|
 |规划下一轮试验|[未见任务的方案草案与计分脚本](paper/next-study.zh.md)|
 |让开发助手使用规范|[parameter-binding skill](skills/parameter-binding/SKILL.md)|
+|读 skill 的中文版|[skill 的中英对照页](bilingual/README.md)|
 
 ## 先看一条用例
 

@@ -76,7 +76,7 @@ When there is no evidence that a prompt changes model behaviour, leave it in the
 
 ## How much of the guide’s examples came from measurement
 
-An earlier guide split the work into 62 modules. The 20 steps above reorder by what a reader does; they are not twenty system states. The table counts evidence sources for the original modules. Thirty cards with excerpts read back from 16 different originals. An excerpt only supports that the matching action happened; it does not replace acceptance for the whole module.
+An earlier guide split the work into 62 modules. The 20 steps above reorder by what a reader does; they are not 20 system states. The table counts evidence sources for the original modules. 30 cards with excerpts read back from 16 different originals. An excerpt only supports that the matching action happened; it does not replace acceptance for the whole module.
 
 |Stage|Modules|Original excerpts|Summary or locate|Interface examples|Candidate examples|Design suggestions|
 |---|---:|---:|---:|---:|---:|---:|

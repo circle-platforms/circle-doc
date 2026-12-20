@@ -11,7 +11,7 @@ That question led us to study how far the model, the IDE and the executor can ea
 |Read the paper|[Why does the model keep copying my IP?](paper/README.md)|
 |Check the data and derivations|[Public data, recomputation and evidence limits](paper/data.md)|
 |Where to change when a device gains a feature, Excel gains an action, or the environment or Hub updates|[Change guide and review table](engineering/changes.md)|
-|Design or review a flow|[Twenty check points from source text to delivery](engineering/README.md)|
+|Design or review a flow|[20 check points from source text to delivery](engineering/README.md)|
 |Design parameters, sources and criteria|[Fields, algorithms, cache and invalidation](engineering/records.md)|
 |Write tool text, skills, receipts and errors|[English templates and Chinese wording](engineering/writing.md)|
 |IDE completion and repair|[From locating a parameter to contrasting a bad edit](engineering/ide.md)|
@@ -21,6 +21,7 @@ That question led us to study how far the model, the IDE and the executor can ea
 |Validate a change|[Contrasts, acceptance and release](engineering/evaluation.md)|
 |Plan the next study|[Draft protocol and scoring script for unseen tasks](paper/next-study.md)|
 |Give a coding assistant the rules|[parameter-binding skill](skills/parameter-binding/SKILL.md)|
+|Read the skill in Chinese|[The parallel Chinese–English pages of the skill](bilingual/README.md)|
 
 ## One sample case
 
