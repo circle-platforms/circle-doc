@@ -4,3 +4,7 @@ node_modules/
 __pycache__/
 # Inputs generated from a private Hub checkout or an authorized reader stay local (practice/limits.md)
 samples.json
+# Environment files hold credentials and stay out of this public repository.
+.env
+.env.*
+!.env.example
