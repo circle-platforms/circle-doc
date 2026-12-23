@@ -1,0 +1,61 @@
+{
+  "note": "Counts recorded in one project that compiles written test cases into plans. Tasks carry letters. The sessions, texts and plans are not published. Derived numbers are not recorded here: disclosure.mjs computes them.",
+  "asOf": "2026-12-23",
+  "model": {
+    "family": "Qwen 3.8",
+    "documentation": "https://help.aliyun.com/en/model-studio/qwen-api-via-openai-chat-completions"
+  },
+  "thought": { "characters": 7947, "nextRequestLongerByTokens": 160 },
+  "trial": {
+    "onlyDifference": "whether the client sends the earlier thinking back",
+    "runsPerArm": 1,
+    "passedFormCheck": 8,
+    "tasks": [
+      {
+        "task": "A",
+        "notSentBack": { "minutes": 12.6, "thinkingCharacters": 218802, "outputTokens": 79912 },
+        "sentBack": { "minutes": 10.4, "thinkingCharacters": 137819, "outputTokens": 53247 }
+      },
+      {
+        "task": "B",
+        "notSentBack": { "minutes": 18.5, "thinkingCharacters": 278927, "outputTokens": 94147 },
+        "sentBack": { "minutes": 13.4, "thinkingCharacters": 176740, "outputTokens": 65722 }
+      },
+      {
+        "task": "C",
+        "notSentBack": { "minutes": 15.8, "thinkingCharacters": 225710, "outputTokens": 81164 },
+        "sentBack": { "minutes": 7.0, "thinkingCharacters": 82162, "outputTokens": 39010 }
+      },
+      {
+        "task": "D",
+        "notSentBack": { "minutes": 21.6, "thinkingCharacters": 359745, "outputTokens": 112867 },
+        "sentBack": { "minutes": 9.8, "thinkingCharacters": 159475, "outputTokens": 59581 }
+      }
+    ]
+  },
+  "reading": {
+    "charactersAbout": 143000,
+    "requirements": 118,
+    "commandMaterial": { "charactersOnAverage": 38000, "usedPercent": 37 },
+    "lengthAndThinking": { "tasks": 21, "correlation": 0.19 }
+  },
+  "audits": {
+    "total": 423,
+    "sentBack": 15,
+    "expectedFactNotShown": { "sentBack": 9, "right": 9 },
+    "stepNotWritten": { "sentBack": 2, "wrongAtLeast": 1 },
+    "thinkingPercent": { "extraStepsExemptionsUndo": 55, "assertionShowsFact": 34 }
+  },
+  "confusions": {
+    "readers": 7,
+    "compiles": 2,
+    "places": 98,
+    "projectTexts": { "missingFact": 28, "contradiction": 19, "wrong": 13, "hardToRead": 13, "ambiguous": 7, "misleadingToolAnswer": 5 },
+    "nobodyCouldKnow": 6,
+    "model": 7,
+    "refutation": {
+      "projectTexts": { "tried": 85, "heldFully": 74, "heldPartly": 11 },
+      "theOthers": { "tried": 13, "heldAsAbility": 1 }
+    }
+  }
+}

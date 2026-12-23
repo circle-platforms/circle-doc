@@ -14,6 +14,7 @@
 |设计或评审一个流程|[从原始描述到交付的 20 个检查位置](engineering/README.zh.md)|
 |设计参数、来源与判据|[字段、算法、缓存和失效](engineering/records.zh.md)|
 |写工具说明、skill、回执和报错|[英文模板与中文用词](engineering/writing.zh.md)|
+|模型又慢又绕，想找出原因|[先看给了它什么、问了它什么](engineering/disclosure.zh.md)|
 |做 IDE 补全和修复|[从参数定位到误改对照](engineering/ide.zh.md)|
 |看脑图编译实验|[改一个选址条件，文件请求会跟着服务走吗？](practice/README.zh.md)|
 |决定用例里的地址由谁、在哪一步确定|[用例编译的七条做法、证明和预注册的模型试验](compile/README.zh.md)|
