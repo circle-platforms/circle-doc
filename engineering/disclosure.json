@@ -37,7 +37,7 @@
     "charactersAbout": 143000,
     "requirements": 118,
     "commandMaterial": { "charactersOnAverage": 38000, "usedPercent": 37 },
-    "lengthAndThinking": { "tasks": 21, "correlation": 0.19 }
+    "briefLengthAndThinking": { "tasks": 21, "correlation": 0.19 }
   },
   "audits": {
     "total": 423,

@@ -6,11 +6,11 @@ English · [中文](disclosure.zh.md)
 
 A model writes <!--n:thought.characters-->7,947 characters of thinking and then calls a tool. The next request from its client is only <!--n:thought.tokens-->160 tokens longer, and the thinking is not in it. Is this model slow, or does it have to think the same thing twice?
 
-Before you call a model too weak, look at what it was given and what it was asked. The counts on this page come from one project that compiles written test cases into plans. The writer and the auditor are both models. The writer drafts a plan, a program checks its form, and the auditor reviews the plan independently. Observations, interpretation and proposals have a section each, and the last section says what has not been done.
+Before you call a model too weak, look at what it was given and what it was asked. The counts on this page come from one project that compiles written test cases into plans. The writer and the auditor are both models. The writer drafts a plan, a program checks its form, and the auditor reviews the plan independently. Observations, interpretation and proposals have a section each, and the last section says what else has not been done.
 
 ## Observed
 
-**The thinking was not sent back.** The model belongs to the Qwen 3.8 family and thinks before each tool call. The [documentation of its provider](https://help.aliyun.com/en/model-studio/qwen-api-via-openai-chat-completions) says that the model keeps earlier thinking by default and that the client has to return each assistant message in full. This client did not send the earlier thinking back after a tool call.
+**The thinking was not sent back.** The model belongs to the Qwen 3.8 family and thinks before each tool call. The [documentation of its provider](https://help.aliyun.com/en/model-studio/qwen-api-via-openai-chat-completions) says that the model keeps earlier thinking by default, provided that the client returns each assistant message in full. This client did not send the earlier thinking back after a tool call.
 
 A trial changed only that. <!--n:trial.tasks-->Four real rework tasks had <!--n:trial.runs-->one run in each arm, with the same input and the same texts. Each cell reads “not sent back / sent back”.
 
@@ -26,9 +26,9 @@ A trial changed only that. <!--n:trial.tasks-->Four real rework tasks had <!--n:
 
 All <!--n:trial.passed-->eight results passed the automatic check of their form. Whether they are equally good in content has not been judged yet. <!--n:trial.runs-->One run per arm gives no estimate of the spread, and the speed of the service itself was not controlled.
 
-**What a writer reads first.** Before its first own step, the writer of one plan reads about <!--n:reading.characters-->143,000 characters with <!--n:reading.requirements-->118 requirements. Of the section with command material, <!--n:reading.command-->38,000 characters on average, writers used <!--n:reading.used-->37%. Over <!--n:reading.tasks-->21 tasks, the length of the task and the amount of thinking hardly go together: the correlation is <!--n:reading.correlation-->0.19.
+**What a writer reads first.** Before its own first step, the writer of one plan reads about <!--n:reading.characters-->143,000 characters with <!--n:reading.requirements-->118 requirements. Of the section with command material, <!--n:reading.command-->38,000 characters on average, writers used <!--n:reading.used-->37%. Over <!--n:reading.tasks-->21 tasks, the length of the writer’s task brief and the amount of its thinking hardly go together: the correlation is <!--n:reading.correlation-->0.19.
 
-**What the audits sent back.** Of <!--n:audits.total-->423 independent audits of plans, <!--n:audits.sentBack-->15 sent the plan back. In <!--n:audits.notShown-->9 the reason was that no assertion showed an expected fact, and all <!--n:audits.notShownRight-->9 were right. In <!--n:audits.notWritten-->2 it was a step the author had not written, and at least <!--n:audits.notWrittenWrong-->1 of them was wrong. The reasons for the other <!--n:audits.other-->4 are not recorded here. Of the auditors’ thinking, <!--n:audits.extra-->55% went to extra steps, exemptions and undo steps, and <!--n:audits.shows-->34% to whether an assertion shows a fact.
+**What the audits sent back.** Of <!--n:audits.total-->423 independent audits of plans, <!--n:audits.sentBack-->15 sent the plan back. In <!--n:audits.notShown-->9 the reason was that no assertion showed an expected fact, and all <!--n:audits.notShownRight-->9 audits were right. In <!--n:audits.notWritten-->2 it was a step the author had not written, and at least <!--n:audits.notWrittenWrong-->1 of those audits was wrong. The reasons for the other <!--n:audits.other-->4 are not recorded here. Of the auditors’ thinking, <!--n:audits.extra-->55% went to extra steps, exemptions and undo steps, and <!--n:audits.shows-->34% to whether an assertion shows a fact.
 
 **Where a model was confused.** <!--n:confusions.readers-->Seven readers, models themselves, went through the thinking of <!--n:confusions.compiles-->two compilation runs. They wrote down <!--n:confusions.places-->98 places where a model was confused, each with its cause.
 
@@ -44,14 +44,14 @@ All <!--n:trial.passed-->eight results passed the automatic check of their form.
 |Nobody could know it beforehand|6|
 |The model itself|7|
 
-The first <!--n:confusions.kinds-->six rows, <!--n:confusions.projectTexts-->85 places, were attributed to what the project gave the model to read. A second reader tried to refute the other <!--n:confusions.theOthers-->13: <!--n:confusions.ability-->1 held as the model’s ability. Another tried to refute the <!--n:confusions.projectTexts-->85: <!--n:confusions.fully-->74 held fully and <!--n:confusions.partly-->11 partly. This is a judgement by models about models, made with the texts in hand, and not a controlled experiment.
+The first <!--n:confusions.kinds-->six rows, <!--n:confusions.projectTexts-->85 places, were attributed to what the project gave the model to read. A second reader tried to refute the other <!--n:confusions.theOthers-->13: <!--n:confusions.ability-->1 held up as a matter of the model’s ability. Another tried to refute the <!--n:confusions.projectTexts-->85: <!--n:confusions.fully-->74 held up fully and <!--n:confusions.partly-->11 partly. This is a judgement by models about models, made with the texts in hand, and not a controlled experiment.
 
 ## Interpretation
 
 - **The model may have thought the same thing twice.** Without its earlier thinking, it would have to work out again what it had already settled. In the trial, all <!--n:trial.lower-->four tasks took less on all <!--n:trial.measures-->three measures once the thinking came back. That fits this reading and does not prove it.
 - **Length alone does not explain the thinking.** The two largest groups in the table are missing facts and contradictions, and the length of a text shows neither.
-- **The auditors may have thought most where they found least.** Whether an assertion shows a fact took <!--n:audits.shows-->34% of the thinking and led to <!--n:audits.notShown-->9 of the <!--n:audits.sentBack-->15 plans sent back, all rightly. Extra steps, exemptions and undo steps took <!--n:audits.extra-->55%. A step the author had not written led to <!--n:audits.notWritten-->2, at least <!--n:audits.notWrittenWrong-->1 of them wrongly.
-- **Look at the texts before the model.** The readers attributed <!--n:confusions.share-->87% of the places to the project’s own texts. That says where to look first. It does not measure what the model can do.
+- **The auditors may have thought most where they found least.** Whether an assertion shows a fact took <!--n:audits.shows-->34% of the thinking and was the reason in <!--n:audits.notShown-->9 of the <!--n:audits.sentBack-->15 audits that sent a plan back, all of them rightly. Extra steps, exemptions and undo steps took <!--n:audits.extra-->55%. A step the author had not written was the reason in <!--n:audits.notWritten-->2, at least <!--n:audits.notWrittenWrong-->1 of them wrongly. This record holds neither the reasons for the other <!--n:audits.other-->4 nor whether the audits let faulty plans through, and either could change this reading.
+- **Most of the confusion may come from the texts.** The readers attributed <!--n:confusions.share-->87% of the places to what the project gave the model to read. That says where to look first. It does not measure what the model can do.
 
 ## Proposed
 
@@ -61,14 +61,14 @@ These are proposals, not findings. Only the first has a finished trial behind it
 |Proposal|Observation behind it|A result that would show it wrong|
 |---|---|---|
 |Send the thinking back where the provider asks for it|41% less time and 49% less thinking in the trial|More runs show no difference, the content is worse, or the added input costs more than it saves|
-|Put the goal first, in the words of the author|9 plans in which no assertion showed an expected fact|As many plans still have this gap|
-|Do not tell the writer beforehand what a program checks, and let the check say what is wrong|118 requirements before the first own step|Failed checks cost more than the shorter text saves|
-|Give the writer and the auditor one set of rules|19 contradictions, and at least 1 plan wrongly sent back|Auditors still send back what the writer was allowed to do|
+|Put the goal first, in the words of the author|In 9 audits no assertion showed an expected fact|As many plans still have this gap|
+|Do not tell the writer beforehand what a program checks, and let the check say what is wrong|118 requirements before the writer’s own first step|Failed checks cost more than the shorter text saves|
+|Give the writer and the auditor one set of rules|19 contradictions in the texts, and at least 1 audit that wrongly sent a plan back|Auditors still send back what the writer was allowed to do|
 |Let tools state facts, such as “the device refused this command”, and give no orders, such as “do not send it again”|5 misleading answers of tools|Models still take the same wrong step after reading the plain fact|
 |Let the program fill in the facts it holds|28 missing facts|Models still work out or guess a value that was filled in|
 |Keep long texts in files of their own|37% of the command material was used|Writers read every file anyway, or miss a fact they used to find|
-|Ask small questions with structured answers, such as “find a device that would still pass”|9 plans rightly sent back, for 34% of the thinking|The small question lets through a plan that the full audit rightly sent back|
-|Take a sentence out before one goes in, and compare on the same real tasks|About 143,000 characters before the first own step|Texts that only grow do as well on the same tasks|
+|Ask small questions with structured answers, such as “find a device that would still pass”|9 audits that rightly sent a plan back, for 34% of the thinking|The small question lets through a plan that the full audit rightly sent back|
+|Take a sentence out before one goes in, and compare on the same real tasks|About 143,000 characters before the writer’s own first step|Texts that only grow do as well on the same tasks|
 
 Asked on its own, the audit question and its answer can be this short.
 
@@ -84,5 +84,6 @@ The device in the answer is the reason to send the plan back. The [criteria revi
 ## Not done yet
 
 - As of 2026-12-23, the trials of the shorter texts and of the one-question audit are running. This page claims no result of theirs.
-- Input tokens are not in this record. The provider bills thinking that is sent back as input, so the trial does not show what a task costs.
+- The trial above ran outside the real process. Neither arm could reach the services and test hosts that a real run uses, and neither had the notes of earlier runs, so both were faster than real work. Their minutes serve only to compare the two arms.
+- Input tokens are not in this record. The documentation linked above says that thinking sent back is billed as input, so the trial does not show what a task costs.
 - The sessions, texts and plans behind the counts are not published. `node engineering/disclosure.mjs` recomputes the totals and shares and refuses parts that do not add up. It cannot check the counts themselves.

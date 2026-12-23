@@ -38,8 +38,8 @@ const topics = {
       requirements: reading.requirements,
       command: reading.commandMaterial.charactersOnAverage,
       used: reading.commandMaterial.usedPercent,
-      tasks: reading.lengthAndThinking.tasks,
-      correlation: reading.lengthAndThinking.correlation,
+      tasks: reading.briefLengthAndThinking.tasks,
+      correlation: reading.briefLengthAndThinking.correlation,
     },
   },
   audits: {
@@ -109,6 +109,12 @@ test('disclosure: every marker has a topic above, and no digit stands outside a 
     assert.deepEqual(rest.match(/.{0,30}\d.{0,30}/g) ?? [], [], page);
     assert.ok(linkTargets(text).includes(model.documentation), page);
   }
+});
+
+// The digit check above cannot see a number word that lost its marker while the same marker stands elsewhere on the page.
+test('disclosure: both pages carry the same markers the same number of times', () => {
+  const [english, chinese] = PAGES.map((page) => [...read(page).matchAll(/<!--[a-z]+:[^>]*-->/g)].map((match) => match[0]).sort());
+  assert.deepEqual(chinese, english);
 });
 
 test('disclosure: missing facts and contradictions are the two largest groups, as the interpretation says', () => {
