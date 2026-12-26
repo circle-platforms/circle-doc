@@ -13,7 +13,7 @@
 本页的内容按依据划分，请分开读。
 
 - **已证明** <!--n:counts.propositions-->十条命题，证明在[依据页](theory.zh.md)。
-- **最新 Hub 观察** 合并后的 circle-hub 最新工作树用于合成检查。本次记录的修订为 <!--n:current.revision-->`880d1a9`，哈希标识本次观察，后续更新跟随最新源码。
+- **最新 Hub 观察** 合并后的 circle-hub 最新工作树用于合成检查。本次记录的修订为 <!--n:current.revision-->`883c007`，哈希标识本次观察，后续更新跟随最新源码。
 - **历史比较** 保留修订 <!--n:hub.revision-->`39fff84` 和它的[研究补丁](hub-candidate.patch)的观察，供复查旧实现与独立实验。补丁没有在测试环境上实际执行过。
 - **提案** 源于命题或观察的建议，注明尚需验证的部分。
 - **试验待执行** 当前[预注册的模型试验](prereg.zh.md)尚未运行。此前试点用了历史求值实现和提示词，保留在[试验记录](results/README.zh.md)中。试验不测模型能否从含糊原文里读对身份。
@@ -133,7 +133,7 @@
 
 同一合成任务生成器和手写计划由实际公开 Hub 代码求值。[laws.json](laws.json) 保留替换记录计数、错误字段和下沉后的地址。仅写角色与可以写服务条件的计划采用不同声明字段，共用同一下沉实现。
 
-下沉模块自身的 <!--n:current.tests-->20 项测试中，<!--n:current.testPass-->20 项通过、<!--n:current.testFail-->0 项失败、<!--n:current.testSkipped-->0 项跳过。本次观察包含 <!--n:current.probes-->17 份手写计划和 <!--n:current.edges-->26 个边界情形。
+下沉模块自身的 <!--n:current.tests-->52 项测试中，<!--n:current.testPass-->52 项通过、<!--n:current.testFail-->0 项失败、<!--n:current.testSkipped-->0 项跳过。本次观察包含 <!--n:current.probes-->17 份手写计划和 <!--n:current.edges-->26 个边界情形。
 
 下表列出新探针对命令、期望文字返回的地址。投影行来自 `replacements`，带位置的记录与其他声明来自 `rebindings`。末列说明整个探针结果在当前孪生环境变换下是否一致。被拒的探针返回问题，未返回替换记录。
 
@@ -257,7 +257,7 @@ circle-doc 的提交 `208cd6b` 保留的此前比较采用 [39fff84](https://git
 
 上面的结论都假设身份已经定对，或者只谈程序这一半。写法变丰富以后模型会不会用，把求值交给程序会不会让第一次交付更容易错，附一份 skill 文本有没有用，这三件事要靠试验。
 
-[预注册](prereg.zh.md)写定了<!--n:design.arms-->五组对照、<!--n:design.kinds-->九类任务、计分方式和两个主要假设。先跑一个 <!--n:design.pilotCalls-->90 次调用的试点，再跑 <!--n:design.formalCalls-->900 次调用的正式试验，费用估计分别是 <!--n:design.pilotCost-->3.22 美元和 <!--n:design.formalCost-->32.16 美元；即使每次调用都用满输出上限，也不超过 <!--n:design.pilotLimit-->7.72 美元和 <!--n:design.formalLimit-->77.16 美元。当前试验需要模型 API 密钥，试点和正式试验均待执行。历史模型运行及其计分原样另存。
+[预注册](prereg.zh.md)写定了<!--n:design.arms-->五组对照、<!--n:design.kinds-->九类任务、计分方式和两个主要假设。先跑一个 <!--n:design.pilotCalls-->90 次调用的试点，再跑 <!--n:design.formalCalls-->900 次调用的正式试验，费用估计分别是 <!--n:design.pilotCost-->3.22 美元和 <!--n:design.formalCost-->32.17 美元；即使每次调用都用满输出上限，也不超过 <!--n:design.pilotLimit-->7.72 美元和 <!--n:design.formalLimit-->77.17 美元。当前试验需要模型 API 密钥，试点和正式试验均待执行。历史模型运行及其计分原样另存。
 
 试验里的用例把每个地址的身份都写明了。模型能不能从含糊的原文里读出身份，是更难的一步，这个试验没有覆盖。
 

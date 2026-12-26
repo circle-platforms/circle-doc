@@ -11,7 +11,7 @@ export const ARMS = ['literal/none', 'role/none', 'role/skill', 'service/none', 
 export const HISTORICAL_RULES = { role: 'main', service: 'candidate' };
 const recordedNotes = JSON.parse(readFileSync(new URL('../hub-notes.json', import.meta.url), 'utf8'));
 export const HUB_NOTES_PROVENANCE = { revision: recordedNotes.revision, fileSha256: recordedNotes.fileSha256 };
-export const HUB_NOTES = Object.fromEntries(Object.entries(recordedNotes.notes).filter(([name]) => !name.startsWith('address_bindings.*.service')));
+export const HUB_NOTES = Object.fromEntries(Object.entries(recordedNotes.notes).filter(([name]) => !name.startsWith('address_bindings.*.service') && name !== 'address_bindings.*.subnet'));
 export const SERVICE_NOTES = Object.fromEntries(Object.entries(recordedNotes.notes).filter(([name]) => name.startsWith('address_bindings.*.service')));
 export const matchesHubNotes = (notes) => {
   const current = Object.fromEntries(Object.entries(notes).filter(([key]) => key === 'address_bindings' || key.startsWith('address_bindings.')));

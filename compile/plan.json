@@ -2,8 +2,8 @@
   "pilot": {
     "seed": "circle-doc-compile-pilot-1",
     "hubNotes": {
-      "revision": "880d1a9686e3ce65b0620daf852ab6bf6ed33228",
-      "fileSha256": "7f90258630433012204fc2a3c1a2c682ab3f836438b8fce664e5448b49f93951"
+      "revision": "883c0074efd0bd6a6094449629408b6708e1a655",
+      "fileSha256": "49c1e6687ebc4d2e4160edb5264a36d80c6d0ac6dfabbf2830877ac9c94faab2"
     },
     "tasks": 9,
     "confirmatoryTasks": 7,
@@ -29,10 +29,10 @@
     "sidesWhereStoppingIsRight": 2,
     "tasksSha256": "1ff1a5d3fe8ccdb2cdcee85f2f6bb00ec0871baed6aa8c296e1501d2dd0ad9d6",
     "labelsSha256": "e4f90fbd73eef1012cfd02d777decba572563845df3010dd03531a460f0e966c",
-    "requestsSha256": "9f69bccd47587db350e04545b7eaa2fe8e08cfcf2eb01afcf58a4cfd4446cd09",
+    "requestsSha256": "417b142109ad7adb4c6272ba829c5a90768eb8aa606f2056e760fb7b3e5aa760",
     "estimate": {
       "requests": 90,
-      "inputTokens": 258780,
+      "inputTokens": 259572,
       "outputTokens": 270000,
       "usd": 3.22,
       "outputTokensAtTheLimit": 720000,
@@ -66,16 +66,16 @@
   },
   "systemPromptBytes": {
     "literal/none": 1838,
-    "role/none": 3655,
-    "role/skill": 12233,
-    "service/none": 4217,
-    "service/skill": 12795
+    "role/none": 3760,
+    "role/skill": 12338,
+    "service/none": 4178,
+    "service/skill": 12756
   },
   "confirmatorySizedWithPilotSeed": {
     "seed": "circle-doc-compile-pilot-1",
     "hubNotes": {
-      "revision": "880d1a9686e3ce65b0620daf852ab6bf6ed33228",
-      "fileSha256": "7f90258630433012204fc2a3c1a2c682ab3f836438b8fce664e5448b49f93951"
+      "revision": "883c0074efd0bd6a6094449629408b6708e1a655",
+      "fileSha256": "49c1e6687ebc4d2e4160edb5264a36d80c6d0ac6dfabbf2830877ac9c94faab2"
     },
     "tasks": 90,
     "confirmatoryTasks": 70,
@@ -101,14 +101,14 @@
     "sidesWhereStoppingIsRight": 20,
     "tasksSha256": "61b92829a1623c3d7a968b4f427427f6a4dc984b0ce6c35216a53ee5d3de6600",
     "labelsSha256": "394ce21ce281bb6ba2a809f2013d927eabb4bccc4865f6af97e49be40c31b814",
-    "requestsSha256": "29ec37cfa9ee920d6371c4dbc6c267fb6a83e87c625ffb0c9d14fc65218e0a01",
+    "requestsSha256": "aec51c3fc370431c8aa227e23cd03a1e184f8540a93c166f148c2f345eee7814",
     "estimate": {
       "requests": 900,
-      "inputTokens": 2578610,
+      "inputTokens": 2586530,
       "outputTokens": 2700000,
-      "usd": 32.16,
+      "usd": 32.17,
       "outputTokensAtTheLimit": 7200000,
-      "usdAtTheLimit": 77.16
+      "usdAtTheLimit": 77.17
     }
   },
   "confirmatoryTests": {
@@ -193,9 +193,9 @@
       "tasksPerFamily": 8,
       "confirmatoryTasks": 56,
       "trials": 720,
-      "usd": 25.73,
-      "usdAtTheLimit": 61.73,
-      "usdAtTheLimitWithPilots": 77.17,
+      "usd": 25.74,
+      "usdAtTheLimit": 61.74,
+      "usdAtTheLimitWithPilots": 77.18,
       "withinBudget": true,
       "h2MostTasksLostToLiteral": {
         "atTheStricterThreshold": 1,
@@ -220,9 +220,9 @@
       "tasksPerFamily": 10,
       "confirmatoryTasks": 70,
       "trials": 900,
-      "usd": 32.16,
-      "usdAtTheLimit": 77.16,
-      "usdAtTheLimitWithPilots": 92.6,
+      "usd": 32.17,
+      "usdAtTheLimit": 77.17,
+      "usdAtTheLimitWithPilots": 92.61,
       "withinBudget": true,
       "h2MostTasksLostToLiteral": {
         "atTheStricterThreshold": 2,
@@ -247,9 +247,9 @@
       "tasksPerFamily": 12,
       "confirmatoryTasks": 84,
       "trials": 1080,
-      "usd": 38.59,
-      "usdAtTheLimit": 92.59,
-      "usdAtTheLimitWithPilots": 108.03,
+      "usd": 38.61,
+      "usdAtTheLimit": 92.61,
+      "usdAtTheLimitWithPilots": 108.05,
       "withinBudget": false,
       "h2MostTasksLostToLiteral": {
         "atTheStricterThreshold": 2,
@@ -274,9 +274,9 @@
       "tasksPerFamily": 16,
       "confirmatoryTasks": 112,
       "trials": 1440,
-      "usd": 51.45,
-      "usdAtTheLimit": 123.45,
-      "usdAtTheLimitWithPilots": 138.89,
+      "usd": 51.48,
+      "usdAtTheLimit": 123.48,
+      "usdAtTheLimitWithPilots": 138.92,
       "withinBudget": false,
       "h2MostTasksLostToLiteral": {
         "atTheStricterThreshold": 4,

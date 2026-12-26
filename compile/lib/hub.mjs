@@ -65,7 +65,7 @@ function picksOf(written, delivered) {
   return Object.fromEntries([...seen].filter(([, values]) => values.size === 1).map(([name, values]) => [name, [...values][0]]));
 }
 
-const adapt = (lowerPlanIr) => (plan, bed) => {
+const adapt = (lowerPlanIr, writtenPlaces) => (plan, bed) => {
   const expects = plan.expects ?? [];
   const ir = {
     schema: 'plan-ir@1',
@@ -88,7 +88,8 @@ const adapt = (lowerPlanIr) => (plan, bed) => {
       }),
     };
   const data = out.payload.slots.plan[0].data;
-  const steps = data.steps.map((step) => step.args?.[0] ?? '');
+  const place = writtenPlaces?.(out.payload);
+  const steps = data.steps.filter((_, index) => place?.(`/steps/${index}`)?.added === undefined).map((step) => step.args?.[0] ?? '');
   const expected = data.expects.map((expect) => expect.text);
   return {
     ok: true,
@@ -96,7 +97,7 @@ const adapt = (lowerPlanIr) => (plan, bed) => {
     replacements: data.replacements,
     rebindings: data.recomposition?.rebindings ?? [],
     picks: picksOf([...(plan.steps ?? []).map((step) => step.args[0]), ...expects.map((expect) => expect.text)], [...steps, ...expected]),
-    flags: out.review_flags.map((flag) => ({ code: flag.code, at: flag.block_id })),
+    flags: (out.review_flags ?? []).map((flag) => ({ code: flag.code, at: flag.block_id })),
   };
 };
 
@@ -174,6 +175,6 @@ export async function loadHub(checkout) {
   const notes = notesAt(root);
   return { root, head: head.stdout.trim(), notes, notesSha256: digest(read(NOTES)),
     moduleSha256: digest(read(MODULE + '/index.ts')), schemaSha256: digest(read(MODULE + '/plan-ir.schema.json')),
-    lower: { current: adapt(module.lowerPlanIr), bindingProblems: (bindings, kind) => schemaProblems(bindings, kind, schema) },
+    lower: { current: adapt(module.lowerPlanIr, module.writtenPlaces), bindingProblems: (bindings, kind) => schemaProblems(bindings, kind, schema) },
   };
 }

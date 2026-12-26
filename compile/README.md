@@ -13,7 +13,7 @@ The <!--n:counts.practices-->seven practices below spell this sentence out at ea
 The content of this page comes in these kinds, by what it rests on. Read them apart.
 
 - **Proved** <!--n:counts.propositions-->Ten propositions, with proofs on the [grounds page](theory.md).
-- **Latest Hub observation** The synthetic checks use the checkout of circle-hub after merging its latest changes. The recorded run used <!--n:current.revision-->`880d1a9`. The hash identifies this observation, while future updates follow the latest source.
+- **Latest Hub observation** The synthetic checks use the checkout of circle-hub after merging its latest changes. The recorded run used <!--n:current.revision-->`883c007`. The hash identifies this observation, while future updates follow the latest source.
 - **Historical comparison** The archived observation on revision <!--n:hub.revision-->`39fff84` and its [research patch](hub-candidate.patch) are included for provenance. They describe the old implementation and the isolated experiment. The patch has never run on a real environment.
 - **Proposed** Suggestions derived from the proofs or the observed behaviour, with any remaining verification gap stated.
 - **Study pending** The current [pre-registered model study](prereg.md) has not run. The earlier pilots used the historical evaluator and prompt and are retained in the [study record](results/README.md). The study does not test how a model reads identities from vague text.
@@ -133,7 +133,7 @@ The second kind is paired environments: two environments that differ in one regi
 
 The same synthetic task generator and hand-written plans are evaluated by the actual public Hub code. Record counts, problem fields and lowered addresses are retained in [laws.json](laws.json). The role and service plans differ in the declarations they can write and share the same lowering implementation.
 
-The lowering module's own <!--n:current.tests-->20 tests returned <!--n:current.testPass-->20 passes, <!--n:current.testFail-->0 failures and <!--n:current.testSkipped-->0 skips. The observation includes <!--n:current.probes-->17 hand-written probes and <!--n:current.edges-->26 edge cases.
+The lowering module's own <!--n:current.tests-->52 tests returned <!--n:current.testPass-->52 passes, <!--n:current.testFail-->0 failures and <!--n:current.testSkipped-->0 skips. The observation includes <!--n:current.probes-->17 hand-written probes and <!--n:current.edges-->26 edge cases.
 
 The current probes give the addresses returned in the commands and expected text. Projection rows are the entries of `replacements`; positioned rows and the other claims come from `rebindings`. The last column describes whether the entire probe result follows the current twin-environment transformation. A refused probe returns its problems and no replacement record.
 
@@ -257,7 +257,7 @@ What the archived patch did not include: the four rows in the table above marked
 
 The conclusions above all assume that the identities have been fixed correctly, or only concern the program half. Whether a model uses the richer way of writing, whether handing evaluation to the program makes the first delivery more likely to be wrong, and whether attaching a skill text helps: these three need a study.
 
-The [pre-registration](prereg.md) fixes <!--n:design.arms-->five arms, <!--n:design.kinds-->nine kinds of task, how scoring works and two primary hypotheses. A pilot of <!--n:design.pilotCalls-->90 calls comes first, then a formal run of <!--n:design.formalCalls-->900 calls, with estimated costs of <!--n:design.pilotCost-->3.22 USD and <!--n:design.formalCost-->32.16 USD; even with every call using up its output limit they would not exceed <!--n:design.pilotLimit-->7.72 USD and <!--n:design.formalLimit-->77.16 USD. The current study requires a model-API key. Its pilots and confirmatory run are pending. The historical model runs and their original scoring are preserved separately.
+The [pre-registration](prereg.md) fixes <!--n:design.arms-->five arms, <!--n:design.kinds-->nine kinds of task, how scoring works and two primary hypotheses. A pilot of <!--n:design.pilotCalls-->90 calls comes first, then a formal run of <!--n:design.formalCalls-->900 calls, with estimated costs of <!--n:design.pilotCost-->3.22 USD and <!--n:design.formalCost-->32.17 USD; even with every call using up its output limit they would not exceed <!--n:design.pilotLimit-->7.72 USD and <!--n:design.formalLimit-->77.17 USD. The current study requires a model-API key. Its pilots and confirmatory run are pending. The historical model runs and their original scoring are preserved separately.
 
 The cases in the study state the identity of every address. Whether a model can read identities out of vague text is the harder step, and this study does not cover it.
 

@@ -1,19 +1,20 @@
 {
-  "revision": "880d1a9686e3ce65b0620daf852ab6bf6ed33228",
-  "fileSha256": "7f90258630433012204fc2a3c1a2c682ab3f836438b8fce664e5448b49f93951",
+  "revision": "883c0074efd0bd6a6094449629408b6708e1a655",
+  "fileSha256": "49c1e6687ebc4d2e4160edb5264a36d80c6d0ac6dfabbf2830877ac9c94faab2",
   "notes": {
-    "address_bindings": "Name each test-environment address used in the plan here (keys use letters, digits, and underscores only), then reference ${addr:<key>} in commands, assertions, and expectations so lowering substitutes the selected address; don't hardcode inventory addresses directly in the plan",
-    "address_bindings.*.role": "Where to select the address. dut_interface: interface IP of a load-balancer device in the inventory; backend_server: interface IP of a server device or a service IP registered on one; client_host: interface IP of a device whose type is neither load-balancer nor console; leased_ip: lowest leased IP of the booked test environment; custom: don't select—use literal directly. When multiple candidates match the first three roles, selection picks the first by runtime-profile seat order, then device name, then ascending address",
+    "address_bindings": "The addresses of the test environment that the plan uses, each under a key of letters, digits and _. ${addr:<key>} stands for the address in a command, a program or a text that is looked for; an address of the environment that is written out there is refused",
+    "address_bindings.*.role": "custom: the address stands in literal. The other roles let the program choose: dut_interface an interface address of a device under test; client_host one of a host that is neither a device under test nor the console; backend_server one of a server or, with service, the address of that registered service whatever host it is on; leased_ip an address that no machine has, of those that this run may use for virtual services and floating addresses, and another one for each key. device, subnet, same_subnet_as, exclude_seats and service narrow the choice; for leased_ip only subnet and same_subnet_as do. Of what is left an address on a segment of a device under test comes first. Once the form of the plan is right, the answer of check-plan.ts has the address that each key got",
     "address_bindings.*.family": "Address family",
-    "address_bindings.*.device": "Restrict selection to this device name from the inventory",
-    "address_bindings.*.same_subnet_as": "Key of another address binding: choose an address on the same subnet",
-    "address_bindings.*.exclude_seats": "Exclude these inventory device names from selection",
-    "address_bindings.*.literal": "Required when role is custom: literal address (the only place non-inventory addresses can appear)",
-    "address_bindings.*.author_case_literal": "Author's original address from the test case that this binding stands for. A replacement entry from the author literal to the chosen address is recorded only when the chosen address differs and a command parameter or keyword uses this binding; a binding that no command parameter uses is not recorded in replacements",
-    "address_bindings.*.service": "Optional when role is backend_server: restrict selection to the registered service (proto and port) in the test-environment inventory; rejected if no address or multiple distinct addresses match",
-    "address_bindings.*.service.proto": "Service transport protocol",
-    "address_bindings.*.service.port": "Service port",
-    "address_bindings.*.service.name": "Name the service has in the inventory; narrows the match when several services share a protocol and port",
-    "address_bindings.*.service.application": "Application protocol the service has in the inventory (for example ftp); narrows the match when several services share a protocol and port"
+    "address_bindings.*.device": "Only this host of the inventory",
+    "address_bindings.*.subnet": "Only this subnet, such as 192.0.2.0/24",
+    "address_bindings.*.same_subnet_as": "The key of another binding: an address on the same subnet. Bindings linked this way are chosen together",
+    "address_bindings.*.exclude_seats": "Not these hosts of the inventory",
+    "address_bindings.*.literal": "With role custom: the address as it stands: one of the test environment, one that this run may use for virtual services and floating addresses, a network that one of them lies in, or one that the author wrote",
+    "address_bindings.*.author_case_literal": "The address the author wrote, where this one takes its place. The program records the change",
+    "address_bindings.*.service": "With role backend_server: a registered service. Refused where no address or more than one fits",
+    "address_bindings.*.service.proto": "Transport protocol",
+    "address_bindings.*.service.port": "Port",
+    "address_bindings.*.service.name": "Its name in the inventory, where several share a protocol and port. A host is no name of a service: it stands in device",
+    "address_bindings.*.service.application": "Its application protocol in the inventory, such as ftp, where several share a protocol and port"
   }
 }
