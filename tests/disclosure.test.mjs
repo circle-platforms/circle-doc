@@ -23,7 +23,21 @@ const words = [];
 const topics = {
   thought: { figures: { characters: thought.characters, tokens: thought.nextRequestLongerByTokens } },
   trial: {
-    figures: { tasks: trial.tasks.length, runs: trial.runsPerArm, passed: trial.passedFormCheck, lower: derived.trial.lowerOnEveryMeasure, measures: MEASURES.length },
+    figures: {
+      tasks: trial.tasks.length,
+      runs: trial.runsPerArm,
+      passed: trial.passedFormCheck,
+      lower: derived.trial.lowerOnEveryMeasure,
+      measures: MEASURES.length,
+      secondNotSentBack: trial.secondRoundMinutes.notSentBack,
+      secondSentBack: trial.secondRoundMinutes.sentBack,
+      secondLess: derived.trial.secondRound.lessPercent,
+      blindRounds: trial.blindReview.rounds,
+      blindPairs: derived.trial.blindPairs,
+      notSentBackPreferred: trial.blindReview.notSentBackPreferred,
+      sentBackPreferred: trial.blindReview.sentBackPreferred,
+      blindSame: trial.blindReview.same,
+    },
     tables: {
       arms: [
         ...trial.tasks.map((task) => [words, ...MEASURES.map((measure) => [task.notSentBack[measure], task.sentBack[measure]])]),
@@ -131,6 +145,7 @@ test('disclosure: counts whose parts do not give their whole are refused', () =>
   };
   refused((copy) => copy.trial.passedFormCheck--, /all results of the trial passed/);
   refused((copy) => copy.trial.tasks.pop(), /all results of the trial passed/);
+  refused((copy) => copy.trial.blindReview.notSentBackPreferred++, /blind review preferences do not add up/);
   refused((copy) => (copy.audits.sentBack = 10), /more audits than were sent back/);
   refused((copy) => copy.audits.expectedFactNotShown.right++, /more audits are judged/);
   refused((copy) => (copy.audits.thinkingPercent.assertionShowsFact = 46), /exceed the whole/);

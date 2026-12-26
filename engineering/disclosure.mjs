@@ -26,6 +26,17 @@ export function derive({ trial, audits, confusions }) {
     }),
   );
   const lowerOnEveryMeasure = trial.tasks.filter((task) => MEASURES.every((measure) => task.sentBack[measure] < task.notSentBack[measure])).length;
+  const { secondRoundMinutes, blindReview } = trial;
+  const secondRound = {
+    ...secondRoundMinutes,
+    lessPercent: percent(secondRoundMinutes.notSentBack - secondRoundMinutes.sentBack, secondRoundMinutes.notSentBack),
+  };
+  const blindPairs = trial.tasks.length * blindReview.rounds;
+  assert.equal(
+    blindReview.notSentBackPreferred + blindReview.sentBackPreferred + blindReview.same,
+    blindPairs,
+    'the blind review preferences do not add up to the pairs',
+  );
 
   const { expectedFactNotShown, stepNotWritten, thinkingPercent } = audits;
   const otherReasons = audits.sentBack - expectedFactNotShown.sentBack - stepNotWritten.sentBack;
@@ -42,7 +53,7 @@ export function derive({ trial, audits, confusions }) {
   assert.ok(refutation.theOthers.heldAsAbility <= theOthers, 'more places held as ability than were tried');
 
   return {
-    trial: { results, totals, lowerOnEveryMeasure },
+    trial: { results, totals, lowerOnEveryMeasure, secondRound, blindPairs },
     audits: { otherReasons },
     confusions: { projectTexts, theOthers, projectTextsPercent: percent(projectTexts, confusions.places) },
   };

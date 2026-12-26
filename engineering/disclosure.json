@@ -1,6 +1,6 @@
 {
   "note": "Counts recorded in one project that compiles written test cases into plans. Tasks carry letters. The sessions, texts and plans are not published. Derived numbers are not recorded here: disclosure.mjs computes them.",
-  "asOf": "2026-12-23",
+  "asOf": "2026-12-26",
   "model": {
     "family": "Qwen 3.8",
     "documentation": "https://help.aliyun.com/en/model-studio/qwen-api-via-openai-chat-completions"
@@ -10,6 +10,8 @@
     "onlyDifference": "whether the client sends the earlier thinking back",
     "runsPerArm": 1,
     "passedFormCheck": 8,
+    "secondRoundMinutes": { "notSentBack": 43.6, "sentBack": 32.6 },
+    "blindReview": { "rounds": 2, "notSentBackPreferred": 5, "sentBackPreferred": 2, "same": 1 },
     "tasks": [
       {
         "task": "A",

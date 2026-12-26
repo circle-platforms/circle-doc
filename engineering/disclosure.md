@@ -6,11 +6,11 @@ English · [中文](disclosure.zh.md)
 
 A model writes <!--n:thought.characters-->7,947 characters of thinking and then calls a tool. The next request from its client is only <!--n:thought.tokens-->160 tokens longer, and the thinking is not in it. Is this model slow, or does it have to think the same thing twice?
 
-Before you call a model too weak, look at what it was given and what it was asked. The counts on this page come from one project that compiles written test cases into plans. The writer and the auditor are both models. The writer drafts a plan, a program checks its form, and the auditor reviews the plan independently. Observations, interpretation and proposals have a section each, and the last section says what else has not been done.
+Before you call a model too weak, look at what it was given and what it was asked. The counts on this page come from one project that compiles written test cases into plans. The writer and the auditor are both models. The writer drafts a plan, a program checks its form, and the auditor reviews the plan independently. Observations, interpretation and proposals have a section each, and the last section says what happened next and what remains open.
 
 ## Observed
 
-**The thinking was not sent back.** The model belongs to the Qwen 3.8 family and thinks before each tool call. The [documentation of its provider](https://help.aliyun.com/en/model-studio/qwen-api-via-openai-chat-completions) says that the model keeps earlier thinking by default, provided that the client returns each assistant message in full. This client did not send the earlier thinking back after a tool call.
+**The thinking was not sent back.** The model belongs to the Qwen 3.8 family and thinks before each tool call. The [documentation of its provider](https://help.aliyun.com/en/model-studio/qwen-api-via-openai-chat-completions) says that the model keeps earlier thinking by default, provided that the client returns each assistant message in full. At the time of the trial, this client did not send the earlier thinking back after a tool call.
 
 A trial changed only that. <!--n:trial.tasks-->Four real rework tasks had <!--n:trial.runs-->one run in each arm, with the same input and the same texts. Each cell reads “not sent back / sent back”.
 
@@ -24,7 +24,7 @@ A trial changed only that. <!--n:trial.tasks-->Four real rework tasks had <!--n:
 |Total|68.5 / 40.6|1,083,184 / 556,196|368,090 / 217,560|
 |Less when sent back|41%|49%|41%|
 
-All <!--n:trial.passed-->eight results passed the automatic check of their form. Whether they are equally good in content has not been judged yet. <!--n:trial.runs-->One run per arm gives no estimate of the spread, and the speed of the service itself was not controlled.
+All <!--n:trial.passed-->eight results passed the automatic check of their form. A second round on the same tasks fell from <!--n:trial.secondNotSentBack-->43.6 to <!--n:trial.secondSentBack-->32.6 minutes, <!--n:trial.secondLess-->25% less. Across all <!--n:trial.blindPairs-->eight pairs of the <!--n:trial.blindRounds-->two rounds, blind readers who did not know which was which preferred the result without earlier thinking in <!--n:trial.notSentBackPreferred-->five pairs, the result with it in <!--n:trial.sentBackPreferred-->two, and judged <!--n:trial.blindSame-->one alike: replayed thinking could carry an early misreading further, while faults shared by both came from facts missing in the task brief. With <!--n:trial.runs-->one run per arm in each round, service speed was not controlled. The client now sends every model its own earlier thinking back by default.
 
 **What a writer reads first.** Before its own first step, the writer of one plan reads about <!--n:reading.characters-->143,000 characters with <!--n:reading.requirements-->118 requirements. Of the section with command material, <!--n:reading.command-->38,000 characters on average, writers used <!--n:reading.used-->37%. Over <!--n:reading.tasks-->21 tasks, the length of the writer’s task brief and the amount of its thinking hardly go together: the correlation is <!--n:reading.correlation-->0.19.
 
@@ -55,7 +55,7 @@ The first <!--n:confusions.kinds-->six rows, <!--n:confusions.projectTexts-->85 
 
 ## Proposed
 
-These are proposals, not findings. Only the first has a finished trial behind it, the one above.
+These proposals were drawn from the observations above; the last section states how the ones tried so far turned out.
 
 <!--table:proposals.rows-->
 |Proposal|Observation behind it|A result that would show it wrong|
@@ -79,11 +79,11 @@ Question       Name a device that breaks the expected fact and still passes the 
 Answer         {"device": "It returns 200 with an empty body."}
 ```
 
-The device in the answer is the reason to send the plan back. The [criteria review](writing.md#criteria-review) already asks this among other things. The proposal is to ask only this.
+The device in the answer would be the reason to send the plan back. The [criteria review](writing.md#criteria-review) asks this among other things; the proposal was to ask only this.
 
-## Not done yet
+## What happened next, and what remains open
 
-- As of 2026-12-23, the trials of the shorter texts and of the one-question audit are running. This page claims no result of theirs.
+- As of 2026-12-26, three of these proposals have been put into practice or tested. The client now sends every model its own earlier thinking back by default. Checklists and word lists that a program can check have been removed from the writer’s task brief and checked by the program on submission instead. The one-question structured audit was tried on held-out real cases, proved not accurate enough, and was not adopted; the independent audit stays in place, gives remarks only, and no longer sends a plan back on its own.
 - The trial above ran outside the real process. Neither arm could reach the services and test hosts that a real run uses, and neither had the notes of earlier runs, so both were faster than real work. Their minutes serve only to compare the two arms.
 - Input tokens are not in this record. The documentation linked above says that thinking sent back is billed as input, so the trial does not show what a task costs.
 - The sessions, texts and plans behind the counts are not published. `node engineering/disclosure.mjs` recomputes the totals and shares and refuses parts that do not add up. It cannot check the counts themselves.
