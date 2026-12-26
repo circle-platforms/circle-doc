@@ -2,7 +2,7 @@
 
 English · [中文](README.zh.md)
 
-[New features and upgrades](changes.md) · [Structure and algorithms](records.md) · [Model instructions and Chinese disclosure](writing.md) · [IDE](ide.md) · [Acceptance and release](evaluation.md) · [Developer skill](../skills/parameter-binding/SKILL.md)
+[New features and upgrades](changes.md) · [Structure and algorithms](records.md) · [Model instructions and Chinese disclosure](writing.md) · [What to give a model and what to ask it](disclosure.md) · [IDE](ide.md) · [Acceptance and release](evaluation.md) · [Developer skill](../skills/parameter-binding/SKILL.md)
 
 A case writes `192.0.2.8` twice. The first time it sends that text verbatim; the second time it only illustrates how to download a file. When changing the compiler, ask first: “when may these two sites become different values?”
 

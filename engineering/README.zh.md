@@ -2,7 +2,7 @@
 
 [English](README.md) · 中文
 
-[新增功能和升级](changes.zh.md) · [结构与算法](records.zh.md) · [模型指令与中文披露](writing.zh.md) · [IDE](ide.zh.md) · [验收与发布](evaluation.zh.md) · [开发 skill](../skills/parameter-binding/SKILL.md)
+[新增功能和升级](changes.zh.md) · [结构与算法](records.zh.md) · [模型指令与中文披露](writing.zh.md) · [给模型什么、问模型什么](disclosure.zh.md) · [IDE](ide.zh.md) · [验收与发布](evaluation.zh.md) · [开发 skill](../skills/parameter-binding/SKILL.md)
 
 用户在用例里写了两次 `192.0.2.8`。第一次要求发送这串文字，第二次用它举例说明怎样下载文件。改编译器时，最先该问的是“这两处在什么时候允许变成不同的值？”
 

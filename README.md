@@ -14,6 +14,7 @@ That question led us to study how far the model, the IDE and the executor can ea
 |Design or review a flow|[20 check points from source text to delivery](engineering/README.md)|
 |Design parameters, sources and criteria|[Fields, algorithms, cache and invalidation](engineering/records.md)|
 |Write tool text, skills, receipts and errors|[English templates and Chinese wording](engineering/writing.md)|
+|Find out why a model is slow or goes round in circles|[Look first at what it was given and what it was asked](engineering/disclosure.md)|
 |IDE completion and repair|[From locating a parameter to contrasting a bad edit](engineering/ide.md)|
 |Mindmap compilation experiment|[Change one address condition: does the file request follow the service?](practice/README.md)|
 |Decide who fixes each address in a case, and at which step|[Seven practices for case compilation, their proofs and a pre-registered model study](compile/README.md)|
