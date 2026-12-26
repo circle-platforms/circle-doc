@@ -987,13 +987,13 @@
     }
   },
   "currentHub": {
-    "revision": "880d1a9686e3ce65b0620daf852ab6bf6ed33228",
-    "notesSha256": "7f90258630433012204fc2a3c1a2c682ab3f836438b8fce664e5448b49f93951",
-    "moduleSha256": "f82957c6e65e9dacde42a139e132429c23db01a09b09978b959a93c5940cec7c",
-    "schemaSha256": "c01fdb33369118abda42ad1b2d31d88b06715013d55ada7532c757cb3fab27f4",
+    "revision": "883c0074efd0bd6a6094449629408b6708e1a655",
+    "notesSha256": "49c1e6687ebc4d2e4160edb5264a36d80c6d0ac6dfabbf2830877ac9c94faab2",
+    "moduleSha256": "ab1d22fc7ff639f5a45c416bfcdbb0973edb8cf7d84e736c16761a08f0a99f7c",
+    "schemaSha256": "34b11be46b60823cd74de33b2f746e4714bca7eec8c88474a74cdd27e32a9381",
     "loweringTests": {
-      "tests": 20,
-      "pass": 20,
+      "tests": 52,
+      "pass": 52,
       "fail": 0,
       "skipped": 0
     },
@@ -1633,7 +1633,7 @@
       "one-cause": {
         "problems": [
           "address_binding_unresolved /address_bindings/back/same_subnet_as",
-          "address_binding_unresolved /address_bindings/web"
+          "address_binding_unresolved /address_bindings/web/device"
         ],
         "followsTheTwinBed": true
       },
@@ -1746,7 +1746,7 @@
       },
       "server-on-the-load-balancer": {
         "problems": [
-          "address_binding_unresolved /address_bindings/x"
+          "address_binding_unresolved /address_bindings/x/device"
         ]
       },
       "custom-literal": {
@@ -1759,7 +1759,7 @@
       },
       "custom-without-a-literal": {
         "problems": [
-          "address_binding_unresolved /address_bindings/x"
+          "address_binding_unresolved /address_bindings/x/literal"
         ]
       },
       "leased-address": {
@@ -1786,6 +1786,7 @@
       },
       "bed-address-as-a-device-name": {
         "problems": [
+          "address_binding_unresolved /address_bindings/x/device",
           "forbidden_bed_literal /address_bindings/x/device"
         ]
       },
