@@ -24,7 +24,7 @@
 |合计|68.5 / 40.6|1,083,184 / 556,196|368,090 / 217,560|
 |传回后减少|41%|49%|41%|
 
-全部<!--n:trial.passed-->八份结果都通过了格式的自动检查。同一组任务的另一轮从 <!--n:trial.secondNotSentBack-->43.6 分钟降到 <!--n:trial.secondSentBack-->32.6 分钟，减少 <!--n:trial.secondLess-->25%。<!--n:trial.blindRounds-->两轮共<!--n:trial.blindPairs-->八对结果经盲评比对，不知道哪份传回思考的读者有<!--n:trial.notSentBackPreferred-->五对认为不传的更好，<!--n:trial.sentBackPreferred-->两对认为传回的更好，<!--n:trial.blindSame-->一对持平：传回思考时更容易把前面的误读延续下去，两边共同的错误则都出在任务简报漏掉的事实上。每轮每种做法各跑<!--n:trial.runs-->一次，服务本身的快慢没有控制。现在客户端默认对所有模型传回各自的思考。
+全部<!--n:trial.passed-->八份结果都通过了格式的自动检查。同一组任务的第二轮从 <!--n:trial.secondNotSentBack-->43.6 分钟降到 <!--n:trial.secondSentBack-->32.6 分钟，减少 <!--n:trial.secondLess-->25%；其中有<!--n:trial.secondSlower-->一条任务传回以后反而慢了，去掉最长的那条，两种做法用时差不多（<!--n:trial.secondRestNotSentBack-->25.4 和 <!--n:trial.secondRestSentBack-->24.9 分钟）。<!--n:trial.blindRounds-->两轮共<!--n:trial.blindPairs-->八对结果经盲评比对，不知道哪份传回思考的读者有<!--n:trial.notSentBackPreferred-->五对认为不传的更好，<!--n:trial.sentBackPreferred-->两对认为传回的更好，<!--n:trial.blindSame-->一对持平：有差别的地方，传回思考更容易把前面看错的一处一直带下去，两边共同的错误则出在任务简报漏掉的事实上。这<!--n:trial.blindPairs-->八对结果只来自<!--n:trial.tasks-->四条任务，盲评的差别可能只是碰巧，不能说明哪种写得更好。每轮每种做法各跑<!--n:trial.runs-->一次，服务本身的快慢没有控制。现在客户端默认对所有模型传回各自的思考。
 
 **编写前先要读什么。** 编写模型编写一份自动化用例，还没走自己的第一步，就要读约 <!--n:reading.characters-->143,000 个字符，里面有 <!--n:reading.requirements-->118 条要求。命令资料那一节平均 <!--n:reading.command-->38,000 个字符，编写模型用到了 <!--n:reading.used-->37%。在 <!--n:reading.tasks-->21 条任务里，任务简报的长短和思考的多少几乎不相关，相关系数是 <!--n:reading.correlation-->0.19。
 

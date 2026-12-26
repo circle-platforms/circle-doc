@@ -10,7 +10,12 @@
     "onlyDifference": "whether the client sends the earlier thinking back",
     "runsPerArm": 1,
     "passedFormCheck": 8,
-    "secondRoundMinutes": { "notSentBack": 43.6, "sentBack": 32.6 },
+    "secondRoundMinutes": {
+      "notSentBack": 43.6,
+      "sentBack": 32.6,
+      "slowerTasks": 1,
+      "withoutLongest": { "notSentBack": 25.4, "sentBack": 24.9 }
+    },
     "blindReview": { "rounds": 2, "notSentBackPreferred": 5, "sentBackPreferred": 2, "same": 1 },
     "tasks": [
       {

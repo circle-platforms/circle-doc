@@ -27,6 +27,17 @@ export function derive({ trial, audits, confusions }) {
   );
   const lowerOnEveryMeasure = trial.tasks.filter((task) => MEASURES.every((measure) => task.sentBack[measure] < task.notSentBack[measure])).length;
   const { secondRoundMinutes, blindReview } = trial;
+  assert.ok(
+    secondRoundMinutes.slowerTasks >= 0 && secondRoundMinutes.slowerTasks <= trial.tasks.length,
+    'more tasks were slower in the second round than were run',
+  );
+  assert.ok(
+    secondRoundMinutes.withoutLongest.notSentBack > 0 &&
+      secondRoundMinutes.withoutLongest.notSentBack < secondRoundMinutes.notSentBack &&
+      secondRoundMinutes.withoutLongest.sentBack > 0 &&
+      secondRoundMinutes.withoutLongest.sentBack < secondRoundMinutes.sentBack,
+    'the second-round total without the longest task must be smaller than the full second-round total',
+  );
   const secondRound = {
     ...secondRoundMinutes,
     lessPercent: percent(secondRoundMinutes.notSentBack - secondRoundMinutes.sentBack, secondRoundMinutes.notSentBack),

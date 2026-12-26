@@ -32,6 +32,9 @@ const topics = {
       secondNotSentBack: trial.secondRoundMinutes.notSentBack,
       secondSentBack: trial.secondRoundMinutes.sentBack,
       secondLess: derived.trial.secondRound.lessPercent,
+      secondSlower: trial.secondRoundMinutes.slowerTasks,
+      secondRestNotSentBack: trial.secondRoundMinutes.withoutLongest.notSentBack,
+      secondRestSentBack: trial.secondRoundMinutes.withoutLongest.sentBack,
       blindRounds: trial.blindReview.rounds,
       blindPairs: derived.trial.blindPairs,
       notSentBackPreferred: trial.blindReview.notSentBackPreferred,
@@ -146,6 +149,7 @@ test('disclosure: counts whose parts do not give their whole are refused', () =>
   refused((copy) => copy.trial.passedFormCheck--, /all results of the trial passed/);
   refused((copy) => copy.trial.tasks.pop(), /all results of the trial passed/);
   refused((copy) => copy.trial.blindReview.notSentBackPreferred++, /blind review preferences do not add up/);
+  refused((copy) => (copy.trial.secondRoundMinutes.withoutLongest.notSentBack = 50), /without the longest task/);
   refused((copy) => (copy.audits.sentBack = 10), /more audits than were sent back/);
   refused((copy) => copy.audits.expectedFactNotShown.right++, /more audits are judged/);
   refused((copy) => (copy.audits.thinkingPercent.assertionShowsFact = 46), /exceed the whole/);
